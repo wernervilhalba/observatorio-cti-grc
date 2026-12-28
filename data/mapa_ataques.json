@@ -1,8 +1,20 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2026-12-28T22:20:54.090715+00:00",
-  "nao_identificado": 2,
+  "atualizado_em": "2026-12-28T23:25:57.538570+00:00",
+  "nao_identificado": 17,
   "paises": [
+    {
+      "pais_iso": "US",
+      "total": 4,
+      "vetores": {
+        "ransomware": 3,
+        "supply": 1
+      },
+      "grupos": [
+        "Atlas",
+        "osiris"
+      ]
+    },
     {
       "pais_iso": "BR",
       "total": 2,
@@ -21,17 +33,30 @@
         "phishing": 1
       },
       "grupos": []
-    },
-    {
-      "pais_iso": "US",
-      "total": 1,
-      "vetores": {
-        "supply": 1
-      },
-      "grupos": []
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20261228-4da3ba66",
+      "iso2": "US",
+      "data": "2026-12-28",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261228-4e37b987",
+      "iso2": "US",
+      "data": "2026-12-28",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261228-6a0d9907",
+      "iso2": "US",
+      "data": "2026-12-28",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
     {
       "id": "cti-20261227-br001a",
       "iso2": "BR",
