@@ -60,7 +60,187 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "ef3c29be1ab3e0bcf47e6e020ff68edf90d70b8e1c6842c1e2b65c40fd7b8662",
       "hash_bloco": "f7b4a81d9272cca98f573bc218fa8f5f6101d46efb40c5b04e1587733062c2b9"
+    },
+    {
+      "indice": 6,
+      "timestamp": "2026-12-28T23:25:58.093199+00:00",
+      "caso_id": "cti-20261228-6a0d9907",
+      "titulo": "Ransomware osiris reivindica ataque contra Burns & Bynum (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "f7b4a81d9272cca98f573bc218fa8f5f6101d46efb40c5b04e1587733062c2b9",
+      "hash_bloco": "c0604218aa1fc06542b11bf95d50415c163c54e762f272a3edbf8328299b8404"
+    },
+    {
+      "indice": 7,
+      "timestamp": "2026-12-28T23:25:58.093220+00:00",
+      "caso_id": "cti-20261228-4e37b987",
+      "titulo": "Ransomware Atlas reivindica ataque contra Alkeme Insurance Services (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "c0604218aa1fc06542b11bf95d50415c163c54e762f272a3edbf8328299b8404",
+      "hash_bloco": "b8cc190856633844eda6beb73f8bd70aea9a30cbc8c5e491c9ca4d2860f90078"
+    },
+    {
+      "indice": 8,
+      "timestamp": "2026-12-28T23:25:58.093225+00:00",
+      "caso_id": "cti-20261228-4da3ba66",
+      "titulo": "Ransomware Atlas reivindica ataque contra Franklin Street (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "b8cc190856633844eda6beb73f8bd70aea9a30cbc8c5e491c9ca4d2860f90078",
+      "hash_bloco": "a7f4147d42530c5f83fe4b327ad279ac7ae1497049d41708c952a2731666b94d"
+    },
+    {
+      "indice": 9,
+      "timestamp": "2026-12-28T23:25:58.093228+00:00",
+      "caso_id": "cti-20261218-076e1a3a",
+      "titulo": "CVE-2026-146859: Mitel MiCollab - Mitel MiCollab OS Command Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "a7f4147d42530c5f83fe4b327ad279ac7ae1497049d41708c952a2731666b94d",
+      "hash_bloco": "6892f0868cb7f02fd43a4d8ca49afe0c0d0f0aa53d24a0bbec7325bfbd4cd5bf"
+    },
+    {
+      "indice": 10,
+      "timestamp": "2026-12-28T23:25:58.093230+00:00",
+      "caso_id": "cti-20261218-ff0b32bd",
+      "titulo": "CVE-2026-146868: Mitel MiCollab and MiVoice - Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "6892f0868cb7f02fd43a4d8ca49afe0c0d0f0aa53d24a0bbec7325bfbd4cd5bf",
+      "hash_bloco": "efae2e29e391dc5653e57c21231d67a58442a9daff1d10a7e9c40968e68618c1"
+    },
+    {
+      "indice": 11,
+      "timestamp": "2026-12-28T23:25:58.093233+00:00",
+      "caso_id": "cti-20261218-0f6d531b",
+      "titulo": "CVE-2026-146879: Mitel MiCollab - Mitel MiCollab Use of Hard-coded Credentials Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "efae2e29e391dc5653e57c21231d67a58442a9daff1d10a7e9c40968e68618c1",
+      "hash_bloco": "1f6cc10f846da8fde714a16a4e4c29a45980f783cb65586b0dd78af6be24b7ca"
+    },
+    {
+      "indice": 12,
+      "timestamp": "2026-12-28T23:25:58.093235+00:00",
+      "caso_id": "cti-20261218-5380516c",
+      "titulo": "CVE-2026-146888: Mitel MiCollab - Mitel MiCollab OS Command Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "1f6cc10f846da8fde714a16a4e4c29a45980f783cb65586b0dd78af6be24b7ca",
+      "hash_bloco": "9d1e496e8669488e93d3982cb5b444d861923ee8e60eb20fba98c4980d974d83"
+    },
+    {
+      "indice": 13,
+      "timestamp": "2026-12-28T23:25:58.093238+00:00",
+      "caso_id": "cti-20261218-f74cde73",
+      "titulo": "CVE-2026-152079: Acronis Acronis Backup - Acronis Backup OS Command Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "9d1e496e8669488e93d3982cb5b444d861923ee8e60eb20fba98c4980d974d83",
+      "hash_bloco": "86e06ffffec126353735c045bce683493f810606e930df2b839094d922a212be"
+    },
+    {
+      "indice": 14,
+      "timestamp": "2026-12-28T23:25:58.093240+00:00",
+      "caso_id": "cti-20261218-d306a8b5",
+      "titulo": "CVE-2026-152070: Acronis Acronis Backup - Acronis Backup Improper Authorization Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "86e06ffffec126353735c045bce683493f810606e930df2b839094d922a212be",
+      "hash_bloco": "6880066dc63af93617b5f3bc3085556fdd35fdc2944dfa427da59b94d6b6d2e9"
+    },
+    {
+      "indice": 15,
+      "timestamp": "2026-12-28T23:25:58.093243+00:00",
+      "caso_id": "cti-20261222-956ba9f0",
+      "titulo": "CVE-2026-145459: Apple iOS and iPadOS - Apple iOS and iPadOS SQL Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "6880066dc63af93617b5f3bc3085556fdd35fdc2944dfa427da59b94d6b6d2e9",
+      "hash_bloco": "92af85955d3010c052e08d3d0f6c1e265d05902a6f072a26988d2bbdaea3be50"
+    },
+    {
+      "indice": 16,
+      "timestamp": "2026-12-28T23:25:58.093302+00:00",
+      "caso_id": "cti-20261222-8df4371c",
+      "titulo": "CVE-2026-138442: ServiceNow ServiceNow AI Platform - ServiceNow AI Platform Unsafe Reflection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "92af85955d3010c052e08d3d0f6c1e265d05902a6f072a26988d2bbdaea3be50",
+      "hash_bloco": "fec003e3150523705fbb98f11677b7b9e2d1c7a7927bfc271c3127aaccb20c5b"
+    },
+    {
+      "indice": 17,
+      "timestamp": "2026-12-28T23:25:58.093305+00:00",
+      "caso_id": "cti-20261223-c025a5e8",
+      "titulo": "CVE-2026-144980: Six Apart Movable Type - Six Apart Movable Type Observable Discrepancy Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "fec003e3150523705fbb98f11677b7b9e2d1c7a7927bfc271c3127aaccb20c5b",
+      "hash_bloco": "02e19140717d34655c4e2f3a0e8f040d9eaab63b33de6087b78b38f4a40a8eaa"
+    },
+    {
+      "indice": 18,
+      "timestamp": "2026-12-28T23:25:58.093308+00:00",
+      "caso_id": "cti-20261223-451e7fa8",
+      "titulo": "CVE-2026-125615: Six Apart Movable Type - Six Apart Movable Type OS Command Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "02e19140717d34655c4e2f3a0e8f040d9eaab63b33de6087b78b38f4a40a8eaa",
+      "hash_bloco": "7291acb961d783614dd822a65b187b0ea0d31e07aea939d0443e9ed4aac5b74a"
+    },
+    {
+      "indice": 19,
+      "timestamp": "2026-12-28T23:25:58.093310+00:00",
+      "caso_id": "cti-20261223-c396ca1f",
+      "titulo": "CVE-2026-156441: Quantum CatDV - Quantum CatDV Server Missing Authentication for Critical Function Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "7291acb961d783614dd822a65b187b0ea0d31e07aea939d0443e9ed4aac5b74a",
+      "hash_bloco": "beb65eb7e17817d07990801b2f7e56959264974e99b399c786dc04f51c766e65"
+    },
+    {
+      "indice": 20,
+      "timestamp": "2026-12-28T23:25:58.093313+00:00",
+      "caso_id": "cti-20261223-20f8e350",
+      "titulo": "CVE-2026-156442: Quantum CatDV - Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "beb65eb7e17817d07990801b2f7e56959264974e99b399c786dc04f51c766e65",
+      "hash_bloco": "a62381b4c4bd4bb433a6938a3bed80737462bf2ecac3ab96e94fd0526867be42"
+    },
+    {
+      "indice": 21,
+      "timestamp": "2026-12-28T23:25:58.093315+00:00",
+      "caso_id": "cti-20261228-3ae4f76e",
+      "titulo": "CVE-2026-155261: Rocket Software Rocket Terminal Emulator - Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "a62381b4c4bd4bb433a6938a3bed80737462bf2ecac3ab96e94fd0526867be42",
+      "hash_bloco": "83d9819e04f662ad48cfda5715292974514aac24970cbb1357576e006d301364"
+    },
+    {
+      "indice": 22,
+      "timestamp": "2026-12-28T23:25:58.093317+00:00",
+      "caso_id": "cti-20261228-3c2f161a",
+      "titulo": "CVE-2026-139968: Six Apart Movable Type - Six Apart Movable Type Code Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "83d9819e04f662ad48cfda5715292974514aac24970cbb1357576e006d301364",
+      "hash_bloco": "e298d62acdfbd4683395a89735ab618bc9ae30649a088fb46d7c13e0dc447cc4"
+    },
+    {
+      "indice": 23,
+      "timestamp": "2026-12-28T23:25:58.093319+00:00",
+      "caso_id": "cti-20261228-5724767d",
+      "titulo": "CVE-2026-152654: SonicWall SMA1000 Appliances - SonicWall SMA1000 Appliances Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "e298d62acdfbd4683395a89735ab618bc9ae30649a088fb46d7c13e0dc447cc4",
+      "hash_bloco": "565a7f5d9fff97940c6c6f20af872483efb4743786cf870703b37b458df80139"
     }
   ],
-  "atualizado_em": "2026-12-28T22:52:49.013713+00:00"
+  "atualizado_em": "2026-12-28T23:25:58.093322+00:00"
 }

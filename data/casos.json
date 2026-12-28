@@ -1,5 +1,743 @@
 [
   {
+    "id": "cti-20261228-5724767d",
+    "data": "2026-12-28",
+    "titulo": "CVE-2026-152654: SonicWall SMA1000 Appliances - SonicWall SMA1000 Appliances Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+    "resumo": "SonicWall SMA1000 Appliances contain an authentication bypass using an alternate path or channel in the management console REST API vulnerability. A remote unauthenticated attacker with access to the management interface can read appliance configuration and modify security-relevant settings; when SSH is reachable, exploitation may enable takeover of the underlying operating system.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152654",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-152654"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261228-3c2f161a",
+    "data": "2026-12-28",
+    "titulo": "CVE-2026-139968: Six Apart Movable Type - Six Apart Movable Type Code Injection Vulnerability",
+    "resumo": "Six Apart Movable Type contains a code injection vulnerability that may allow a remote unauthenticated attacker to execute arbitrary Perl code.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-139968",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-139968"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261228-3ae4f76e",
+    "data": "2026-12-28",
+    "titulo": "CVE-2026-155261: Rocket Software Rocket Terminal Emulator - Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability",
+    "resumo": "Rocket Software Rocket Terminal Emulator Web Edition (RTE Web) contains a missing authentication for critical function vulnerability that could allow a remote, unauthenticated attacker to use the vulnerable application as a proxy to establish TCP connections via WebSocket to any address accessible by the application, including otherwise unreachable networks and hosts.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155261",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-155261"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261223-20f8e350",
+    "data": "2026-12-23",
+    "titulo": "CVE-2026-156442: Quantum CatDV - Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability",
+    "resumo": "Quantum CatDV Server contains an improper neutralization of special elements used in an SQL command vulnerability that allows a highly privileged authenticated user to impact application confidentiality and integrity over the network.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156442",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-156442"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261223-c396ca1f",
+    "data": "2026-12-23",
+    "titulo": "CVE-2026-156441: Quantum CatDV - Quantum CatDV Server Missing Authentication for Critical Function Vulnerability",
+    "resumo": "Quantum CatDV Server contains a missing authentication for critical function vulnerability that allows a remote unauthenticated attacker to create a user account, including an administrator account, and use the account to obtain authenticated access to the application.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156441",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-156441"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261223-451e7fa8",
+    "data": "2026-12-23",
+    "titulo": "CVE-2026-125615: Six Apart Movable Type - Six Apart Movable Type OS Command Injection Vulnerability",
+    "resumo": "Six Apart Movable Type contains an OS command injection vulnerability in mt-wizard.cgi that allows an unauthenticated remote attacker to execute arbitrary operating system commands by sending a specially crafted request.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125615",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-125615"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261223-c025a5e8",
+    "data": "2026-12-23",
+    "titulo": "CVE-2026-144980: Six Apart Movable Type - Six Apart Movable Type Observable Discrepancy Vulnerability",
+    "resumo": "Six Apart Movable Type contains an observable discrepancy vulnerability in its Data API that allows a remote, unauthenticated attacker to obtain sensitive information through list endpoints.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-144980",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-144980"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261222-8df4371c",
+    "data": "2026-12-22",
+    "titulo": "CVE-2026-138442: ServiceNow ServiceNow AI Platform - ServiceNow AI Platform Unsafe Reflection Vulnerability",
+    "resumo": "ServiceNow AI Platform contains a use of externally-controlled input to select classes or code (“unsafe reflection”) vulnerability that allows an unauthenticated remote attacker to bypass script sandbox restrictions and execute arbitrary code on an affected instance.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138442",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-138442"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261222-956ba9f0",
+    "data": "2026-12-22",
+    "titulo": "CVE-2026-145459: Apple iOS and iPadOS - Apple iOS and iPadOS SQL Injection Vulnerability",
+    "resumo": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145459",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-145459"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261218-d306a8b5",
+    "data": "2026-12-18",
+    "titulo": "CVE-2026-152070: Acronis Acronis Backup - Acronis Backup Improper Authorization Vulnerability",
+    "resumo": "Acronis Backup plugin for cPanel & WHM contains an improper authorization vulnerability in the system log collection that allows for local privilege escalation.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152070",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-152070"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261218-f74cde73",
+    "data": "2026-12-18",
+    "titulo": "CVE-2026-152079: Acronis Acronis Backup - Acronis Backup OS Command Injection Vulnerability",
+    "resumo": "Acronis Backup plugin for cPanel & WHM contains an OS command injection vulnerability that allows for local privilege escalation.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152079",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-152079"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261218-5380516c",
+    "data": "2026-12-18",
+    "titulo": "CVE-2026-146888: Mitel MiCollab - Mitel MiCollab OS Command Injection Vulnerability",
+    "resumo": "Mitel MiCollab contains an OS command injection vulnerability that could allow an unauthenticated remote attacker to execute arbitrary commands on the affected system due to insufficient validation of attacker-controlled input.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146888",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-146888"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261218-0f6d531b",
+    "data": "2026-12-18",
+    "titulo": "CVE-2026-146879: Mitel MiCollab - Mitel MiCollab Use of Hard-coded Credentials Vulnerability",
+    "resumo": "Mitel MiCollab contains a use of hard-coded credentials vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated remote attacker to gain unauthorized access to conferencing functionality due to embedded service account credentials. Successful exploitation could allow an attacker to create and schedule conferences, resulting in unauthorized use of conferencing resources and access to conference metadata.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146879",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [
+      "CVE-2026-146879"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261218-ff0b32bd",
+    "data": "2026-12-18",
+    "titulo": "CVE-2026-146868: Mitel MiCollab and MiVoice - Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability",
+    "resumo": "Mitel MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) contain an unrestricted upload of file with dangerous type vulnerability in the MiCollab Client Service component that could allow an authenticated remote attacker to upload a specially crafted file due to insufficient validation of uploaded content. Successful exploitation could allow arbitrary code execution in the context of the web server, potentially resulting in unauthorized access to sensitive information, modification of system configuration and application data, and disruption of services.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146868",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-146868"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261218-076e1a3a",
+    "data": "2026-12-18",
+    "titulo": "CVE-2026-146859: Mitel MiCollab - Mitel MiCollab OS Command Injection Vulnerability",
+    "resumo": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to execute arbitrary commands within the context of the system due to improper handling of user-controlled input. Successful exploitation could allow remote code execution, potentially impacting the confidentiality, integrity, and availability of the system.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146859",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [
+      "CVE-2026-146859"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261228-4da3ba66",
+    "data": "2026-12-28",
+    "titulo": "Ransomware Atlas reivindica ataque contra Franklin Street (US)",
+    "resumo": "Franklin Street is a privately held, full-service U.S. commercial real estate services firm founded in 2006 and headquartered in Tampa, Florida, that integrates brokerage, financing, operations, and risk protection under one collaborative platform. Rather than treating real estate disciplines as separate silos, the firm cross-services institutional investors, private equity groups, developers, owners, and occupiers throughout the entire lifecycle of a property. Its capital markets division handles investment sales, property valuations, due diligence, debt and equity financing, and loan origin…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Atlas"
+  },
+  {
+    "id": "cti-20261228-4e37b987",
+    "data": "2026-12-28",
+    "titulo": "Ransomware Atlas reivindica ataque contra Alkeme Insurance Services (US)",
+    "resumo": "ALKEME Insurance Services is a privately held, private-equity-backed U.S. insurance brokerage headquartered in Ladera Ranch, California, that operates across more than 100 locations in over 35 states. Launched in 2020 and backed by GCP Capital Partners alongside a 2025 continuation vehicle anchored by Apollo S3, the firm acts as a full-service retail brokerage and advisory platform. For commercial clients, it places property and casualty coverage—such as general liability, commercial auto, workers' compensation, property, cyber liability, and errors and omissions—with specialized industry pra…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Atlas"
+  },
+  {
+    "id": "cti-20261228-6a0d9907",
+    "data": "2026-12-28",
+    "titulo": "Ransomware osiris reivindica ataque contra Burns & Bynum (US)",
+    "resumo": "Status: Countdown (publication 2027-01-01T11:06:04+00:00) | Country: United States | Revenue: $5,000,000 | Employees: 11-50",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "osiris"
+  },
+  {
     "id": "cti-20261227-br001a",
     "data": "2026-12-27",
     "titulo": "Ransomware LockBit-NG reivindica ataque a operadora de logística no Brasil com exfiltração de notas fiscais e cadastros",
@@ -15,10 +753,30 @@
     "criticidade": "critica",
     "severidade": "Crítica",
     "cves": [],
-    "mitre": ["T1486", "T1490", "T1567"],
-    "mitre_taticas": ["Initial Access", "Defense Evasion", "Exfiltration", "Impact"],
-    "nist": ["PR.AA", "PR.DS", "DE.CM", "RS.MI", "RC.RP"],
-    "cobit": ["DSS04", "DSS05", "APO12", "APO13"],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1567"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Defense Evasion",
+      "Exfiltration",
+      "Impact"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
     "lgpd_relevante": true
   },
   {
@@ -35,11 +793,31 @@
     "vetor": "vuln",
     "criticidade": "critica",
     "severidade": "Crítica",
-    "cves": ["CVE-2026-21409"],
-    "mitre": ["T1190", "T1068", "T1059"],
-    "mitre_taticas": ["Initial Access", "Execution", "Privilege Escalation"],
-    "nist": ["ID.RA", "PR.PS", "DE.CM", "RS.MI"],
-    "cobit": ["BAI06", "BAI10", "DSS05", "APO12"],
+    "cves": [
+      "CVE-2026-21409"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
     "lgpd_relevante": false
   },
   {
@@ -57,10 +835,27 @@
     "criticidade": "critica",
     "severidade": "Crítica",
     "cves": [],
-    "mitre": ["T1530", "T1567"],
-    "mitre_taticas": ["Reconnaissance", "Collection", "Exfiltration"],
-    "nist": ["PR.DS", "DE.AE", "RS.CO", "GV.RM"],
-    "cobit": ["APO14", "DSS05", "MEA03", "EDM03"],
+    "mitre": [
+      "T1530",
+      "T1567"
+    ],
+    "mitre_taticas": [
+      "Reconnaissance",
+      "Collection",
+      "Exfiltration"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
     "lgpd_relevante": true
   },
   {
@@ -78,10 +873,28 @@
     "criticidade": "alta",
     "severidade": "Alta",
     "cves": [],
-    "mitre": ["T1566", "T1078", "T1110"],
-    "mitre_taticas": ["Initial Access", "Credential Access", "Persistence"],
-    "nist": ["PR.AA", "DE.CM", "RS.MA", "RS.CO"],
-    "cobit": ["DSS02", "DSS05", "APO13", "MEA02"],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
     "lgpd_relevante": true
   },
   {
@@ -98,11 +911,32 @@
     "vetor": "supply",
     "criticidade": "alta",
     "severidade": "Alta",
-    "cves": ["CVE-2026-19882"],
-    "mitre": ["T1195", "T1199", "T1498"],
-    "mitre_taticas": ["Initial Access", "Execution", "Lateral Movement", "Impact"],
-    "nist": ["GV.SC", "ID.RA", "PR.IR", "RC.RP"],
-    "cobit": ["APO10", "APO12", "DSS04", "EDM03"],
+    "cves": [
+      "CVE-2026-19882"
+    ],
+    "mitre": [
+      "T1195",
+      "T1199",
+      "T1498"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Lateral Movement",
+      "Impact"
+    ],
+    "nist": [
+      "GV.SC",
+      "ID.RA",
+      "PR.IR",
+      "RC.RP"
+    ],
+    "cobit": [
+      "APO10",
+      "APO12",
+      "DSS04",
+      "EDM03"
+    ],
     "lgpd_relevante": true
   },
   {
@@ -119,11 +953,31 @@
     "vetor": "vuln",
     "criticidade": "critica",
     "severidade": "Crítica",
-    "cves": ["CVE-2026-17501"],
-    "mitre": ["T1190", "T1059", "T1567"],
-    "mitre_taticas": ["Initial Access", "Execution", "Exfiltration"],
-    "nist": ["ID.RA", "PR.PS", "DE.CM", "RS.MI"],
-    "cobit": ["BAI06", "BAI10", "DSS05", "APO12"],
+    "cves": [
+      "CVE-2026-17501"
+    ],
+    "mitre": [
+      "T1190",
+      "T1059",
+      "T1567"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Exfiltration"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
     "lgpd_relevante": true
   }
 ]
