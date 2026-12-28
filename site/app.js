@@ -58,6 +58,18 @@
     nao_classificada: "Não classificada",
   };
 
+  const CRITICIDADE_ORDER = ["critica", "alta", "media", "baixa", "nao_classificada"];
+
+  const CRITICIDADE_MAP_FILL = {
+    critica: "#fca5a5",
+    alta: "#fdba74",
+    media: "#fde68a",
+    baixa: "#bbf7d0",
+    nao_classificada: "#cbd5e1",
+  };
+
+  const DEFAULT_ORIGEM_CURADORIA = "curadoria_pr";
+
   const VECTOR_CONTROLS = {
     ransomware: ["T1486", "T1490", "PR.DS", "DSS04"],
     vuln: ["T1190", "T1068", "ID.RA", "BAI06"],
@@ -170,8 +182,29 @@
     },
     glossarySearch: "",
     glossaryFw: "Todos",
+    loadStatus: {
+      casos: { loading: true, error: null },
+      saudeFeeds: { loading: true, error: null },
+      auditLog: { loading: true, error: null },
+      cenarios: { loading: true, error: null },
+      glossario: { loading: true, error: null },
+      mapaPaises: { loading: true, error: null },
+      mapaAtaques: { loading: true, error: null },
+      mitreRede: { loading: true, error: null },
+    },
+    auditState: {
+      verified: false,
+      intact: false,
+      blocksCount: 0,
+      message: "Verificando…",
+    },
     mapa: {
       showTop10: false,
+      colorMode: "volume",
+      windowDays: "30",
+      selectedCountry: null,
+      vb: null,
+      wasDragged: false,
     },
     mitreNet: {
       search: "",
@@ -231,6 +264,111 @@
 
   function clearNode(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function renderSkeletons(host, count = 3, cls = "skeleton-line") {
+    clearNode(host);
+    for (let i = 0; i < count; i += 1) {
+      host.appendChild(el("div", { className: cls }));
+    }
+  }
+
+  function createInlineErrorBox(message, onRetry) {
+    const retryBtn = el("button", {
+      type: "button",
+      className: "btn btn-secondary btn-sm",
+      textContent: "Tentar novamente",
+    });
+    retryBtn.addEventListener("click", onRetry);
+    return el("div", { className: "inline-error-box", role: "alert" }, [
+      el("span", { textContent: message }),
+      retryBtn,
+    ]);
+  }
+
+  function normalizeCriticidade(raw) {
+    if (!raw || typeof raw !== "string") return "nao_classificada";
+    const s = raw.trim().toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (s === "critica" || s === "critical") return "critica";
+    if (s === "alta" || s === "high") return "alta";
+    if (s === "media" || s === "medium") return "media";
+    if (s === "baixa" || s === "low") return "baixa";
+    return "nao_classificada";
+  }
+
+  function formatDateBR(isoDateStr) {
+    if (!isoDateStr || typeof isoDateStr !== "string") return "N/A";
+    const m = isoDateStr.slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return isoDateStr;
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+
+  function formatDateTimeShort(isoStr) {
+    if (!isoStr || typeof isoStr !== "string") return null;
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return null;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function renderFreshnessAndFooter() {
+    const pill = document.getElementById("header-freshness");
+    const footerUpdated = document.getElementById("footer-last-updated");
+    const footerMapSrc = document.getElementById("footer-map-source");
+
+    if (footerMapSrc) {
+      if (state.loadStatus.mapaPaises.loading) {
+        footerMapSrc.textContent = "Cartografia: carregando…";
+      } else if (state.mapaPaises && state.mapaPaises.fonte) {
+        footerMapSrc.textContent = `Cartografia: ${state.mapaPaises.fonte}`;
+      } else {
+        footerMapSrc.textContent = "Cartografia: Simplemaps.com (MIT)";
+      }
+    }
+
+    const rawTs =
+      (state.saudeFeeds && state.saudeFeeds.ultima_execucao) ||
+      (state.mapaAtaques && state.mapaAtaques.atualizado_em) ||
+      (state.auditLog && state.auditLog.atualizado_em) ||
+      null;
+
+    if (!rawTs) {
+      if (state.loadStatus.saudeFeeds.loading && state.loadStatus.mapaAtaques.loading) {
+        pill.className = "freshness-pill";
+        pill.textContent = "Última coleta: verificando…";
+        if (footerUpdated) footerUpdated.textContent = "Atualizado em: verificando…";
+      } else {
+        pill.className = "freshness-pill stale";
+        pill.textContent = "Última coleta: indisponível";
+        if (footerUpdated) footerUpdated.textContent = "Atualizado em: N/A";
+      }
+      return;
+    }
+
+    const dt = new Date(rawTs);
+    const formatted = formatDateTimeShort(rawTs) || rawTs;
+    if (footerUpdated) {
+      footerUpdated.textContent = `Atualizado em: ${formatted}`;
+    }
+
+    if (Number.isNaN(dt.getTime())) {
+      pill.className = "freshness-pill";
+      pill.textContent = `Última coleta: ${rawTs}`;
+      return;
+    }
+
+    const ageHours = (Date.now() - dt.getTime()) / 3600000;
+    if (ageHours > 48) {
+      pill.className = "freshness-pill stale";
+      pill.textContent = `Última coleta: ${formatted} (> 48h)`;
+      pill.setAttribute("title", "Alerta: a coleta automática está há mais de 48 horas sem registrar nova execução.");
+    } else {
+      pill.className = "freshness-pill fresh";
+      pill.textContent = `Última coleta: ${formatted}`;
+      pill.setAttribute("title", "Coleta automática atualizada nas últimas 48 horas.");
+    }
   }
 
   function validateHttpsUrl(raw) {
@@ -303,16 +441,39 @@
     lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const host = document.getElementById("map-modal-host");
     clearNode(host);
-    host.appendChild(buildWorldMapSvg(true));
+    const windowStats = computeMapWindowStats();
+    host.appendChild(buildWorldMapSvg(true, windowStats));
+    updateModalSelectionSummary(windowStats);
     document.getElementById("popover-backdrop").classList.remove("hidden");
     document.getElementById("map-modal").classList.remove("hidden");
     document.getElementById("map-modal-close").focus();
   }
 
-  function closeOverlays() {
-    const wasOpen =
+  function updateModalSelectionSummary(windowStats) {
+    const box = document.getElementById("map-modal-selection");
+    if (!box) return;
+    const iso = state.mapa.selectedCountry;
+    if (!iso) {
+      box.textContent = `Janela: ${windowStats.periodLabel} • Clique em um país para ver os detalhes no Bloco A.`;
+      return;
+    }
+    const paisesMap = getMapaPaisesMap();
+    const meta = paisesMap.get(iso);
+    const nome = meta ? meta.nome : iso;
+    const st = windowStats.byCountry.get(iso);
+    const total = st ? st.total : 0;
+    box.textContent = `Selecionado: ${nome} (${iso}) — ${total} incidente(s) em ${windowStats.periodLabel}. Feche a visão ampliada para ver o card completo no Bloco A.`;
+  }
+
+  function isAnyOverlayOpen() {
+    return (
       !document.getElementById("term-popover").classList.contains("hidden") ||
-      !document.getElementById("map-modal").classList.contains("hidden");
+      !document.getElementById("map-modal").classList.contains("hidden")
+    );
+  }
+
+  function closeOverlays() {
+    const wasOpen = isAnyOverlayOpen();
     document.getElementById("popover-backdrop").classList.add("hidden");
     document.getElementById("term-popover").classList.add("hidden");
     document.getElementById("map-modal").classList.add("hidden");
@@ -343,21 +504,69 @@
   function renderKpis(cases) {
     const host = document.getElementById("kpi-grid");
     clearNode(host);
+
+    if (state.loadStatus.casos.loading) {
+      renderSkeletons(host, 4, "skeleton-box");
+      return;
+    }
+
     const total = cases.length;
-    const brasil = cases.filter((c) => c.regiao === "Brasil").length;
-    const kev = cases.filter((c) => c.fonte === "CISA KEV").length;
+    const totalBase = state.casos.length;
+    const brasil = cases.filter((c) => c.regiao === "Brasil" || c.pais_iso === "BR").length;
     const lgpd = cases.filter((c) => c.lgpd_relevante).length;
+    const lgpdPct = total > 0 ? Math.round((lgpd / total) * 100) : 0;
+
+    let shaValue = "Verificando…";
+    let shaSub = "Web Crypto API local";
+    let shaCls = "kpi-value";
+    if (state.loadStatus.auditLog.error) {
+      shaValue = "Indisponível";
+      shaSub = "Falha ao ler audit_log.json";
+      shaCls = "kpi-value kpi-err";
+    } else if (state.auditState.verified) {
+      if (state.auditState.intact) {
+        shaValue = "Íntegra";
+        shaSub = `${state.auditState.blocksCount} bloco(s) selados`;
+        shaCls = "kpi-value kpi-ok";
+      } else {
+        shaValue = "Divergente";
+        shaSub = "Verificar Aba 5 (Auditoria)";
+        shaCls = "kpi-value kpi-err";
+      }
+    }
+
     const items = [
-      { label: "Incidentes Filtrados", value: String(total) },
-      { label: "Foco Brasil", value: String(brasil) },
-      { label: "Alertas CISA KEV", value: String(kev) },
-      { label: "Relevância LGPD", value: String(lgpd) },
+      {
+        label: "Incidentes Curados",
+        value: String(total),
+        sub: total !== totalBase ? `Filtrados de ${totalBase} na base` : "Base híbrida curada",
+        valCls: "kpi-value",
+      },
+      {
+        label: "Casos no Brasil",
+        value: String(brasil),
+        sub: "Escopo nacional / ISO-2 BR",
+        valCls: "kpi-value",
+      },
+      {
+        label: "% com potencial impacto LGPD",
+        value: `${lgpdPct}%`,
+        sub: `${lgpd} de ${total} incidente(s)`,
+        valCls: "kpi-value",
+      },
+      {
+        label: "Status da Cadeia SHA-256",
+        value: shaValue,
+        sub: shaSub,
+        valCls: shaCls,
+      },
     ];
     items.forEach((it) => {
       host.appendChild(
         el("div", { className: "kpi-card" }, [
           el("div", { className: "kpi-label", textContent: it.label }),
-          el("div", { className: "kpi-value", textContent: it.value }),
+          el("div", { className: it.valCls, textContent: it.value }),
+          el("div", { className: "kpi-sub", textContent: it.sub }),
         ])
       );
     });
@@ -491,6 +700,19 @@
   function renderCasesTable(cases) {
     const tbody = document.getElementById("cases-tbody");
     clearNode(tbody);
+    if (state.loadStatus.casos.loading) {
+      const td = el("td", { colspan: "5" });
+      renderSkeletons(td, 3, "skeleton-line");
+      tbody.appendChild(el("tr", {}, [td]));
+      return;
+    }
+    if (state.loadStatus.casos.error) {
+      const td = el("td", { colspan: "5" }, [
+        createInlineErrorBox(`Não foi possível carregar os incidentes curados (${state.loadStatus.casos.error}).`, () => retryDataset("casos")),
+      ]);
+      tbody.appendChild(el("tr", {}, [td]));
+      return;
+    }
     if (!cases.length) {
       tbody.appendChild(el("tr", {}, [el("td", { colspan: "5", className: "muted-text", textContent: "Nenhum incidente encontrado com os filtros atuais." })]));
       return;
@@ -582,15 +804,28 @@
   }
 
   /* ABA 2: MAPA & REDE MITRE */
+  function extractCountryPaths(meta) {
+    if (!meta) return [];
+    if (Array.isArray(meta.paths)) {
+      return meta.paths.filter((p) => typeof p === "string" && p.trim().length > 0);
+    }
+    if (typeof meta.d === "string" && meta.d.trim().length > 0) {
+      return [meta.d];
+    }
+    return [];
+  }
+
   function getMapaPaisesList() {
     const raw = state.mapaPaises && state.mapaPaises.paises;
     if (Array.isArray(raw)) {
-      return raw.filter((p) => p && p.iso2 && p.d);
+      return raw
+        .map((p) => (p && p.iso2 ? { iso2: p.iso2, nome: p.nome || p.iso2, paths: extractCountryPaths(p) } : null))
+        .filter((p) => p && p.paths.length > 0);
     }
     if (raw && typeof raw === "object") {
       return Object.entries(raw)
-        .filter(([, meta]) => meta && meta.d)
-        .map(([iso2, meta]) => ({ iso2, nome: meta.nome || iso2, d: meta.d }));
+        .map(([iso2, meta]) => ({ iso2, nome: (meta && meta.nome) || iso2, paths: extractCountryPaths(meta) }))
+        .filter((p) => p.paths.length > 0);
     }
     return [];
   }
@@ -599,109 +834,620 @@
     return new Map(getMapaPaisesList().map((p) => [p.iso2, p]));
   }
 
-  function buildWorldMapSvg(inModal) {
-    const countsMap = new Map((state.mapaAtaques.paises || []).map((p) => [p.pais_iso, p]));
-    const viewBox = state.mapaPaises.viewBox || "0 0 1000 500";
-    const vbParts = viewBox.trim().split(/\s+/).map(Number);
-    const vbX = Number.isFinite(vbParts[0]) ? vbParts[0] : 0;
-    const vbY = Number.isFinite(vbParts[1]) ? vbParts[1] : 0;
-    const vbW = Number.isFinite(vbParts[2]) && vbParts[2] > 0 ? vbParts[2] : 1000;
-    const vbH = Number.isFinite(vbParts[3]) && vbParts[3] > 0 ? vbParts[3] : 500;
+  function getBaseMapViewBox() {
+    const raw = (state.mapaPaises && state.mapaPaises.viewBox) || "0 0 2000 857";
+    const parts = raw.trim().split(/\s+/).map(Number);
+    return {
+      x: Number.isFinite(parts[0]) ? parts[0] : 0,
+      y: Number.isFinite(parts[1]) ? parts[1] : 0,
+      w: Number.isFinite(parts[2]) && parts[2] > 0 ? parts[2] : 2000,
+      h: Number.isFinite(parts[3]) && parts[3] > 0 ? parts[3] : 857,
+    };
+  }
+
+  function ensureMapViewBox() {
+    const base = getBaseMapViewBox();
+    if (!state.mapa.vb) {
+      state.mapa.vb = { x: base.x, y: base.y, w: base.w, h: base.h };
+    }
+    return state.mapa.vb;
+  }
+
+  function clampMapViewBox(vb) {
+    const base = getBaseMapViewBox();
+    const minW = base.w / 7;
+    const minH = base.h / 7;
+    const w = Math.min(base.w, Math.max(minW, vb.w));
+    const h = Math.min(base.h, Math.max(minH, vb.h));
+    const maxX = base.x + base.w - w;
+    const maxY = base.y + base.h - h;
+    const x = Math.min(maxX, Math.max(base.x, vb.x));
+    const y = Math.min(maxY, Math.max(base.y, vb.y));
+    return { x, y, w, h };
+  }
+
+  function formatViewBoxStr(vb) {
+    return `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;
+  }
+
+  function applyZoomMap(factor) {
+    const cur = ensureMapViewBox();
+    const cx = cur.x + cur.w / 2;
+    const cy = cur.y + cur.h / 2;
+    const nextW = cur.w * factor;
+    const nextH = cur.h * factor;
+    state.mapa.vb = clampMapViewBox({
+      x: cx - nextW / 2,
+      y: cy - nextH / 2,
+      w: nextW,
+      h: nextH,
+    });
+    syncRenderedMapViewBoxes();
+  }
+
+  function resetMapZoom() {
+    const base = getBaseMapViewBox();
+    state.mapa.vb = { x: base.x, y: base.y, w: base.w, h: base.h };
+    syncRenderedMapViewBoxes();
+  }
+
+  function syncRenderedMapViewBoxes() {
+    const vbStr = formatViewBoxStr(ensureMapViewBox());
+    ["world-map-host", "map-modal-host"].forEach((id) => {
+      const host = document.getElementById(id);
+      const svg = host ? host.querySelector("svg") : null;
+      if (svg) svg.setAttribute("viewBox", vbStr);
+    });
+  }
+
+  function computeMapWindowStats() {
+    const unifiedMap = new Map();
+    (state.casos || []).forEach((c) => {
+      if (!c || !c.id) return;
+      unifiedMap.set(c.id, {
+        id: c.id,
+        iso2: c.pais_iso || null,
+        data: String(c.data || "").slice(0, 10),
+        criticidade: normalizeCriticidade(c.criticidade || c.severidade),
+        vetor: c.vetor || "outro",
+        titulo: c.titulo || c.id,
+      });
+    });
+    ((state.mapaAtaques && state.mapaAtaques.ataques) || []).forEach((a) => {
+      if (!a || !a.id) return;
+      if (!unifiedMap.has(a.id)) {
+        unifiedMap.set(a.id, {
+          id: a.id,
+          iso2: a.iso2 || a.pais_iso || null,
+          data: String(a.data || "").slice(0, 10),
+          criticidade: normalizeCriticidade(a.criticidade),
+          vetor: a.vetor || "outro",
+          titulo: a.titulo || a.id,
+        });
+      }
+    });
+
+    const allIncidents = Array.from(unifiedMap.values());
+    const rawRef = (state.mapaAtaques && state.mapaAtaques.atualizado_em)
+      ? String(state.mapaAtaques.atualizado_em).slice(0, 10)
+      : "";
+    const dates = allIncidents.map((x) => x.data).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const refDateStr = /^\d{4}-\d{2}-\d{2}$/.test(rawRef)
+      ? rawRef
+      : (dates[dates.length - 1] || new Date().toISOString().slice(0, 10));
+
+    const refMs = Date.parse(`${refDateStr}T00:00:00Z`);
+    const winKey = state.mapa.windowDays;
+    let startDateStr = dates[0] || refDateStr;
+    let windowTitle = "Todo o histórico";
+
+    if (winKey === "30" || winKey === "90") {
+      const days = Number(winKey);
+      const startMs = refMs - days * 86400000;
+      startDateStr = new Date(startMs).toISOString().slice(0, 10);
+      windowTitle = `Últimos ${days} dias`;
+    }
+
+    const inWindow = allIncidents.filter((item) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(item.data)) return winKey === "all";
+      if (winKey === "all") return item.data <= refDateStr;
+      return item.data >= startDateStr && item.data <= refDateStr;
+    });
+
+    const byCountry = new Map();
+    const ensureCountryEntry = (iso) => {
+      if (!byCountry.has(iso)) {
+        byCountry.set(iso, {
+          pais_iso: iso,
+          total: 0,
+          criticidades: {
+            critica: 0,
+            alta: 0,
+            media: 0,
+            baixa: 0,
+            nao_classificada: 0,
+          },
+          maiorCriticidade: null,
+          vetores: {},
+          itens: [],
+        });
+      }
+      return byCountry.get(iso);
+    };
+
+    let unidentified = 0;
+    inWindow.forEach((inc) => {
+      if (!inc.iso2) {
+        unidentified += 1;
+        return;
+      }
+      const entry = ensureCountryEntry(inc.iso2);
+      entry.total += 1;
+      entry.criticidades[inc.criticidade] = (entry.criticidades[inc.criticidade] || 0) + 1;
+      entry.vetores[inc.vetor] = (entry.vetores[inc.vetor] || 0) + 1;
+      entry.itens.push(inc);
+    });
+
+    // Se casos.json e ataques[] estiverem vazios mas paises[] existir para 30 dias, usa fallback de paises[]
+    if (inWindow.length === 0 && winKey === "30" && Array.isArray(state.mapaAtaques.paises)) {
+      state.mapaAtaques.paises.forEach((p) => {
+        if (!p || !p.pais_iso) return;
+        const entry = ensureCountryEntry(p.pais_iso);
+        entry.total = Number(p.total || 0);
+        entry.criticidades.nao_classificada = entry.total;
+        entry.vetores = Object.assign({}, p.vetores || {});
+      });
+    }
+
+    if ((state.casos || []).length === 0 && winKey === "30" && typeof state.mapaAtaques.nao_identificado === "number") {
+      unidentified = state.mapaAtaques.nao_identificado;
+    }
+
+    byCountry.forEach((entry) => {
+      entry.maiorCriticidade = CRITICIDADE_ORDER.find((k) => entry.criticidades[k] > 0) || null;
+    });
+
+    const georefTotal = Array.from(byCountry.values()).reduce((acc, e) => acc + e.total, 0);
+    const sampleSize = (state.casos || []).length > 0 ? inWindow.length : georefTotal + unidentified;
+
+    const ranked = Array.from(byCountry.values())
+      .filter((e) => e.total > 0)
+      .sort((a, b) => b.total - a.total || a.pais_iso.localeCompare(b.pais_iso));
+
+    return {
+      periodLabel: `${formatDateBR(startDateStr)} a ${formatDateBR(refDateStr)} (${windowTitle})`,
+      startDateStr,
+      refDateStr,
+      windowTitle,
+      sampleSize,
+      georefTotal,
+      unidentified,
+      byCountry,
+      ranked,
+    };
+  }
+
+  function showMapHoverTooltip(text, clientX, clientY) {
+    const tip = document.getElementById("map-hover-tooltip");
+    const wrap = tip ? tip.parentElement : null;
+    if (!tip || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const relX = Math.min(Math.max(12, clientX - rect.left + 12), Math.max(12, rect.width - 190));
+    const relY = Math.max(8, clientY - rect.top - 30);
+    tip.textContent = text;
+    tip.style.left = `${Math.round(relX)}px`;
+    tip.style.top = `${Math.round(relY)}px`;
+    tip.classList.remove("hidden");
+  }
+
+  function hideMapHoverTooltip() {
+    const tip = document.getElementById("map-hover-tooltip");
+    if (tip) tip.classList.add("hidden");
+  }
+
+  function attachMapPanHandlers(svg, hostEl) {
+    let dragging = false;
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startVb = null;
+
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragging = true;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      const cur = ensureMapViewBox();
+      startVb = { x: cur.x, y: cur.y, w: cur.w, h: cur.h };
+      state.mapa.wasDragged = false;
+    });
+
+    svg.addEventListener("pointermove", (e) => {
+      if (!dragging || e.pointerId !== pointerId || !startVb) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!state.mapa.wasDragged && Math.hypot(dx, dy) > 5) {
+        state.mapa.wasDragged = true;
+        if (hostEl) hostEl.classList.add("dragging");
+      }
+      if (!state.mapa.wasDragged) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const moveX = (dx / rect.width) * startVb.w;
+      const moveY = (dy / rect.height) * startVb.h;
+      state.mapa.vb = clampMapViewBox({
+        x: startVb.x - moveX,
+        y: startVb.y - moveY,
+        w: startVb.w,
+        h: startVb.h,
+      });
+      syncRenderedMapViewBoxes();
+      hideMapHoverTooltip();
+    });
+
+    const finishDrag = (e) => {
+      if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+      dragging = false;
+      pointerId = null;
+      if (hostEl) hostEl.classList.remove("dragging");
+      if (state.mapa.wasDragged) {
+        window.setTimeout(() => { state.mapa.wasDragged = false; }, 60);
+      }
+    };
+
+    svg.addEventListener("pointerup", finishDrag);
+    svg.addEventListener("pointercancel", finishDrag);
+    svg.addEventListener("pointerleave", (e) => {
+      hideMapHoverTooltip();
+      if (dragging) finishDrag(e);
+    });
+  }
+
+  function handleCountrySelection(iso) {
+    state.mapa.selectedCountry = iso;
+    renderMapaOnly();
+    if (!document.getElementById("map-modal").classList.contains("hidden")) {
+      const modalHost = document.getElementById("map-modal-host");
+      const windowStats = computeMapWindowStats();
+      clearNode(modalHost);
+      modalHost.appendChild(buildWorldMapSvg(true, windowStats));
+      updateModalSelectionSummary(windowStats);
+    }
+  }
+
+  function buildWorldMapSvg(inModal, windowStats) {
+    const base = getBaseMapViewBox();
+    const curVb = ensureMapViewBox();
 
     const svg = svgEl("svg", {
-      viewBox,
+      viewBox: formatViewBoxStr(curVb),
       width: "100%",
       role: "img",
       "aria-label": "Mapa Mundi de Ataques por País",
     });
 
-    svg.appendChild(svgEl("rect", { x: vbX, y: vbY, width: vbW, height: vbH, fill: "#f8fafc", rx: 8 }));
+    // Fundo oceânico estilo atlas claro (#f0f7ff)
+    svg.appendChild(svgEl("rect", {
+      x: base.x,
+      y: base.y,
+      width: base.w,
+      height: base.h,
+      fill: "#f0f7ff",
+      rx: 8,
+    }));
+
+    // Graticule sutil (#dbe7f5) + linha do Equador discreta
+    const graticule = svgEl("g", { "pointer-events": "none", "aria-hidden": "true" });
+    for (let i = 1; i < 12; i += 1) {
+      const gx = base.x + (base.w / 12) * i;
+      graticule.appendChild(svgEl("line", {
+        x1: gx.toFixed(1),
+        y1: base.y,
+        x2: gx.toFixed(1),
+        y2: base.y + base.h,
+        stroke: "#dbe7f5",
+        "stroke-width": "0.55",
+        "vector-effect": "non-scaling-stroke",
+      }));
+    }
+    [1 / 6, 2 / 6, 4 / 6, 5 / 6].forEach((ratio) => {
+      const gy = base.y + base.h * ratio;
+      graticule.appendChild(svgEl("line", {
+        x1: base.x,
+        y1: gy.toFixed(1),
+        x2: base.x + base.w,
+        y2: gy.toFixed(1),
+        stroke: "#dbe7f5",
+        "stroke-width": "0.55",
+        "vector-effect": "non-scaling-stroke",
+      }));
+    });
+    const eqY = base.y + base.h * 0.5;
+    graticule.appendChild(svgEl("line", {
+      x1: base.x,
+      y1: eqY.toFixed(1),
+      x2: base.x + base.w,
+      y2: eqY.toFixed(1),
+      stroke: "#bfd3ea",
+      "stroke-width": "0.9",
+      "stroke-dasharray": "4 3",
+      "vector-effect": "non-scaling-stroke",
+    }));
+    svg.appendChild(graticule);
+
+    const countriesGroup = svgEl("g");
+    const selectedOverlayGroup = svgEl("g", { "pointer-events": "none", "aria-hidden": "true" });
+    const colorMode = state.mapa.colorMode;
 
     getMapaPaisesList().forEach((meta) => {
       const iso = meta.iso2;
-      const stats = countsMap.get(iso);
+      const stats = windowStats.byCountry.get(iso);
       const total = stats ? stats.total : 0;
-      const fill = total >= 3 ? "#1d4ed8" : total === 2 ? "#93c5fd" : total === 1 ? "#dcfce7" : "#e2e8f0";
-      const isSelected = state.filters.country === iso;
-      const vetoresTxt = stats && stats.vetores
-        ? Object.entries(stats.vetores).map(([k, v]) => `${VECTOR_LABELS[k] || k}: ${v}`).join(", ")
-        : "Sem ocorrências nos últimos 30 dias";
 
-      const path = svgEl("path", {
-        d: meta.d,
-        fill,
-        stroke: isSelected ? "#1e3a8a" : "#94a3b8",
-        "stroke-width": isSelected ? "2.4" : "0.7",
-        class: "svg-clickable",
-        tabindex: "0",
-        role: "button",
-        "aria-label": `${meta.nome} (${iso}): ${total} incidente(s)`,
-      });
-      path.appendChild(svgEl("title", {}, `${meta.nome} (${iso}) — ${total} incidente(s)\n${vetoresTxt}`));
+      let fill = "#e5e7eb";
+      if (total > 0) {
+        if (colorMode === "criticidade") {
+          fill = CRITICIDADE_MAP_FILL[stats.maiorCriticidade] || "#cbd5e1";
+        } else {
+          fill = total >= 3 ? "#1d4ed8" : total === 2 ? "#7dd3fc" : "#bbf7d0";
+        }
+      }
 
-      const selectCountry = () => {
-        state.filters.country = iso;
-        if (inModal) closeOverlays();
-        renderPainel();
-        switchTab("painel");
-        showToast(`Filtro aplicado no Painel GRC: País ${iso} (${meta.nome})`);
-      };
-      path.addEventListener("click", selectCountry);
-      path.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          selectCountry();
+      const isSelected = state.mapa.selectedCountry === iso;
+      const tooltipText = `${meta.nome} (${iso}) — ${total} incidente(s)`;
+
+      meta.paths.forEach((dStr, pIdx) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", dStr);
+        path.setAttribute("fill", fill);
+        path.setAttribute("stroke", isSelected ? "#1d4ed8" : "#ffffff");
+        path.setAttribute("stroke-width", isSelected ? "1.6" : "0.45");
+        path.setAttribute("vector-effect", "non-scaling-stroke");
+        path.setAttribute("class", "svg-clickable");
+        if (pIdx === 0) {
+          path.setAttribute("tabindex", "0");
+          path.setAttribute("role", "button");
+          path.setAttribute("aria-label", tooltipText);
+        }
+        path.appendChild(svgEl("title", {}, tooltipText));
+
+        path.addEventListener("mousemove", (e) => {
+          if (!inModal && !state.mapa.wasDragged) {
+            showMapHoverTooltip(tooltipText, e.clientX, e.clientY);
+          }
+        });
+        path.addEventListener("mouseleave", () => {
+          if (!inModal) hideMapHoverTooltip();
+        });
+        path.addEventListener("click", () => {
+          if (state.mapa.wasDragged) return;
+          handleCountrySelection(iso);
+        });
+        path.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCountrySelection(iso);
+          }
+        });
+
+        countriesGroup.appendChild(path);
+
+        if (isSelected) {
+          const highlightPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          highlightPath.setAttribute("d", dStr);
+          highlightPath.setAttribute("fill", "none");
+          highlightPath.setAttribute("stroke", "#1d4ed8");
+          highlightPath.setAttribute("stroke-width", "1.9");
+          highlightPath.setAttribute("vector-effect", "non-scaling-stroke");
+          selectedOverlayGroup.appendChild(highlightPath);
         }
       });
-      svg.appendChild(path);
     });
+
+    svg.appendChild(countriesGroup);
+    svg.appendChild(selectedOverlayGroup);
+
+    const hostEl = document.getElementById(inModal ? "map-modal-host" : "world-map-host");
+    attachMapPanHandlers(svg, hostEl);
 
     return svg;
   }
 
-  function renderMapaEMitre() {
-    document.getElementById("map-unidentified-badge").textContent =
-      `País não identificado: ${state.mapaAtaques.nao_identificado ?? 0}`;
-    const fonteTxt = state.mapaPaises.fonte ? ` • Mapa: ${state.mapaPaises.fonte}` : "";
-    document.getElementById("map-updated").textContent =
-      `Janela: últimos ${state.mapaAtaques.janela_dias || 30} dias • Atualizado em: ${state.mapaAtaques.atualizado_em || "N/A"}${fonteTxt}`;
+  function renderMapLegend() {
+    const host = document.getElementById("map-legend");
+    if (!host) return;
+    clearNode(host);
+    if (state.mapa.colorMode === "criticidade") {
+      host.appendChild(el("span", { textContent: "Maior criticidade:" }));
+      [
+        { cls: "swatch-0", label: "0" },
+        { cls: "swatch-crit-baixa", label: "Baixa" },
+        { cls: "swatch-crit-media", label: "Média" },
+        { cls: "swatch-crit-alta", label: "Alta" },
+        { cls: "swatch-crit-critica", label: "Crítica" },
+        { cls: "swatch-crit-nc", label: "Não class." },
+      ].forEach((sw) => {
+        host.appendChild(el("span", { className: "legend-swatch" }, [
+          el("i", { className: sw.cls }),
+          ` ${sw.label}`,
+        ]));
+      });
+    } else {
+      host.appendChild(el("span", { textContent: "Intensidade:" }));
+      [
+        { cls: "swatch-0", label: "0" },
+        { cls: "swatch-1", label: "1" },
+        { cls: "swatch-2", label: "2" },
+        { cls: "swatch-3", label: "3+" },
+      ].forEach((sw) => {
+        host.appendChild(el("span", { className: "legend-swatch" }, [
+          el("i", { className: sw.cls }),
+          ` ${sw.label}`,
+        ]));
+      });
+    }
+  }
 
+  function renderCountryDetailCard(windowStats) {
+    const card = document.getElementById("map-country-detail");
+    if (!card) return;
+    clearNode(card);
+
+    const iso = state.mapa.selectedCountry;
+    if (!iso) {
+      card.className = "map-detail-card empty";
+      card.appendChild(el("strong", { textContent: "Detalhes do País" }));
+      card.appendChild(el("p", {
+        className: "muted-text",
+        textContent: "Clique em um país no mapa ou no Ranking por País para inspecionar o total de incidentes e a distribuição por criticidade sem sair desta aba.",
+      }));
+      return;
+    }
+
+    card.className = "map-detail-card";
+    const paisesMap = getMapaPaisesMap();
+    const meta = paisesMap.get(iso);
+    const nome = meta ? meta.nome : iso;
+    const stats = windowStats.byCountry.get(iso);
+    const total = stats ? stats.total : 0;
+    const crits = stats ? stats.criticidades : {
+      critica: 0,
+      alta: 0,
+      media: 0,
+      baixa: 0,
+      nao_classificada: 0,
+    };
+
+    const clearBtn = el("button", {
+      type: "button",
+      className: "btn btn-secondary btn-sm",
+      textContent: "Limpar seleção",
+    });
+    clearBtn.addEventListener("click", () => {
+      state.mapa.selectedCountry = null;
+      renderMapaOnly();
+    });
+
+    card.appendChild(el("div", { className: "card-header" }, [
+      el("div", {}, [
+        el("h3", { textContent: `${nome} (${iso})` }),
+        el("div", { className: "muted-text", textContent: `Período: ${windowStats.periodLabel}` }),
+      ]),
+      clearBtn,
+    ]));
+
+    if (total === 0) {
+      card.appendChild(el("p", {
+        className: "muted-text",
+        textContent: "0 incidentes curados registrados para este país na janela selecionada.",
+      }));
+    } else {
+      card.appendChild(el("div", {
+        className: "badge badge-blue",
+        textContent: `Total no período: ${total} incidente(s)`,
+      }));
+    }
+
+    const breakdown = el("div", { className: "crit-breakdown" });
+    CRITICIDADE_ORDER.forEach((key) => {
+      const count = crits[key] || 0;
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      const fillBar = el("div", { className: `crit-bar-fill crit-fill-${key}` });
+      fillBar.style.width = `${pct}%`;
+
+      breakdown.appendChild(el("div", { className: "crit-row" }, [
+        el("span", { className: `crit-chip crit-${key}`, textContent: CRITICIDADE_LABELS[key] }),
+        el("div", { className: "crit-bar-track" }, [fillBar]),
+        el("strong", { textContent: String(count) }),
+      ]));
+    });
+    card.appendChild(breakdown);
+    card.appendChild(el("div", { className: "muted-text", textContent: "Atalho: pressione Esc para limpar a seleção." }));
+  }
+
+  function renderMapaOnly() {
     const mapHost = document.getElementById("world-map-host");
+    const rankHost = document.getElementById("map-ranking-list");
+
+    if (state.loadStatus.mapaPaises.loading || state.loadStatus.mapaAtaques.loading) {
+      renderSkeletons(mapHost, 1, "skeleton-box");
+      renderSkeletons(rankHost, 3, "skeleton-line");
+      return;
+    }
+
+    if (state.loadStatus.mapaPaises.error || state.loadStatus.mapaAtaques.error) {
+      clearNode(mapHost);
+      const errs = [state.loadStatus.mapaPaises.error, state.loadStatus.mapaAtaques.error].filter(Boolean).join("; ");
+      mapHost.appendChild(createInlineErrorBox(`Falha ao carregar dados cartográficos (${errs}).`, () => {
+        if (state.loadStatus.mapaPaises.error) retryDataset("mapaPaises");
+        if (state.loadStatus.mapaAtaques.error) retryDataset("mapaAtaques");
+      }));
+      clearNode(rankHost);
+      return;
+    }
+
+    const windowStats = computeMapWindowStats();
+
+    document.getElementById("map-sample-badge").textContent = `N = ${windowStats.sampleSize}`;
+    document.getElementById("map-unidentified-badge").textContent =
+      `País não identificado: ${windowStats.unidentified}`;
+    const fonteTxt = state.mapaPaises.fonte ? ` • Base: ${state.mapaPaises.fonte}` : "";
+    document.getElementById("map-updated").textContent =
+      `Período: ${windowStats.periodLabel} • Amostra georreferenciada: ${windowStats.georefTotal}${fonteTxt}`;
+
     clearNode(mapHost);
-    mapHost.appendChild(buildWorldMapSvg(false));
+    mapHost.appendChild(buildWorldMapSvg(false, windowStats));
+    renderMapLegend();
+    renderCountryDetailCard(windowStats);
 
     const rankBtn = document.getElementById("btn-toggle-ranking");
     rankBtn.textContent = state.mapa.showTop10 ? "Mostrar Top 4" : "Ver Top 10";
 
-    const rankHost = document.getElementById("map-ranking-list");
     clearNode(rankHost);
     const limit = state.mapa.showTop10 ? 10 : 4;
-    const ranked = (state.mapaAtaques.paises || []).slice(0, limit);
+    const ranked = windowStats.ranked.slice(0, limit);
 
     if (!ranked.length) {
-      rankHost.appendChild(el("div", { className: "muted-text", textContent: "Sem registros georreferenciados nos últimos 30 dias." }));
+      rankHost.appendChild(el("div", { className: "muted-text", textContent: "Sem registros georreferenciados na janela selecionada." }));
     } else {
       const paisesMap = getMapaPaisesMap();
       ranked.forEach((item, idx) => {
         const meta = paisesMap.get(item.pais_iso);
         const nome = meta ? meta.nome : item.pais_iso;
-        const btn = el("button", { type: "button", className: "ranking-item" }, [
+        const isSel = state.mapa.selectedCountry === item.pais_iso;
+        const btn = el("button", {
+          type: "button",
+          className: `ranking-item${isSel ? " selected" : ""}`,
+        }, [
           el("span", {}, [
             el("strong", { textContent: `#${idx + 1} ${nome} (${item.pais_iso})` }),
           ]),
           el("span", { className: "badge badge-blue", textContent: `${item.total} caso(s)` }),
         ]);
-        btn.addEventListener("click", () => {
-          state.filters.country = item.pais_iso;
-          renderPainel();
-          switchTab("painel");
-          showToast(`Filtro aplicado no Painel GRC: País ${item.pais_iso}`);
-        });
+        btn.addEventListener("click", () => handleCountrySelection(item.pais_iso));
         rankHost.appendChild(btn);
       });
     }
+  }
 
+  function renderMapaEMitre() {
+    renderMapaOnly();
     renderMitreNetwork();
+  }
+
+  function populateMitreTacticSelect() {
+    const tacticSel = document.getElementById("mitre-tactic-select");
+    if (!tacticSel) return;
+    const current = state.mitreNet.tactic || "todas";
+    clearNode(tacticSel);
+    tacticSel.appendChild(el("option", { value: "todas", textContent: "Todas as táticas" }));
+    const extraTactics = (state.mitreRede.nodes || [])
+      .map((n) => n && n.tatica)
+      .filter((t) => t && !MITRE_TACTICS.includes(t));
+    const allTactics = Array.from(new Set([...MITRE_TACTICS, ...extraTactics]));
+    allTactics.forEach((t) => tacticSel.appendChild(el("option", { value: t, textContent: t })));
+    tacticSel.value = allTactics.includes(current) ? current : "todas";
   }
 
   function getFilteredMitreNodes() {
@@ -714,6 +1460,27 @@
   }
 
   function renderMitreNetwork() {
+    const graphHost = document.getElementById("mitre-graph-host");
+    const barsHost = document.getElementById("mitre-bars-host");
+    const detailsHost = document.getElementById("mitre-node-details");
+
+    if (state.loadStatus.mitreRede.loading) {
+      renderSkeletons(graphHost, 1, "skeleton-box");
+      renderSkeletons(barsHost, 4, "skeleton-line");
+      return;
+    }
+
+    if (state.loadStatus.mitreRede.error) {
+      clearNode(graphHost);
+      graphHost.appendChild(createInlineErrorBox(
+        `Falha ao carregar a rede MITRE (${state.loadStatus.mitreRede.error}).`,
+        () => retryDataset("mitreRede")
+      ));
+      clearNode(barsHost);
+      clearNode(detailsHost);
+      return;
+    }
+
     const nodes = state.mitreRede.nodes || [];
     const edges = state.mitreRede.edges || [];
     const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -731,10 +1498,12 @@
     }
 
     // Coluna Centro: Grafo SVG
-    const graphHost = document.getElementById("mitre-graph-host");
     clearNode(graphHost);
     if (!nodes.length) {
-      graphHost.appendChild(el("div", { className: "status-banner error", textContent: "Dados da rede MITRE indisponíveis (verifique ./data/mitre_rede.json)." }));
+      graphHost.appendChild(createInlineErrorBox(
+        "Dados da rede MITRE indisponíveis (verifique ./data/mitre_rede.json).",
+        () => retryDataset("mitreRede")
+      ));
       return;
     }
     const svg = svgEl("svg", { viewBox: "0 0 920 460", width: "100%", role: "img", "aria-label": "Rede de Complexidade e Coocorrência MITRE ATT&CK" });
@@ -816,7 +1585,6 @@
     });
 
     // Coluna Esquerda: Detalhes da técnica
-    const detailsHost = document.getElementById("mitre-node-details");
     clearNode(detailsHost);
     if (selectedId && nodeMap.has(selectedId)) {
       const sel = nodeMap.get(selectedId);
@@ -854,7 +1622,6 @@
         : b.ocorrencias - a.ocorrencias;
     });
 
-    const barsHost = document.getElementById("mitre-bars-host");
     clearNode(barsHost);
     const maxVal = metric === "complexidade"
       ? 100
@@ -903,7 +1670,22 @@
 
   function renderGlossary() {
     const fwHost = document.getElementById("glossary-fw-filters");
+    const grid = document.getElementById("glossary-grid");
     clearNode(fwHost);
+
+    if (state.loadStatus.glossario.loading) {
+      renderSkeletons(grid, 3, "skeleton-box");
+      return;
+    }
+    if (state.loadStatus.glossario.error) {
+      clearNode(grid);
+      grid.appendChild(createInlineErrorBox(
+        `Falha ao carregar o glossário didático (${state.loadStatus.glossario.error}).`,
+        () => retryDataset("glossario")
+      ));
+      return;
+    }
+
     ["Todos", "NIST", "MITRE", "COBIT", "LGPD", "CTI"].forEach((fw) => {
       const btn = el("button", {
         type: "button",
@@ -918,14 +1700,13 @@
     });
 
     const q = state.glossarySearch.trim().toLowerCase();
-    const list = state.glossario.termos.filter((t) => {
+    const list = (state.glossario.termos || []).filter((t) => {
       if (state.glossaryFw !== "Todos" && t.framework !== state.glossaryFw) return false;
       if (!q) return true;
       return `${t.sigla} ${t.nome_pt} ${t.nome_en} ${t.explicacao_didatica}`.toLowerCase().includes(q);
     });
 
-    document.getElementById("glossary-count").textContent = `Exibindo ${list.length} de ${state.glossario.termos.length} termos didáticos.`;
-    const grid = document.getElementById("glossary-grid");
+    document.getElementById("glossary-count").textContent = `Exibindo ${list.length} de ${(state.glossario.termos || []).length} termos didáticos.`;
     clearNode(grid);
 
     list.forEach((t) => {
@@ -1227,10 +2008,25 @@
   }
 
   function renderTabletop() {
+    const board = document.getElementById("tt-board");
+    const deck = document.getElementById("tt-deck");
+    if (state.loadStatus.cenarios.loading) {
+      renderSkeletons(board, 3, "skeleton-box");
+      renderSkeletons(deck, 3, "skeleton-line");
+      return;
+    }
+    if (state.loadStatus.cenarios.error) {
+      clearNode(board);
+      board.appendChild(createInlineErrorBox(
+        `Falha ao carregar cenários Tabletop (${state.loadStatus.cenarios.error}).`,
+        () => retryDataset("cenarios")
+      ));
+      clearNode(deck);
+      return;
+    }
     const scen = getCurrentScenario();
     if (!scen) return;
     const cardMap = new Map(scen.cards.map((c) => [c.id, c]));
-    const board = document.getElementById("tt-board");
     clearNode(board);
 
     const buildSlot = (slot) => {
@@ -1303,7 +2099,6 @@
     }
 
     const placedSet = new Set(Object.values(state.tabletop.placements).filter(Boolean));
-    const deck = document.getElementById("tt-deck");
     clearNode(deck);
     state.tabletop.deckOrder.forEach((cid) => {
       if (!placedSet.has(cid) && cardMap.has(cid)) {
@@ -1408,60 +2203,194 @@
       .join("");
   }
 
+  function createCopyHashCell(fullHash) {
+    const shortTxt = fullHash.length > 16 ? `${fullHash.slice(0, 14)}…` : (fullHash || "—");
+    const codeSpan = el("span", {
+      className: "mono",
+      title: fullHash,
+      textContent: shortTxt,
+    });
+    const copyBtn = el("button", {
+      type: "button",
+      className: "copy-hash-btn",
+      "aria-label": `Copiar hash SHA-256 ${shortTxt}`,
+      title: "Copiar hash SHA-256 completo",
+      textContent: "Copiar",
+    });
+    copyBtn.addEventListener("click", async () => {
+      if (!fullHash) return;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(fullHash);
+          copyBtn.textContent = "Copiado!";
+          showToast("Hash SHA-256 copiado para a área de transferência.");
+          window.setTimeout(() => { copyBtn.textContent = "Copiar"; }, 1800);
+        } else {
+          showToast("Área de transferência indisponível neste contexto.");
+        }
+      } catch {
+        showToast("Não foi possível copiar automaticamente o hash.");
+      }
+    });
+    return el("td", { className: "mono" }, [
+      el("div", { className: "hash-cell" }, [codeSpan, copyBtn]),
+    ]);
+  }
+
+  let auditRenderSeq = 0;
+
   async function renderAuditoria() {
+    const seq = ++auditRenderSeq;
     const banner = document.getElementById("audit-integrity-banner");
     const tbody = document.getElementById("audit-tbody");
     clearNode(tbody);
 
-    const blocos = state.auditLog.blocos || [];
-    const hasSubtle = Boolean(window.crypto && window.crypto.subtle);
-    let intact = true;
-    let erroDetalhe = "";
-    let prev = GENESIS_HASH;
-
-    if (!hasSubtle) {
-      intact = false;
-      erroDetalhe = "Web Crypto API indisponível neste contexto (use HTTPS ou localhost para verificação local SHA-256).";
+    if (state.loadStatus.auditLog.loading) {
+      banner.className = "audit-banner";
+      banner.textContent = "Carregando e verificando cadeia SHA-256…";
+      const td = el("td", { colspan: "7" });
+      renderSkeletons(td, 3, "skeleton-line");
+      tbody.appendChild(el("tr", {}, [td]));
+    } else if (state.loadStatus.auditLog.error) {
+      state.auditState = { verified: true, intact: false, blocksCount: 0, message: state.loadStatus.auditLog.error };
+      banner.className = "audit-banner err";
+      clearNode(banner);
+      banner.appendChild(createInlineErrorBox(
+        `Falha ao carregar data/audit_log.json (${state.loadStatus.auditLog.error}).`,
+        () => retryDataset("auditLog")
+      ));
+      renderPainel();
     } else {
-      for (let i = 0; i < blocos.length; i += 1) {
-        const b = blocos[i];
-        const origem = b.origem_curadoria || "";
-        const payload = `${b.indice}|${b.timestamp}|${b.caso_id}|${b.titulo}|${b.fonte}|${origem}|${b.hash_anterior}`;
-        const calc = await sha256Hex(payload);
-        if (b.indice !== i || b.hash_anterior !== prev || b.hash_bloco !== calc) {
-          intact = false;
-          erroDetalhe = `Falha no bloco #${i} (${b.caso_id}).`;
-          break;
+      const blocos = state.auditLog.blocos || [];
+      const hasSubtle = Boolean(window.crypto && window.crypto.subtle);
+      let intact = true;
+      let erroDetalhe = "";
+      let prev = GENESIS_HASH;
+
+      if (!hasSubtle) {
+        intact = false;
+        erroDetalhe = "Web Crypto API indisponível neste contexto (use HTTPS ou localhost para verificação local SHA-256).";
+      } else {
+        for (let i = 0; i < blocos.length; i += 1) {
+          const b = blocos[i];
+          const origemHash = b.origem_curadoria || "";
+          const payload = `${b.indice}|${b.timestamp}|${b.caso_id}|${b.titulo}|${b.fonte}|${origemHash}|${b.hash_anterior}`;
+          const calc = await sha256Hex(payload);
+          if (b.indice !== i || b.hash_anterior !== prev || b.hash_bloco !== calc) {
+            intact = false;
+            erroDetalhe = `Falha criptográfica no bloco #${i} (${b.caso_id}).`;
+            break;
+          }
+          prev = calc;
         }
-        prev = calc;
       }
+
+      if (seq !== auditRenderSeq) {
+        return;
+      }
+      clearNode(tbody);
+
+      // Verificação cruzada contra data/casos.json (caso_id, titulo, fonte e origem_curadoria)
+      if (intact && !state.loadStatus.casos.loading && !state.loadStatus.casos.error) {
+        const casosMap = new Map((state.casos || []).map((c) => [c.id, c]));
+        const seladosIds = new Set();
+        for (let i = 0; i < blocos.length; i += 1) {
+          const b = blocos[i];
+          seladosIds.add(b.caso_id);
+          const caso = casosMap.get(b.caso_id);
+          if (!caso) {
+            intact = false;
+            erroDetalhe = `Divergência cruzada: bloco #${b.indice} (${b.caso_id}) não existe em data/casos.json.`;
+            break;
+          }
+          const blocoOrigem = b.origem_curadoria || DEFAULT_ORIGEM_CURADORIA;
+          const casoOrigem = caso.origem_curadoria || DEFAULT_ORIGEM_CURADORIA;
+          if (
+            b.caso_id !== caso.id ||
+            b.titulo !== caso.titulo ||
+            b.fonte !== caso.fonte ||
+            blocoOrigem !== casoOrigem
+          ) {
+            intact = false;
+            erroDetalhe = `Divergência cruzada entre audit_log.json e casos.json no caso ${b.caso_id}.`;
+            break;
+          }
+        }
+        if (intact) {
+          const naoSelado = (state.casos || []).find((c) => !seladosIds.has(c.id));
+          if (naoSelado) {
+            intact = false;
+            erroDetalhe = `Divergência cruzada: caso ${naoSelado.id} em data/casos.json ainda não possui bloco selado.`;
+          }
+        }
+      }
+
+      state.auditState = {
+        verified: true,
+        intact,
+        blocksCount: blocos.length,
+        message: intact ? "Íntegra" : erroDetalhe,
+      };
+
+      banner.className = `audit-banner ${intact ? "ok" : "err"}`;
+      banner.textContent = intact
+        ? `Cadeia íntegra verificada via Web Crypto API e conferida contra casos.json: ${blocos.length} bloco(s) SHA-256 válidos.`
+        : `Alerta de integridade: ${erroDetalhe}`;
+
+      blocos.slice().reverse().forEach((b) => {
+        const origemVal = b.origem_curadoria || DEFAULT_ORIGEM_CURADORIA;
+        const isAuto = origemVal === "auto_estruturado";
+        const hPrev = String(b.hash_anterior || "");
+        const hBlk = String(b.hash_bloco || "");
+        tbody.appendChild(
+          el("tr", {}, [
+            el("td", { className: "mono", textContent: String(b.indice) }),
+            el("td", { className: "mono", textContent: b.caso_id }),
+            el("td", {}, [
+              el("span", {
+                className: `badge ${isAuto ? "badge-blue" : "badge-gray"}`,
+                title: `origem_curadoria: ${origemVal}`,
+                textContent: origemVal,
+              }),
+            ]),
+            el("td", { textContent: b.fonte }),
+            el("td", { textContent: b.titulo }),
+            createCopyHashCell(hPrev),
+            createCopyHashCell(hBlk),
+          ])
+        );
+      });
+
+      renderKpis(getFilteredCases());
     }
 
-    banner.className = `audit-banner ${intact ? "ok" : "err"}`;
-    banner.textContent = intact
-      ? `Cadeia íntegra verificada via Web Crypto API: ${blocos.length} bloco(s) SHA-256 válidos.`
-      : `Alerta de integridade: ${erroDetalhe}`;
+    renderFeedsTable();
+  }
 
-    blocos.slice().reverse().forEach((b) => {
-      const isAuto = b.origem_curadoria === "auto_estruturado";
-      const hPrev = String(b.hash_anterior || "");
-      const hBlk = String(b.hash_bloco || "");
-      tbody.appendChild(
-        el("tr", {}, [
-          el("td", { textContent: String(b.indice) }),
-          el("td", { className: "mono", textContent: b.caso_id }),
-          el("td", {}, [el("span", { className: `badge ${isAuto ? "badge-blue" : "badge-gray"}`, textContent: isAuto ? "Auto" : "PR" })]),
-          el("td", { textContent: b.fonte }),
-          el("td", { textContent: b.titulo }),
-          el("td", { className: "mono", textContent: `${hPrev.slice(0, 14)}…` }),
-          el("td", { className: "mono", textContent: `${hBlk.slice(0, 14)}…` }),
-        ])
-      );
-    });
-
-    document.getElementById("feeds-updated").textContent = `Última execução registrada: ${state.saudeFeeds.ultima_execucao || "N/A"}`;
+  function renderFeedsTable() {
     const feedsTbody = document.getElementById("feeds-tbody");
     clearNode(feedsTbody);
+    if (state.loadStatus.saudeFeeds.loading) {
+      document.getElementById("feeds-updated").textContent = "Carregando status dos feeds…";
+      const td = el("td", { colspan: "6" });
+      renderSkeletons(td, 3, "skeleton-line");
+      feedsTbody.appendChild(el("tr", {}, [td]));
+      return;
+    }
+    if (state.loadStatus.saudeFeeds.error) {
+      document.getElementById("feeds-updated").textContent = "Status indisponível.";
+      const td = el("td", { colspan: "6" }, [
+        createInlineErrorBox(
+          `Falha ao carregar data/saude_feeds.json (${state.loadStatus.saudeFeeds.error}).`,
+          () => retryDataset("saudeFeeds")
+        ),
+      ]);
+      feedsTbody.appendChild(el("tr", {}, [td]));
+      return;
+    }
+
+    document.getElementById("feeds-updated").textContent =
+      `Última execução registrada: ${formatDateTimeShort(state.saudeFeeds.ultima_execucao) || state.saudeFeeds.ultima_execucao || "N/A"}`;
     (state.saudeFeeds.feeds || []).forEach((f) => {
       const cls = f.status === "ok" ? "badge-green" : f.status === "ignorado" ? "badge-amber" : "badge-red";
       const tipoLabel = f.tipo === "auto_estruturado" ? "Automático (Estruturado)" : "Quarentena RSS (PR)";
@@ -1477,6 +2406,60 @@
         ])
       );
     });
+  }
+
+  function openHeatmapMitreHelp() {
+    const term = findTerm("mitre-tatica-tecnica");
+    const blocks = [];
+    if (term) {
+      blocks.push(el("p", { className: "muted-text", textContent: `${term.framework} • ${term.sigla} — ${term.nome_pt}` }));
+      blocks.push(el("p", { textContent: term.explicacao_didatica }));
+    }
+    blocks.push(el("p", {}, [
+      el("strong", { textContent: "Critério das 11 de 14 Táticas Enterprise: " }),
+      "o MITRE ATT&CK Enterprise possui 14 táticas, porém este heatmap executivo exibe as 11 táticas com observabilidade direta consistente em comunicados públicos de incidentes e notificações GRC/LGPD, omitindo Resource Development (TA0042), Discovery (TA0007) e Command and Control (TA0011) para manter paridade estrita com os nós modelados em data/mitre_rede.json.",
+    ]));
+    openCustomPopover("MITRE ATT&CK — Escopo de 11 de 14 Táticas Enterprise", blocks);
+  }
+
+  function openMitreComplexityHelp() {
+    const blocks = [
+      el("p", {
+        textContent: "Cada nó representa uma técnica MITRE ATT&CK colorida pela sua Tática e dimensionada pelas ocorrências na base; as arestas indicam coocorrência observada na mesma cadeia de ataque.",
+      }),
+      el("p", {}, [
+        el("strong", { textContent: "Fórmula e pesos do Índice de Complexidade (0–100): " }),
+        state.mitreRede.metodologia
+          ? state.mitreRede.metodologia
+          : "combinação ponderada e normalizada (0–100) entre Sofisticação Técnica Base da técnica (peso 0,50), Centralidade/Grau ponderado de coocorrência na rede (peso 0,30) e Concentração/Frequência relativa nos incidentes curados (peso 0,20).",
+      ]),
+      el("p", {
+        className: "muted-text",
+        textContent: "Os três componentes individuais (Sofisticação base, Centralidade e Ocorrências) podem ser inspecionados ao clicar em qualquer nó ou barra horizontal.",
+      }),
+    ];
+    openCustomPopover("Metodologia — Índice de Complexidade MITRE (0–100)", blocks);
+  }
+
+  function openMetodologiaModal() {
+    openCustomPopover("Metodologia — Observatório CTI & GRC", [
+      el("p", {}, [
+        el("strong", { textContent: "1. Esteira GitOps Híbrida: " }),
+        "combina ingestão estruturada automática (CISA KEV e Ransomware.live) com curadoria humana via Pull Request para feeds RSS, reduzindo falsos positivos.",
+      ]),
+      el("p", {}, [
+        el("strong", { textContent: "2. Recorte MITRE ATT&CK (11 de 14 Táticas): " }),
+        "omite Resource Development, Discovery e Command and Control por baixa granularidade em notificações públicas GRC, preservando coerência com data/mitre_rede.json.",
+      ]),
+      el("p", {}, [
+        el("strong", { textContent: "3. Índice de Complexidade MITRE (0–100): " }),
+        state.mitreRede.metodologia || "métrica composta ponderando sofisticação técnica base, centralidade de coocorrência nas arestas e frequência observada, normalizada de 0 a 100.",
+      ]),
+      el("p", {}, [
+        el("strong", { textContent: "4. Cadeia SHA-256 Local: " }),
+        "verifica SHA-256(indice|timestamp|caso_id|titulo|fonte|origem_curadoria|hash_anterior) via Web Crypto API e faz batimento cruzado contra data/casos.json. Garante rastreabilidade editorial no Git, sem substituir âncora externa assinada (GPG/Sigstore).",
+      ]),
+    ]);
   }
 
   function bindEvents() {
@@ -1499,25 +2482,48 @@
       btn.addEventListener("click", () => openPopover(btn.getAttribute("data-term")));
     });
 
-    document.getElementById("btn-mitre-help").addEventListener("click", () => {
-      openCustomPopover("Como interpretar os nós da Rede MITRE ATT&CK?", [
-        el("p", { textContent: "Cada círculo representa uma técnica real do MITRE ATT&CK, colorida pela sua Tática e dimensionada pelo número de ocorrências." }),
-        el("p", { textContent: "As linhas conectam técnicas que coocorrem na cadeia de ataque; a espessura reflete o peso da coocorrência." }),
-        el("p", { className: "muted-text", textContent: state.mitreRede.metodologia || "" }),
-      ]);
+    const heatmapHelpBtn = document.getElementById("btn-heatmap-mitre-help");
+    if (heatmapHelpBtn) {
+      heatmapHelpBtn.addEventListener("click", openHeatmapMitreHelp);
+    }
+
+    document.getElementById("btn-mitre-help").addEventListener("click", openMitreComplexityHelp);
+
+    const footerMetBtn = document.getElementById("btn-footer-metodologia");
+    if (footerMetBtn) {
+      footerMetBtn.addEventListener("click", openMetodologiaModal);
+    }
+
+    document.getElementById("map-color-mode").addEventListener("change", (e) => {
+      state.mapa.colorMode = e.target.value;
+      renderMapaOnly();
     });
+    document.getElementById("map-window-select").addEventListener("change", (e) => {
+      state.mapa.windowDays = e.target.value;
+      renderMapaOnly();
+    });
+    document.getElementById("btn-map-zoom-in").addEventListener("click", () => applyZoomMap(1 / 1.35));
+    document.getElementById("btn-map-zoom-out").addEventListener("click", () => applyZoomMap(1.35));
+    document.getElementById("btn-map-zoom-reset").addEventListener("click", resetMapZoom);
 
     document.getElementById("btn-expand-map").addEventListener("click", openMapModal);
     document.getElementById("map-modal-close").addEventListener("click", closeOverlays);
     document.getElementById("popover-close").addEventListener("click", closeOverlays);
     document.getElementById("popover-backdrop").addEventListener("click", closeOverlays);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeOverlays();
+      if (e.key === "Escape") {
+        if (isAnyOverlayOpen()) {
+          closeOverlays();
+        } else if (state.mapa.selectedCountry) {
+          state.mapa.selectedCountry = null;
+          renderMapaOnly();
+        }
+      }
     });
 
     document.getElementById("btn-toggle-ranking").addEventListener("click", () => {
       state.mapa.showTop10 = !state.mapa.showTop10;
-      renderMapaEMitre();
+      renderMapaOnly();
     });
 
     document.getElementById("mitre-search").addEventListener("input", (e) => {
@@ -1620,87 +2626,154 @@
     document.getElementById("btn-print-tabletop").addEventListener("click", () => window.print());
   }
 
-  async function loadJsonSafe(path, fallback) {
+  const DATASETS = {
+    casos: {
+      path: "./data/casos.json",
+      fallback: () => [],
+      apply(data) {
+        state.casos = Array.isArray(data) ? data : [];
+        const wrCaseSelect = document.getElementById("wr-case-select");
+        clearNode(wrCaseSelect);
+        wrCaseSelect.appendChild(el("option", { value: "livre", textContent: "Cenário livre (manual)" }));
+        state.casos.forEach((c) => {
+          wrCaseSelect.appendChild(el("option", { value: c.id, textContent: `[${c.regiao}] ${c.titulo.slice(0, 72)}` }));
+        });
+        syncWarroomControls();
+      },
+      render() {
+        renderPainel();
+        renderMapaOnly();
+        if (!state.loadStatus.auditLog.loading) {
+          renderAuditoria();
+        }
+      },
+    },
+    saudeFeeds: {
+      path: "./data/saude_feeds.json",
+      fallback: () => ({ feeds: [] }),
+      apply(data) {
+        state.saudeFeeds = data && typeof data === "object" ? data : { feeds: [] };
+      },
+      render() {
+        renderFreshnessAndFooter();
+        renderFeedsTable();
+      },
+    },
+    auditLog: {
+      path: "./data/audit_log.json",
+      fallback: () => ({ blocos: [] }),
+      apply(data) {
+        state.auditLog = data && typeof data === "object" ? data : { blocos: [] };
+      },
+      render() {
+        renderFreshnessAndFooter();
+        renderAuditoria();
+      },
+    },
+    cenarios: {
+      path: "./data/warroom_cenarios.json",
+      fallback: () => [],
+      apply(data) {
+        state.cenarios = Array.isArray(data) ? data : [];
+        const ttSelect = document.getElementById("tt-scenario-select");
+        clearNode(ttSelect);
+        state.cenarios.forEach((s) => {
+          ttSelect.appendChild(el("option", { value: s.id, textContent: s.titulo }));
+        });
+      },
+      render() {
+        if (state.cenarios.length) {
+          initTabletopScenario(state.tabletop.scenarioId || state.cenarios[0].id);
+        } else {
+          renderTabletop();
+        }
+      },
+    },
+    glossario: {
+      path: "./data/glossario.json",
+      fallback: () => ({ termos: [], matriz_situacoes: [] }),
+      apply(data) {
+        state.glossario = data && typeof data === "object" ? data : { termos: [], matriz_situacoes: [] };
+        state.termMap = new Map((state.glossario.termos || []).map((t) => [t.id, t]));
+      },
+      render() {
+        renderGlossary();
+        renderSituationMatrix();
+      },
+    },
+    mapaPaises: {
+      path: "./data/mapa_paises.json",
+      fallback: () => ({ viewBox: "0 0 2000 857", paises: [] }),
+      apply(data) {
+        state.mapaPaises = data && typeof data === "object" ? data : { viewBox: "0 0 2000 857", paises: [] };
+        state.mapa.vb = null;
+        ensureMapViewBox();
+      },
+      render() {
+        renderFreshnessAndFooter();
+        renderMapaOnly();
+      },
+    },
+    mapaAtaques: {
+      path: "./data/mapa_ataques.json",
+      fallback: () => ({ nao_identificado: 0, paises: [], ataques: [] }),
+      apply(data) {
+        state.mapaAtaques = data && typeof data === "object" ? data : { nao_identificado: 0, paises: [], ataques: [] };
+      },
+      render() {
+        renderFreshnessAndFooter();
+        renderMapaOnly();
+      },
+    },
+    mitreRede: {
+      path: "./data/mitre_rede.json",
+      fallback: () => ({ metodologia: "", nodes: [], edges: [] }),
+      apply(data) {
+        state.mitreRede = data && typeof data === "object" ? data : { metodologia: "", nodes: [], edges: [] };
+        populateMitreTacticSelect();
+      },
+      render() {
+        renderMitreNetwork();
+      },
+    },
+  };
+
+  async function fetchDataset(key) {
+    const cfg = DATASETS[key];
+    if (!cfg) return;
+    state.loadStatus[key] = { loading: true, error: null };
+    cfg.render();
     try {
-      const resp = await fetch(path, { cache: "no-store" });
+      const resp = await fetch(cfg.path, { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      return { ok: true, data: await resp.json(), error: null };
+      const json = await resp.json();
+      state.loadStatus[key] = { loading: false, error: null };
+      cfg.apply(json);
     } catch (err) {
-      return { ok: false, data: fallback, error: `${path} (${err.message})` };
+      state.loadStatus[key] = { loading: false, error: `${cfg.path} (${err.message})` };
+      cfg.apply(cfg.fallback());
     }
+    cfg.render();
   }
 
-  async function bootstrap() {
+  function retryDataset(key) {
+    fetchDataset(key);
+  }
+
+  function bootstrap() {
     bindEvents();
-    const status = document.getElementById("global-status");
-    const [rCasos, rSaude, rAudit, rCenarios, rGlossario, rMapaPaises, rMapaAtaques, rMitreRede] = await Promise.all([
-      loadJsonSafe("./data/casos.json", []),
-      loadJsonSafe("./data/saude_feeds.json", { feeds: [] }),
-      loadJsonSafe("./data/audit_log.json", { blocos: [] }),
-      loadJsonSafe("./data/warroom_cenarios.json", []),
-      loadJsonSafe("./data/glossario.json", { termos: [], matriz_situacoes: [] }),
-      loadJsonSafe("./data/mapa_paises.json", { viewBox: "0 0 1000 500", paises: {} }),
-      loadJsonSafe("./data/mapa_ataques.json", { nao_identificado: 0, paises: [] }),
-      loadJsonSafe("./data/mitre_rede.json", { metodologia: "", nodes: [], edges: [] }),
-    ]);
-
-    const falhas = [rCasos, rSaude, rAudit, rCenarios, rGlossario, rMapaPaises, rMapaAtaques, rMitreRede]
-      .filter((r) => !r.ok)
-      .map((r) => r.error);
-
-    state.casos = rCasos.data;
-    state.saudeFeeds = rSaude.data;
-    state.auditLog = rAudit.data;
-    state.cenarios = rCenarios.data;
-    state.glossario = rGlossario.data;
-    state.mapaPaises = rMapaPaises.data;
-    state.mapaAtaques = rMapaAtaques.data;
-    state.mitreRede = rMitreRede.data;
-    state.termMap = new Map((state.glossario.termos || []).map((t) => [t.id, t]));
-
-    const tacticSel = document.getElementById("mitre-tactic-select");
-    clearNode(tacticSel);
-    tacticSel.appendChild(el("option", { value: "todas", textContent: "Todas as táticas" }));
-    MITRE_TACTICS.forEach((t) => tacticSel.appendChild(el("option", { value: t, textContent: t })));
-
+    populateMitreTacticSelect();
     const wrCaseSelect = document.getElementById("wr-case-select");
     clearNode(wrCaseSelect);
     wrCaseSelect.appendChild(el("option", { value: "livre", textContent: "Cenário livre (manual)" }));
-    state.casos.forEach((c) => {
-      wrCaseSelect.appendChild(el("option", { value: c.id, textContent: `[${c.regiao}] ${c.titulo.slice(0, 72)}` }));
-    });
-
-    const ttSelect = document.getElementById("tt-scenario-select");
-    clearNode(ttSelect);
-    state.cenarios.forEach((s) => {
-      ttSelect.appendChild(el("option", { value: s.id, textContent: s.titulo }));
-    });
-
-    renderPainel();
-    if (!rMapaPaises.ok || !rMapaAtaques.ok) {
-      const mapHost = document.getElementById("world-map-host");
-      clearNode(mapHost);
-      mapHost.appendChild(el("div", {
-        className: "status-banner error",
-        textContent: `Falha ao carregar dados do mapa: ${[!rMapaPaises.ok ? rMapaPaises.error : null, !rMapaAtaques.ok ? rMapaAtaques.error : null].filter(Boolean).join(", ")}`,
-      }));
-      renderMitreNetwork();
-    } else {
-      renderMapaEMitre();
-    }
-    renderGlossary();
-    renderSituationMatrix();
     syncWarroomControls();
     renderWarroom();
-    if (state.cenarios.length) initTabletopScenario(state.cenarios[0].id);
-    await renderAuditoria();
+    renderFreshnessAndFooter();
 
-    if (falhas.length) {
-      status.classList.add("error");
-      status.textContent = `Aviso: falha ao carregar arquivo(s): ${falhas.join("; ")}.`;
-    } else {
-      status.classList.add("hidden");
-    }
+    // Carregamento isolado por JSON: falha em um arquivo não trava as demais abas
+    Object.keys(DATASETS).forEach((key) => {
+      fetchDataset(key);
+    });
   }
 
   document.addEventListener("DOMContentLoaded", bootstrap);

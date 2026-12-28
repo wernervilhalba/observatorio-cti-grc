@@ -6,8 +6,14 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Observatório CTI &amp; GRC — Inteligência de Ameaças, Governança e LGPD</title>
+  <meta name="description" content="Observatório CTI &amp; GRC: painel interativo de inteligência de ameaças, mapa mundial de ataques, rede MITRE ATT&amp;CK, simulador LGPD/ANPD e auditoria SHA-256.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Observatório CTI &amp; GRC — Inteligência de Ameaças, Governança e LGPD">
+  <meta property="og:description" content="Painel GitOps híbrido integrando MITRE ATT&amp;CK, NIST CSF 2.0, COBIT 2019, LGPD/ANPD e cadeia de auditoria SHA-256.">
+  <meta property="og:url" content="https://wernervilhalba.github.io/observatorio-cti-grc/">
+  <meta property="og:image" content="./og-preview.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -15,7 +21,10 @@
       <div class="brand">
         <span class="brand-badge" aria-hidden="true">CTI</span>
         <div>
-          <h1>Observatório CTI &amp; GRC</h1>
+          <div class="brand-title-row">
+            <h1>Observatório CTI &amp; GRC</h1>
+            <span id="header-freshness" class="freshness-pill" role="status" aria-live="polite">Última coleta: verificando…</span>
+          </div>
           <p class="subtitle">GitOps Híbrido • MITRE ATT&amp;CK • NIST CSF 2.0 • COBIT 2019 • LGPD/ANPD</p>
         </div>
       </div>
@@ -30,9 +39,13 @@
   </header>
 
   <main class="container main-content">
-    <div id="global-status" class="status-banner" role="status" aria-live="polite">
-      Carregando bases de inteligência, mapa mundial, rede MITRE e cadeia de auditoria…
-    </div>
+    <noscript>
+      <div class="noscript-box">
+        <strong>JavaScript necessário:</strong> O Observatório CTI &amp; GRC processa gráficos SVG, simulações LGPD/ANPD e verificação criptográfica SHA-256 localmente no navegador (sem CDNs ou rastreadores externos). Habilite o JavaScript para usar o painel interativo ou consulte os dados auditáveis diretamente no <a href="https://github.com/wernervilhalba/observatorio-cti-grc" target="_blank" rel="noopener noreferrer">repositório GitHub do projeto</a>.
+      </div>
+    </noscript>
+
+    <div id="global-status" class="status-banner hidden" role="status" aria-live="polite"></div>
 
     <!-- ABA 1: PAINEL GRC -->
     <section id="panel-painel" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-painel">
@@ -61,7 +74,7 @@
         <article class="card">
           <div class="card-header">
             <h2>Heatmap MITRE ATT&amp;CK (11 Táticas)</h2>
-            <button type="button" class="help-btn" data-term="mitre-tatica-tecnica" aria-label="Explicação sobre MITRE ATT&CK">?</button>
+            <button type="button" id="btn-heatmap-mitre-help" class="help-btn" aria-label="Explicação sobre o recorte de 11 das 14 táticas Enterprise do MITRE ATT&amp;CK" title="Ver explicação e critério de seleção das 11 de 14 táticas Enterprise">?</button>
           </div>
           <p class="card-hint">Clique em uma tática para filtrar o painel.</p>
           <div id="chart-mitre" class="chart-host"></div>
@@ -171,22 +184,48 @@
     <!-- ABA 2: MAPA & REDE MITRE -->
     <section id="panel-mapa-mitre" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-mapa-mitre">
       <!-- Bloco A: Mapa Mundi de Ataques -->
-      <section class="card" aria-labelledby="map-block-title">
+      <section id="bloco-a-mapa" class="card map-block-card" aria-labelledby="map-block-title">
         <div class="card-header">
           <div>
-            <h2 id="map-block-title">Bloco A — Mapa Mundi de Ataques (Últimos 30 dias)</h2>
-            <p id="map-updated" class="card-hint">Distribuição geográfica de incidentes por código ISO-2. Clique em um país para filtrar no Painel GRC.</p>
+            <h2 id="map-block-title">Bloco A — Mapa Mundi de Ataques</h2>
+            <p id="map-subtitle" class="card-hint">Clique em um país para ver os incidentes e criticidades dos últimos 30 dias.</p>
+            <p id="map-updated" class="muted-text"></p>
           </div>
           <div class="action-row">
+            <span id="map-sample-badge" class="badge badge-blue">N = 0</span>
             <span id="map-unidentified-badge" class="badge badge-gray">País não identificado: 0</span>
             <button type="button" id="btn-expand-map" class="btn btn-secondary btn-sm">Expandir mapa →</button>
+          </div>
+        </div>
+
+        <div class="map-toolbar">
+          <div class="map-control-inline">
+            <label for="map-color-mode">Coloração:</label>
+            <select id="map-color-mode" class="select-control select-sm">
+              <option value="volume">Volume</option>
+              <option value="criticidade">Maior criticidade</option>
+            </select>
+          </div>
+          <div class="map-control-inline">
+            <label for="map-window-select">Janela:</label>
+            <select id="map-window-select" class="select-control select-sm">
+              <option value="30">30 dias</option>
+              <option value="90">90 dias</option>
+              <option value="all">Todo o histórico</option>
+            </select>
+          </div>
+          <div class="map-zoom-controls" role="group" aria-label="Controles de zoom do mapa">
+            <button type="button" id="btn-map-zoom-in" class="btn btn-secondary btn-sm" aria-label="Aproximar mapa" title="Aproximar (+)">+</button>
+            <button type="button" id="btn-map-zoom-out" class="btn btn-secondary btn-sm" aria-label="Afastar mapa" title="Afastar (−)">−</button>
+            <button type="button" id="btn-map-zoom-reset" class="btn btn-secondary btn-sm" aria-label="Resetar enquadramento do mapa">Resetar</button>
           </div>
         </div>
 
         <div class="map-grid">
           <div class="map-canvas-wrap">
             <div id="world-map-host" class="world-map-host"></div>
-            <div class="map-legend" role="group" aria-label="Legenda de intensidade do mapa">
+            <div id="map-hover-tooltip" class="map-hover-tooltip hidden" role="tooltip"></div>
+            <div id="map-legend" class="map-legend" role="group" aria-label="Legenda de intensidade do mapa">
               <span>Intensidade:</span>
               <span class="legend-swatch"><i class="swatch-0"></i> 0</span>
               <span class="legend-swatch"><i class="swatch-1"></i> 1</span>
@@ -195,13 +234,17 @@
             </div>
           </div>
 
-          <aside class="map-ranking-panel">
-            <div class="card-header">
-              <h3>Ranking por País</h3>
-              <button type="button" id="btn-toggle-ranking" class="btn btn-secondary btn-sm">Ver Top 10</button>
-            </div>
-            <div id="map-ranking-list" class="ranking-list"></div>
-          </aside>
+          <div class="map-side-column">
+            <article id="map-country-detail" class="map-detail-card" aria-live="polite"></article>
+
+            <aside class="map-ranking-panel">
+              <div class="card-header">
+                <h3>Ranking por País</h3>
+                <button type="button" id="btn-toggle-ranking" class="btn btn-secondary btn-sm">Ver Top 10</button>
+              </div>
+              <div id="map-ranking-list" class="ranking-list"></div>
+            </aside>
+          </div>
         </div>
       </section>
 
@@ -213,7 +256,7 @@
             <p class="card-hint">Análise estrita das técnicas MITRE ATT&amp;CK, suas conexões na cadeia de ataque e índice analítico de complexidade (0–100).</p>
           </div>
           <div class="action-row">
-            <button type="button" id="btn-mitre-help" class="help-btn" aria-label="Como interpretar os nós da rede MITRE">?</button>
+            <button type="button" id="btn-mitre-help" class="help-btn" aria-label="Explicação da fórmula e pesos do Índice de Complexidade MITRE">?</button>
             <button type="button" id="btn-mitre-clear" class="btn btn-secondary btn-sm">Limpar seleção</button>
           </div>
         </div>
@@ -228,7 +271,9 @@
             </div>
             <div class="control-group">
               <label for="mitre-tactic-select">Filtrar por Tática MITRE</label>
-              <select id="mitre-tactic-select" class="select-control"></select>
+              <select id="mitre-tactic-select" class="select-control">
+                <option value="todas">Todas as táticas</option>
+              </select>
             </div>
             <div id="mitre-node-details" class="mitre-details-box"></div>
           </div>
@@ -389,7 +434,11 @@
         <div id="audit-integrity-banner" class="audit-banner">Verificando cadeia SHA-256…</div>
 
         <div class="didactic-box">
-          <strong>Como funciona o hash encadeado:</strong> o bloco #0 aponta para o hash gênese (64 zeros). Cada bloco calcula <code>SHA-256(índice|timestamp|caso_id|título|fonte|origem_curadoria|hash_anterior)</code>. Alterar qualquer caractere de um bloco antigo invalida toda a cadeia seguinte.
+          <strong>Como funciona o hash encadeado:</strong> o bloco #0 aponta para o hash gênese (64 zeros). Cada bloco calcula <code>SHA-256(indice|timestamp|caso_id|titulo|fonte|origem_curadoria|hash_anterior)</code> e é comparado por verificação cruzada contra <code>data/casos.json</code>. Alterar qualquer caractere de um bloco antigo invalida toda a cadeia seguinte.
+        </div>
+
+        <div class="didactic-box audit-limit-note">
+          <strong>Limite técnico da cadeia no repositório Git:</strong> o log SHA-256 versionado junto ao código assegura rastreabilidade editorial e detecção imediata de divergência ou alteração acidental, mas não substitui uma âncora criptográfica externa independente (como assinaturas GPG, Sigstore/Cosign ou carimbo do tempo externo).
         </div>
 
         <div class="table-wrap">
@@ -436,6 +485,24 @@
     </section>
   </main>
 
+  <footer class="site-footer no-print">
+    <div class="container site-footer-inner">
+      <div class="footer-col">
+        <strong>Observatório CTI &amp; GRC</strong> • Autoria: <strong>Werner Vilhalba</strong> • <span>Licença MIT</span>
+      </div>
+      <div class="footer-col footer-meta">
+        <span id="footer-map-source">Cartografia: carregando…</span>
+        <span aria-hidden="true">•</span>
+        <span id="footer-last-updated">Atualizado em: verificando…</span>
+      </div>
+      <div class="footer-col footer-links">
+        <button type="button" id="btn-footer-metodologia" class="footer-link-btn">Metodologia</button>
+        <a href="https://github.com/wernervilhalba/observatorio-cti-grc" target="_blank" rel="noopener noreferrer">Repositório GitHub</a>
+        <a href="https://github.com/wernervilhalba/observatorio-cti-grc/issues" target="_blank" rel="noopener noreferrer">Reportar erro / Sugerir fonte</a>
+      </div>
+    </div>
+  </footer>
+
   <div id="popover-backdrop" class="popover-backdrop hidden" aria-hidden="true"></div>
 
   <div id="term-popover" class="popover hidden" role="dialog" aria-modal="true" aria-labelledby="popover-title">
@@ -448,14 +515,15 @@
 
   <div id="map-modal" class="modal-wide hidden" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
     <div class="popover-header">
-      <h3 id="map-modal-title">Mapa Mundi de Ataques — Visão Ampliada (30 dias)</h3>
+      <h3 id="map-modal-title">Mapa Mundi de Ataques — Visão Ampliada</h3>
       <button type="button" id="map-modal-close" class="icon-close" aria-label="Fechar mapa ampliado">×</button>
     </div>
+    <div id="map-modal-selection" class="muted-text"></div>
     <div id="map-modal-host" class="world-map-host"></div>
   </div>
 
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./app.js?v=2" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </body>
 </html>
