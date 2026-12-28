@@ -3,58 +3,64 @@
   "blocos": [
     {
       "indice": 0,
-      "timestamp": "2026-12-28T13:13:02.224507+00:00",
+      "timestamp": "2026-12-28T14:25:32.832855+00:00",
       "caso_id": "cti-20261222-kev06f",
       "titulo": "CVE-2026-17501: Servidor de Transferência de Arquivos — Escalação de Privilégios em Exploração Ativa (CISA KEV)",
       "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
       "hash_anterior": "0000000000000000000000000000000000000000000000000000000000000000",
-      "hash_bloco": "c24e1f4651184762c34409ec4a70859d162548a4472a2aceaf84cb625eacdb87"
+      "hash_bloco": "1509bfca061379ce2967f101fc67ccc8d794c9e6d3bbbac56f4e8e4137a17b98"
     },
     {
       "indice": 1,
-      "timestamp": "2026-12-28T13:13:02.225508+00:00",
+      "timestamp": "2026-12-28T14:25:32.832855+00:00",
       "caso_id": "cti-20261223-sup05e",
-      "titulo": "Comprometimento de biblioteca de integração de pagamentos afeta portais de e-commerce na cadeia de suprimentos",
+      "titulo": "Comprometimento de biblioteca de integração de pagamentos nos EUA afeta portais de e-commerce na cadeia de suprimentos",
       "fonte": "CISA Advisories",
-      "hash_anterior": "c24e1f4651184762c34409ec4a70859d162548a4472a2aceaf84cb625eacdb87",
-      "hash_bloco": "5856db3d56f4caf705d5cf8981830fdd554a868f55610d418edd9d2bee6e4967"
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "1509bfca061379ce2967f101fc67ccc8d794c9e6d3bbbac56f4e8e4137a17b98",
+      "hash_bloco": "3e92f6b69e2600e51d60f5cf331115a5b6eb08e9760fe960de822047918859ec"
     },
     {
       "indice": 2,
-      "timestamp": "2026-12-28T13:13:02.225508+00:00",
+      "timestamp": "2026-12-28T14:25:32.832855+00:00",
       "caso_id": "cti-20261224-lat04d",
-      "titulo": "Campanha de phishing AiTM compromete credenciais Microsoft 365 de instituições financeiras na América Latina",
+      "titulo": "Campanha de phishing AiTM compromete credenciais Microsoft 365 de instituições financeiras no México e LATAM",
       "fonte": "The Hacker News",
-      "hash_anterior": "5856db3d56f4caf705d5cf8981830fdd554a868f55610d418edd9d2bee6e4967",
-      "hash_bloco": "856f48687feb5a4c0736f77267e60f524eb52ea8ffe2cd54cf07fa03d15e8338"
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "3e92f6b69e2600e51d60f5cf331115a5b6eb08e9760fe960de822047918859ec",
+      "hash_bloco": "f65c7a25eb6c2e8b4030114deddf9697d182d62c3cf98e80c393b4c74566beb8"
     },
     {
       "indice": 3,
-      "timestamp": "2026-12-28T13:13:02.225508+00:00",
+      "timestamp": "2026-12-28T14:25:32.832855+00:00",
       "caso_id": "cti-20261225-br003c",
       "titulo": "Bucket em nuvem mal configurado expõe documentos digitalizados e CPFs de pacientes em rede de clínicas no Brasil",
       "fonte": "BleepingComputer",
-      "hash_anterior": "856f48687feb5a4c0736f77267e60f524eb52ea8ffe2cd54cf07fa03d15e8338",
-      "hash_bloco": "98c7426daaf1f26d48d628f9f9e7ecb9082e731fb3c21a17c6248ea50c310841"
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "f65c7a25eb6c2e8b4030114deddf9697d182d62c3cf98e80c393b4c74566beb8",
+      "hash_bloco": "15ecc15ad88f03699ac2038648b2cefac3bbecfdfaef93ceb27c33ad66355907"
     },
     {
       "indice": 4,
-      "timestamp": "2026-12-28T13:13:02.225508+00:00",
+      "timestamp": "2026-12-28T14:25:32.832855+00:00",
       "caso_id": "cti-20261226-kev02b",
       "titulo": "CVE-2026-21409: Gateway VPN Corporativo — Execução Remota de Código Ativamente Explorada (CISA KEV)",
       "fonte": "CISA KEV",
-      "hash_anterior": "98c7426daaf1f26d48d628f9f9e7ecb9082e731fb3c21a17c6248ea50c310841",
-      "hash_bloco": "5fb2e3dc695b16fa19538505344fdc030aaf0720a90ac45fa1e1cc1cd2e4d8db"
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "15ecc15ad88f03699ac2038648b2cefac3bbecfdfaef93ceb27c33ad66355907",
+      "hash_bloco": "5a404f0d70f1679d4849c35fcf5e4ecb15f8ab080ca4961dc2f80885afa23e1a"
     },
     {
       "indice": 5,
-      "timestamp": "2026-12-28T13:13:02.225508+00:00",
+      "timestamp": "2026-12-28T14:25:32.832855+00:00",
       "caso_id": "cti-20261227-br001a",
       "titulo": "Ransomware LockBit-NG reivindica ataque a operadora de logística no Brasil com exfiltração de notas fiscais e cadastros",
       "fonte": "Ransomware.live",
-      "hash_anterior": "5fb2e3dc695b16fa19538505344fdc030aaf0720a90ac45fa1e1cc1cd2e4d8db",
-      "hash_bloco": "22b77d100bd1e887394ea1348f8c2d110fec99487c9248d717992fb166a66efa"
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "5a404f0d70f1679d4849c35fcf5e4ecb15f8ab080ca4961dc2f80885afa23e1a",
+      "hash_bloco": "ee9349aad856c5db95596ac6035d5420719ad1ecc6ba57859c326835c51548a1"
     }
   ],
-  "atualizado_em": "2026-12-28T13:15:50.422184+00:00"
+  "atualizado_em": "2026-12-28T14:27:46.426703+00:00"
 }

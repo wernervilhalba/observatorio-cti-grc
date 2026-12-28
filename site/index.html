@@ -15,21 +15,22 @@
         <span class="brand-badge" aria-hidden="true">CTI</span>
         <div>
           <h1>Observatório CTI &amp; GRC</h1>
-          <p class="subtitle">Curadoria GitOps • MITRE ATT&amp;CK • NIST CSF 2.0 • COBIT 2019 • LGPD/ANPD</p>
+          <p class="subtitle">GitOps Híbrido • MITRE ATT&amp;CK • NIST CSF 2.0 • COBIT 2019 • LGPD/ANPD</p>
         </div>
       </div>
       <nav class="tabs" role="tablist" aria-label="Seções do Observatório">
         <button id="tab-btn-painel" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-painel" data-tab="painel">1. Painel GRC</button>
-        <button id="tab-btn-warroom" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-warroom" data-tab="warroom">2. Sala de Guerra &amp; LGPD</button>
-        <button id="tab-btn-tabletop" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tabletop" data-tab="tabletop">3. Desafio Tabletop (Cards)</button>
-        <button id="tab-btn-auditoria" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-auditoria" data-tab="auditoria">4. Auditoria SHA-256 &amp; Feeds</button>
+        <button id="tab-btn-mapa-mitre" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-mapa-mitre" data-tab="mapa-mitre">2. Mapa &amp; Rede MITRE</button>
+        <button id="tab-btn-warroom" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-warroom" data-tab="warroom">3. Sala de Guerra &amp; LGPD</button>
+        <button id="tab-btn-tabletop" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tabletop" data-tab="tabletop">4. Desafio Tabletop (Cards)</button>
+        <button id="tab-btn-auditoria" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-auditoria" data-tab="auditoria">5. Auditoria SHA-256 &amp; Feeds</button>
       </nav>
     </div>
   </header>
 
   <main class="container main-content">
     <div id="global-status" class="status-banner" role="status" aria-live="polite">
-      Carregando bases de inteligência, glossário e cadeia de auditoria…
+      Carregando bases de inteligência, mapa mundial, rede MITRE e cadeia de auditoria…
     </div>
 
     <!-- ABA 1: PAINEL GRC -->
@@ -125,7 +126,7 @@
         <div class="card-header table-header-row">
           <div>
             <h2>Incidentes Curados</h2>
-            <p class="card-hint">Base pública auditada via Pull Request em lote e selada em SHA-256.</p>
+            <p class="card-hint">Base híbrida: coleta estruturada automática + quarentena RSS via Pull Request, selada em SHA-256.</p>
           </div>
           <div class="table-filters">
             <label for="case-search" class="sr-only">Buscar incidente</label>
@@ -165,7 +166,91 @@
       </section>
     </section>
 
-    <!-- ABA 2: SALA DE GUERRA & LGPD -->
+    <!-- ABA 2: MAPA & REDE MITRE -->
+    <section id="panel-mapa-mitre" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-mapa-mitre">
+      <!-- Bloco A: Mapa Mundi de Ataques -->
+      <section class="card" aria-labelledby="map-block-title">
+        <div class="card-header">
+          <div>
+            <h2 id="map-block-title">Bloco A — Mapa Mundi de Ataques (Últimos 30 dias)</h2>
+            <p id="map-updated" class="card-hint">Distribuição geográfica de incidentes por código ISO-2. Clique em um país para filtrar no Painel GRC.</p>
+          </div>
+          <div class="action-row">
+            <span id="map-unidentified-badge" class="badge badge-gray">País não identificado: 0</span>
+            <button type="button" id="btn-expand-map" class="btn btn-secondary btn-sm">Expandir mapa →</button>
+          </div>
+        </div>
+
+        <div class="map-grid">
+          <div class="map-canvas-wrap">
+            <div id="world-map-host" class="world-map-host"></div>
+            <div class="map-legend" aria-label="Legenda de intensidade do mapa">
+              <span>Intensidade:</span>
+              <span class="legend-swatch"><i class="swatch-0"></i> 0</span>
+              <span class="legend-swatch"><i class="swatch-1"></i> 1</span>
+              <span class="legend-swatch"><i class="swatch-2"></i> 2</span>
+              <span class="legend-swatch"><i class="swatch-3"></i> 3+</span>
+            </div>
+          </div>
+
+          <aside class="map-ranking-panel">
+            <div class="card-header">
+              <h3>Ranking por País</h3>
+              <button type="button" id="btn-toggle-ranking" class="btn btn-secondary btn-sm">Ver Top 10</button>
+            </div>
+            <div id="map-ranking-list" class="ranking-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Bloco B: Rede de Complexidade & Coocorrência (SOMENTE MITRE ATT&CK) -->
+      <section class="card" aria-labelledby="mitre-net-title">
+        <div class="card-header">
+          <div>
+            <h2 id="mitre-net-title">Bloco B — Rede de Complexidade &amp; Coocorrência (MITRE ATT&amp;CK)</h2>
+            <p class="card-hint">Análise estrita das técnicas MITRE ATT&amp;CK, suas conexões na cadeia de ataque e índice analítico de complexidade (0–100).</p>
+          </div>
+          <div class="action-row">
+            <button type="button" id="btn-mitre-help" class="help-btn" aria-label="Como interpretar os nós da rede MITRE">?</button>
+            <button type="button" id="btn-mitre-clear" class="btn btn-secondary btn-sm">Limpar seleção</button>
+          </div>
+        </div>
+
+        <div class="mitre-net-grid">
+          <!-- Coluna Esquerda: Filtros e Detalhes -->
+          <div class="subcard mitre-col-left">
+            <h3>Explorar Técnica / Tática</h3>
+            <div class="control-group">
+              <label for="mitre-search">Buscar técnica (ID ou nome)</label>
+              <input id="mitre-search" type="search" class="input-control mitre-input" placeholder="Ex.: T1486, Phishing, Credenciais...">
+            </div>
+            <div class="control-group">
+              <label for="mitre-tactic-select">Filtrar por Tática MITRE</label>
+              <select id="mitre-tactic-select" class="select-control"></select>
+            </div>
+            <div id="mitre-node-details" class="mitre-details-box"></div>
+          </div>
+
+          <!-- Coluna Centro: Grafo SVG -->
+          <div class="mitre-col-center">
+            <div id="mitre-graph-host" class="mitre-graph-host"></div>
+            <div id="mitre-tactic-legend" class="mitre-legend" aria-label="Legenda das táticas MITRE ATT&amp;CK"></div>
+          </div>
+
+          <!-- Coluna Direita: Barras Horizontais Sincronizadas -->
+          <div class="subcard mitre-col-right">
+            <div class="card-header">
+              <h3 id="mitre-bars-title">Índice de Complexidade MITRE</h3>
+              <button type="button" id="btn-mitre-metric" class="btn btn-secondary btn-sm">Alternar: Ocorrências</button>
+            </div>
+            <p class="card-hint">Clique em uma barra para destacar o nó e vizinhos diretos no grafo.</p>
+            <div id="mitre-bars-host" class="mitre-bars-host"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ABA 3: SALA DE GUERRA & LGPD -->
     <section id="panel-warroom" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-warroom">
       <div class="card">
         <div class="card-header">
@@ -236,7 +321,7 @@
       </div>
     </section>
 
-    <!-- ABA 3: DESAFIO TABLETOP (CARDS) -->
+    <!-- ABA 4: DESAFIO TABLETOP (CARDS) -->
     <section id="panel-tabletop" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-tabletop">
       <div class="card">
         <div class="card-header">
@@ -287,13 +372,13 @@
       </div>
     </section>
 
-    <!-- ABA 4: AUDITORIA SHA-256 & FEEDS -->
+    <!-- ABA 5: AUDITORIA SHA-256 & FEEDS -->
     <section id="panel-auditoria" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-auditoria">
       <div class="card">
         <div class="card-header">
           <div>
             <h2>Auditoria Criptográfica SHA-256 (Web Crypto API)</h2>
-            <p class="card-hint">Cada caso aprovado no Pull Request recebe um bloco encadeado com o hash SHA-256 do bloco anterior, verificado localmente no seu navegador.</p>
+            <p class="card-hint">Cada caso incorporado ao repositório recebe um bloco encadeado com o hash SHA-256 do bloco anterior, verificado localmente no navegador.</p>
           </div>
           <button type="button" class="help-btn" data-term="cti-cadeia-auditoria" aria-label="Explicação sobre cadeia de auditoria SHA-256">?</button>
         </div>
@@ -301,7 +386,7 @@
         <div id="audit-integrity-banner" class="audit-banner">Verificando cadeia SHA-256…</div>
 
         <div class="didactic-box">
-          <strong>Como funciona o hash encadeado:</strong> o bloco #0 aponta para o hash gênese (64 zeros). Cada novo bloco calcula <code>SHA-256(índice|timestamp|caso_id|título|fonte|hash_anterior)</code>. Alterar qualquer caractere de um bloco antigo invalida imediatamente todos os blocos seguintes.
+          <strong>Como funciona o hash encadeado:</strong> o bloco #0 aponta para o hash gênese (64 zeros). Cada bloco calcula <code>SHA-256(índice|timestamp|caso_id|título|fonte|origem_curadoria|hash_anterior)</code>. Alterar qualquer caractere de um bloco antigo invalida toda a cadeia seguinte.
         </div>
 
         <div class="table-wrap">
@@ -310,6 +395,7 @@
               <tr>
                 <th>#</th>
                 <th>Caso ID</th>
+                <th>Origem</th>
                 <th>Fonte</th>
                 <th>Título</th>
                 <th>Hash Anterior</th>
@@ -333,6 +419,7 @@
             <thead>
               <tr>
                 <th>Fonte</th>
+                <th>Esteira Híbrida</th>
                 <th>Status</th>
                 <th>Itens Coletados</th>
                 <th>Atualizado em</th>
@@ -347,12 +434,21 @@
   </main>
 
   <div id="popover-backdrop" class="popover-backdrop hidden" aria-hidden="true"></div>
+
   <div id="term-popover" class="popover hidden" role="dialog" aria-modal="true" aria-labelledby="popover-title">
     <div class="popover-header">
       <h3 id="popover-title"></h3>
       <button type="button" id="popover-close" class="icon-close" aria-label="Fechar explicação">×</button>
     </div>
     <div id="popover-body" class="popover-body"></div>
+  </div>
+
+  <div id="map-modal" class="modal-wide hidden" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+    <div class="popover-header">
+      <h3 id="map-modal-title">Mapa Mundi de Ataques — Visão Ampliada (30 dias)</h3>
+      <button type="button" id="map-modal-close" class="icon-close" aria-label="Fechar mapa ampliado">×</button>
+    </div>
+    <div id="map-modal-host" class="world-map-host"></div>
   </div>
 
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>

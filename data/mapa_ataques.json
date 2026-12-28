@@ -1,0 +1,32 @@
+{
+  "janela_dias": 30,
+  "atualizado_em": "2026-12-28T11:20:00+00:00",
+  "nao_identificado": 2,
+  "paises": [
+    {
+      "pais_iso": "BR",
+      "total": 2,
+      "vetores": {
+        "ransomware": 1,
+        "vazamento": 1
+      },
+      "grupos": ["LockBit-NG"]
+    },
+    {
+      "pais_iso": "MX",
+      "total": 1,
+      "vetores": {
+        "phishing": 1
+      },
+      "grupos": []
+    },
+    {
+      "pais_iso": "US",
+      "total": 1,
+      "vetores": {
+        "supply": 1
+      },
+      "grupos": []
+    }
+  ]
+}

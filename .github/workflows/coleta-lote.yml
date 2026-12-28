@@ -1,21 +1,27 @@
-name: Coleta CTI em Lote (Quarentena PR)
+name: Coleta CTI Híbrida (Auto + Quarentena RSS)
 
 on:
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+concurrency:
+  group: coleta-cti
+  cancel-in-progress: false
 
 jobs:
-  coletar-lote:
+  coleta-auto:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      houve_auto: ${{ steps.commit_auto.outputs.houve_auto }}
     steps:
-      - name: Checkout repositório
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Configurar Python
         uses: actions/setup-python@v5
@@ -25,16 +31,108 @@ jobs:
       - name: Instalar dependências
         run: pip install -r scripts/requirements.txt
 
-      - name: Executar coletor CTI
+      - name: Executar coletor estruturado (--modo auto)
+        id: run_auto
         env:
           RANSOMWARE_LIVE_API_KEY: ${{ secrets.RANSOMWARE_LIVE_API_KEY }}
-        run: python scripts/coletor.py
+        run: python scripts/coletor.py --modo auto
 
-      - name: Abrir ou atualizar Pull Request de quarentena
+      - name: Validar arquivos JSON em data/
+        run: |
+          python -c "import glob, json; [json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob('data/*.json'))]; print('JSONs válidos')"
+
+      - name: Selar auditoria e publicar commit automático se houver alteração
+        id: commit_auto
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            python scripts/selar_auditoria.py
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/*.json
+            git commit -m "chore(cti): coleta automática estruturada e auditoria [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+            echo "houve_auto=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "houve_auto=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-auto:
+    needs: coleta-auto
+    if: needs.coleta-auto.outputs.houve_auto == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main atualizada
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Montar diretório de publicação (_site/)
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp -r site/* _site/
+          cp -r data/*.json _site/data/
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artefato Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  quarentena-rss:
+    needs: coleta-auto
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main atualizada
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        run: pip install -r scripts/requirements.txt
+
+      - name: Executar coletor RSS (--modo rss)
+        id: run_rss
+        run: python scripts/coletor.py --modo rss
+
+      - name: Validar arquivos JSON em data/
+        run: |
+          python -c "import glob, json; [json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob('data/*.json'))]; print('JSONs válidos')"
+
+      - name: Abrir ou atualizar Pull Request de quarentena RSS
+        if: steps.run_rss.outputs.novos_rss != '0'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: cti/quarentena-lote
-          commit-message: 'chore(cti): novo lote de incidentes para curadoria'
-          title: 'CTI Quarentena — Lote de Incidentes para Curadoria'
+          base: main
+          commit-message: 'chore(cti): novos candidatos RSS para curadoria'
+          title: 'CTI Quarentena RSS — Candidatos para Curadoria'
           body-path: data/pr_body.md
           delete-branch: false

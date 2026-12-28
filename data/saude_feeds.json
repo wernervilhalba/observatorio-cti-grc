@@ -1,35 +1,40 @@
 {
-  "ultima_execucao": "2026-12-28T10:00:00+00:00",
+  "ultima_execucao": "2026-12-28T11:20:00+00:00",
   "feeds": [
     {
       "fonte": "CISA KEV",
+      "tipo": "auto_estruturado",
       "status": "ok",
       "itens": 15,
-      "atualizado_em": "2026-12-28T10:00:00+00:00"
+      "atualizado_em": "2026-12-28T11:20:00+00:00"
     },
     {
       "fonte": "Ransomware.live",
+      "tipo": "auto_estruturado",
       "status": "ok",
       "itens": 10,
-      "atualizado_em": "2026-12-28T10:00:00+00:00"
+      "atualizado_em": "2026-12-28T11:20:00+00:00"
     },
     {
       "fonte": "BleepingComputer",
+      "tipo": "quarentena_rss",
       "status": "ok",
       "itens": 12,
-      "atualizado_em": "2026-12-28T10:00:00+00:00"
+      "atualizado_em": "2026-12-28T11:20:00+00:00"
     },
     {
       "fonte": "The Hacker News",
+      "tipo": "quarentena_rss",
       "status": "ok",
       "itens": 12,
-      "atualizado_em": "2026-12-28T10:00:00+00:00"
+      "atualizado_em": "2026-12-28T11:20:00+00:00"
     },
     {
       "fonte": "CISA Advisories",
+      "tipo": "quarentena_rss",
       "status": "ok",
       "itens": 12,
-      "atualizado_em": "2026-12-28T10:00:00+00:00"
+      "atualizado_em": "2026-12-28T11:20:00+00:00"
     }
   ]
 }

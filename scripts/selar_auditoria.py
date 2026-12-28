@@ -23,12 +23,14 @@ GENESIS_HASH = "0" * 64
 
 def calcular_hash_bloco(bloco: dict[str, Any]) -> str:
     """Calcula SHA-256 determinístico compatível com Web Crypto API no navegador."""
+    origem = bloco.get("origem_curadoria", "")
     payload = (
         f"{bloco['indice']}|"
         f"{bloco['timestamp']}|"
         f"{bloco['caso_id']}|"
         f"{bloco['titulo']}|"
         f"{bloco['fonte']}|"
+        f"{origem}|"
         f"{bloco['hash_anterior']}"
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -82,6 +84,7 @@ def main() -> int:
             "caso_id": cid,
             "titulo": caso["titulo"],
             "fonte": caso["fonte"],
+            "origem_curadoria": caso.get("origem_curadoria", "curadoria_pr"),
             "hash_anterior": hash_anterior,
         }
         bloco["hash_bloco"] = calcular_hash_bloco(bloco)
