@@ -107,7 +107,6 @@ body {
   overflow-x: auto;
   max-width: 100%;
   padding-bottom: 2px;
-  -webkit-overflow-scrolling: touch;
 }
 
 .tab-btn {
@@ -442,6 +441,31 @@ body {
   border-radius: 8px;
   padding: 12px;
   font-size: 0.84rem;
+}
+
+.mitre-detail-title {
+  margin: 0 0 6px;
+}
+
+.mitre-detail-desc {
+  margin: 8px 0 4px;
+}
+
+.mitre-detail-label {
+  display: block;
+  margin-top: 8px;
+}
+
+.mitre-detail-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.wr-code-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .mitre-graph-host {

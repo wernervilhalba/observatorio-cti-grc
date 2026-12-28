@@ -8,17 +8,19 @@ Coletor CTI & GRC Híbrido (Opção 3):
 from __future__ import annotations
 
 import argparse
+import email.utils
+import hashlib
 import html
+import importlib
 import json
 import os
 import re
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
-import feedparser
-import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -172,10 +174,16 @@ VECTOR_MAPPINGS: dict[str, dict[str, Any]] = {
         "cobit": ["DSS02", "DSS05", "APO13", "MEA02"],
     },
     "supply": {
-        "mitre": ["T1195", "T1199", "T1498"],
-        "mitre_taticas": ["Initial Access", "Execution", "Impact"],
+        "mitre": ["T1195", "T1199"],
+        "mitre_taticas": ["Initial Access", "Execution", "Lateral Movement"],
         "nist": ["GV.SC", "ID.RA", "PR.IR", "RC.RP"],
         "cobit": ["APO10", "APO12", "DSS04", "EDM03"],
+    },
+    "ddos": {
+        "mitre": ["T1498", "T1499"],
+        "mitre_taticas": ["Impact"],
+        "nist": ["PR.IR", "DE.CM", "RS.MI", "RC.RP"],
+        "cobit": ["DSS04", "DSS05", "APO12"],
     },
 }
 
@@ -260,7 +268,7 @@ def classificar_pais_iso(texto: str, pais_explicito: str | None = None) -> str |
     if any(t in low for t in BRASIL_TERMS):
         return "BR"
     for alias, iso in COUNTRY_ALIASES.items():
-        if len(alias) > 2 and re.search(rf"\b{re.escape(alias.lower())}\b", low):
+        if (len(alias) > 2 or alias == "UK") and re.search(rf"\b{re.escape(alias.lower())}\b", low):
             return iso
     return None
 
@@ -286,7 +294,9 @@ def classificar_vetor(texto: str, tipo_feed: str, cves: list[str]) -> str:
     low = texto.lower()
     if any(k in low for k in ("ransomware", "lockbit", "alphv", "akira", "play ", "extortion", "sequestro")):
         return "ransomware"
-    if any(k in low for k in ("supply chain", "cadeia de suprimentos", "ddos", "terceiro", "fornecedor")):
+    if any(k in low for k in ("ddos", "denial of service", "negação de serviço", "amplification", "botnet")):
+        return "ddos"
+    if any(k in low for k in ("supply chain", "supply-chain", "cadeia de suprimentos", "terceiro", "fornecedor")):
         return "supply"
     if any(k in low for k in ("phishing", "credential", "credencia", "mfa fatigue", "bec ")):
         return "phishing"
@@ -297,12 +307,62 @@ def classificar_vetor(texto: str, tipo_feed: str, cves: list[str]) -> str:
     return "vazamento"
 
 
-def classificar_severidade(vetor: str, tipo_feed: str, cves: list[str]) -> str:
-    if tipo_feed in ("cisa_kev", "ransomware_live") or vetor == "ransomware":
-        return "Crítica"
+CRITICIDADE_LABELS = {
+    "critica": "Crítica",
+    "alta": "Alta",
+    "media": "Média",
+    "baixa": "Baixa",
+    "nao_classificada": "Não classificada",
+}
+
+
+def classificar_criticidade(
+    texto: str,
+    vetor: str,
+    tipo_feed: str,
+    cves: list[str],
+    severidade_fonte: str | None = None,
+    known_ransomware: bool = False,
+) -> str:
+    """
+    Regra determinística de criticidade (sem inventar CVSS):
+    - critica: Ransomware ativo (Ransomware.live ou vetor ransomware) ou CISA KEV com ransomware/RCE.
+    - alta: Demais itens CISA KEV, vulnerabilidades com CVE ou cadeia de suprimentos,
+            ou vazamento relevante envolvendo dados pessoais/LGPD.
+    - media: Phishing, DDoS ou incidente concreto sem indicador crítico explícito.
+    - baixa: Quando explicitamente classificado como baixa pela fonte.
+    - nao_classificada: Ausência de severidade ou indicador determinístico na fonte.
+    """
+    if severidade_fonte:
+        norm = severidade_fonte.strip().lower()
+        if norm in ("critica", "crítica", "critical"):
+            return "critica"
+        if norm in ("alta", "high"):
+            return "alta"
+        if norm in ("media", "média", "medium"):
+            return "media"
+        if norm in ("baixa", "low"):
+            return "baixa"
+
+    low = (texto or "").lower()
+    if tipo_feed == "ransomware_live" or vetor == "ransomware":
+        return "critica"
+    if tipo_feed == "cisa_kev":
+        if known_ransomware or any(k in low for k in ("ransomware", "remote code execution", "execução remota", "rce")):
+            return "critica"
+        return "alta"
+    if vetor == "vazamento" and any(k in low for k in ("cpf", "dados pessoais", "pii", "lgpd", "pacientes", "senhas", "credentials")):
+        return "alta"
     if cves or vetor in ("vuln", "supply"):
-        return "Alta"
-    return "Média"
+        return "alta"
+    if vetor in ("phishing", "ddos", "vazamento"):
+        return "media"
+    return "nao_classificada"
+
+
+def classificar_severidade(vetor: str, tipo_feed: str, cves: list[str], texto: str = "") -> str:
+    crit = classificar_criticidade(texto, vetor, tipo_feed, cves)
+    return CRITICIDADE_LABELS.get(crit, "Não classificada")
 
 
 def carregar_json(path: Path, default: Any) -> Any:
@@ -336,15 +396,118 @@ def escrever_step_summary(linhas: list[str]) -> None:
         fh.write("\n".join(linhas) + "\n")
 
 
-def coletar_cisa_kev(session: requests.Session) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+class HttpClient:
+    """Cliente HTTP com preferência por requests (em CI) e fallback stdlib (urllib.request)."""
+
+    def __init__(self, headers: dict[str, str]) -> None:
+        self._headers = dict(headers)
+        self._session: Any = None
+        try:
+            req_mod = importlib.import_module("requests")
+            sess = req_mod.Session()
+            sess.headers.update(self._headers)
+            self._session = sess
+        except ModuleNotFoundError:
+            self._session = None
+
+    def get_bytes(self, url: str, extra_headers: dict[str, str] | None = None) -> bytes:
+        merged = dict(self._headers)
+        if extra_headers:
+            merged.update(extra_headers)
+        if self._session is not None:
+            resp = self._session.get(url, headers=extra_headers, timeout=HTTP_TIMEOUT)
+            resp.raise_for_status()
+            return bytes(resp.content)
+        req = urllib.request.Request(url, headers=merged, method="GET")
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:  # noqa: S310
+            status = getattr(resp, "status", 200)
+            if status >= 400:
+                raise RuntimeError(f"HTTP {status} para {url}")
+            return bytes(resp.read())
+
+    def get_json(self, url: str, extra_headers: dict[str, str] | None = None) -> Any:
+        raw = self.get_bytes(url, extra_headers=extra_headers)
+        return json.loads(raw.decode("utf-8"))
+
+
+def extrair_data_iso_rss(valor_raw: str | None, fallback_iso: str) -> str:
+    """Converte pubDate (RFC 2822) ou ISO-8601 de item RSS/Atom em YYYY-MM-DD."""
+    if not valor_raw:
+        return fallback_iso
+    texto = str(valor_raw).strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}", texto):
+        return texto[:10]
+    try:
+        dt = email.utils.parsedate_to_datetime(texto)
+        return dt.astimezone(timezone.utc).date().isoformat()
+    except (TypeError, ValueError, IndexError):
+        return fallback_iso
+
+
+def parsear_entradas_feed(raw_bytes: bytes, fallback_iso: str) -> list[dict[str, str]]:
+    """Extrai entradas de feed RSS 2.0 / Atom usando feedparser (se disponível) ou stdlib XML."""
+    try:
+        fp_mod = importlib.import_module("feedparser")
+        parsed = fp_mod.parse(raw_bytes)
+        resultados: list[dict[str, str]] = []
+        for entry in list(getattr(parsed, "entries", []))[:12]:
+            pub_raw = entry.get("published") or entry.get("updated") or ""
+            resultados.append(
+                {
+                    "title": str(entry.get("title") or ""),
+                    "summary": str(entry.get("summary") or entry.get("description") or ""),
+                    "link": str(entry.get("link") or ""),
+                    "date": extrair_data_iso_rss(str(pub_raw), fallback_iso),
+                }
+            )
+        return resultados
+    except ModuleNotFoundError:
+        pass
+
+    root = ET.fromstring(raw_bytes)
+    entradas_xml: list[dict[str, str]] = []
+    for elem in root.iter():
+        tag = elem.tag.split("}")[-1].lower()
+        if tag not in ("item", "entry"):
+            continue
+        titulo = ""
+        resumo = ""
+        link = ""
+        pub = ""
+        for child in elem:
+            ctag = child.tag.split("}")[-1].lower()
+            txt = (child.text or "").strip()
+            if ctag == "title" and not titulo:
+                titulo = txt
+            elif ctag in ("description", "summary", "content") and not resumo:
+                resumo = txt
+            elif ctag == "link" and not link:
+                link = (child.attrib.get("href") or txt).strip()
+            elif ctag in ("pubdate", "published", "updated") and not pub:
+                pub = txt
+        entradas_xml.append(
+            {
+                "title": titulo,
+                "summary": resumo,
+                "link": link,
+                "date": extrair_data_iso_rss(pub, fallback_iso),
+            }
+        )
+        if len(entradas_xml) >= 12:
+            break
+    return entradas_xml
+
+
+def coletar_cisa_kev(client: HttpClient) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     agora = datetime.now(timezone.utc).isoformat()
     try:
-        resp = session.get(CISA_KEV_URL, timeout=HTTP_TIMEOUT)
-        resp.raise_for_status()
-        payload = resp.json()
-        vulns = payload.get("vulnerabilities", [])[:15]
-        itens = []
+        payload = client.get_json(CISA_KEV_URL)
+        vulns_raw = payload.get("vulnerabilities", []) if isinstance(payload, dict) else []
+        vulns = vulns_raw[:15] if isinstance(vulns_raw, list) else []
+        itens: list[dict[str, Any]] = []
         for v in vulns:
+            if not isinstance(v, dict):
+                continue
             cve = sanitizar_texto(v.get("cveID", ""), 40).upper()
             titulo = sanitizar_texto(
                 f"{cve}: {v.get('vendorProject', '')} {v.get('product', '')} - {v.get('vulnerabilityName', '')}",
@@ -363,6 +526,7 @@ def coletar_cisa_kev(session: requests.Session) -> tuple[list[dict[str, Any]], d
                     "cves": [cve] if cve else [],
                     "pais_explicito": None,
                     "grupo_ransomware": None,
+                    "known_ransomware": str(v.get("knownRansomwareCampaignUse", "")).strip().lower() == "known",
                 }
             )
         return itens, {
@@ -383,7 +547,7 @@ def coletar_cisa_kev(session: requests.Session) -> tuple[list[dict[str, Any]], d
         }
 
 
-def coletar_ransomware_live(session: requests.Session) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def coletar_ransomware_live(client: HttpClient) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     agora = datetime.now(timezone.utc).isoformat()
     api_key = os.environ.get("RANSOMWARE_LIVE_API_KEY", "").strip()
     if not api_key:
@@ -396,21 +560,20 @@ def coletar_ransomware_live(session: requests.Session) -> tuple[list[dict[str, A
             "atualizado_em": agora,
         }
     try:
-        resp = session.get(
+        raw_payload = client.get_json(
             RANSOMWARE_LIVE_URL,
-            headers={"X-API-KEY": api_key},
-            timeout=HTTP_TIMEOUT,
+            extra_headers={"X-API-KEY": api_key},
         )
-        resp.raise_for_status()
-        raw_payload = resp.json()
+        victims: list[Any]
         if isinstance(raw_payload, dict):
-            victims = raw_payload.get("victims") or raw_payload.get("data") or []
+            cand = raw_payload.get("victims") or raw_payload.get("data") or []
+            victims = cand if isinstance(cand, list) else []
         elif isinstance(raw_payload, list):
             victims = raw_payload
         else:
             victims = []
 
-        itens = []
+        itens: list[dict[str, Any]] = []
         for v in victims[:20]:
             if not isinstance(v, dict):
                 continue
@@ -458,7 +621,7 @@ def coletar_ransomware_live(session: requests.Session) -> tuple[list[dict[str, A
         }
 
 
-def coletar_rss(session: requests.Session) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def coletar_rss(client: HttpClient) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     agora = datetime.now(timezone.utc).isoformat()
     todos_itens: list[dict[str, Any]] = []
     saude: list[dict[str, Any]] = []
@@ -466,13 +629,12 @@ def coletar_rss(session: requests.Session) -> tuple[list[dict[str, Any]], list[d
         nome = feed_cfg["nome"]
         url_feed = feed_cfg["url"]
         try:
-            resp = session.get(url_feed, timeout=HTTP_TIMEOUT)
-            resp.raise_for_status()
-            parsed = feedparser.parse(resp.content)
+            raw_bytes = client.get_bytes(url_feed)
+            entradas = parsear_entradas_feed(raw_bytes, agora[:10])
             count = 0
-            for entry in parsed.entries[:12]:
+            for entry in entradas:
                 titulo = sanitizar_texto(entry.get("title", ""), 240)
-                resumo = sanitizar_texto(entry.get("summary") or entry.get("description") or "", 600)
+                resumo = sanitizar_texto(entry.get("summary", ""), 600)
                 link = validar_url_https(entry.get("link", ""))
                 if not titulo or not link:
                     continue
@@ -484,7 +646,7 @@ def coletar_rss(session: requests.Session) -> tuple[list[dict[str, Any]], list[d
                         "url": link,
                         "fonte": nome,
                         "tipo_feed": "rss",
-                        "data": agora[:10],
+                        "data": entry.get("date") or agora[:10],
                         "cves": cves,
                         "pais_explicito": None,
                         "grupo_ransomware": None,
@@ -522,10 +684,15 @@ def atualizar_saude_feeds(saude_atual: dict[str, Any], novas_entradas: list[dict
     }
 
 
+def _total_pais(item: dict[str, Any]) -> int:
+    return int(item.get("total", 0))
+
+
 def agregar_mapa_ataques(casos: list[dict[str, Any]]) -> dict[str, Any]:
     agora = datetime.now(timezone.utc)
     limite = (agora - timedelta(days=30)).date()
     por_pais: dict[str, dict[str, Any]] = {}
+    ataques: list[dict[str, Any]] = []
     nao_identificado = 0
 
     for c in casos:
@@ -534,12 +701,27 @@ def agregar_mapa_ataques(casos: list[dict[str, Any]]) -> dict[str, Any]:
             dt = datetime.strptime(data_str, "%Y-%m-%d").date()
         except ValueError:
             dt = agora.date()
-        if dt < limite:
-            continue
+            data_str = dt.isoformat()
 
         iso = c.get("pais_iso")
         if not iso:
-            nao_identificado += 1
+            if dt >= limite:
+                nao_identificado += 1
+            continue
+
+        criticidade = c.get("criticidade") or "nao_classificada"
+        vetor = c.get("vetor") or "outro"
+        ataques.append(
+            {
+                "id": c.get("id", ""),
+                "iso2": iso,
+                "data": data_str,
+                "criticidade": criticidade,
+                "vetor": vetor,
+            }
+        )
+
+        if dt < limite:
             continue
 
         if iso not in por_pais:
@@ -551,18 +733,18 @@ def agregar_mapa_ataques(casos: list[dict[str, Any]]) -> dict[str, Any]:
             }
         registro = por_pais[iso]
         registro["total"] += 1
-        vetor = c.get("vetor") or "outro"
         registro["vetores"][vetor] = registro["vetores"].get(vetor, 0) + 1
         grupo = c.get("grupo_ransomware")
         if grupo and grupo not in registro["grupos"]:
             registro["grupos"].append(grupo)
 
-    paises_ordenados = sorted(por_pais.values(), key=lambda x: x["total"], reverse=True)
+    paises_ordenados = sorted(por_pais.values(), key=_total_pais, reverse=True)
     return {
         "janela_dias": 30,
         "atualizado_em": agora.isoformat(),
         "nao_identificado": nao_identificado,
         "paises": paises_ordenados,
+        "ataques": ataques,
     }
 
 
@@ -620,7 +802,14 @@ def processar_candidatos(
         vetor = classificar_vetor(corpus, item["tipo_feed"], item["cves"])
         pais_iso = classificar_pais_iso(corpus, item.get("pais_explicito"))
         regiao = classificar_regiao(corpus, pais_iso)
-        severidade = classificar_severidade(vetor, item["tipo_feed"], item["cves"])
+        criticidade = classificar_criticidade(
+            corpus,
+            vetor,
+            item["tipo_feed"],
+            item["cves"],
+            known_ransomware=bool(item.get("known_ransomware")),
+        )
+        severidade = CRITICIDADE_LABELS.get(criticidade, "Não classificada")
         mapa = VECTOR_MAPPINGS[vetor]
 
         caso_id = f"cti-{item['data'].replace('-', '')}-{h[:8]}"
@@ -636,13 +825,29 @@ def processar_candidatos(
             "regiao": regiao,
             "pais_iso": pais_iso,
             "vetor": vetor,
+            "criticidade": criticidade,
             "severidade": severidade,
             "cves": item["cves"],
             "mitre": mapa["mitre"],
             "mitre_taticas": mapa["mitre_taticas"],
             "nist": mapa["nist"],
             "cobit": mapa["cobit"],
-            "lgpd_relevante": vetor in ("ransomware", "vazamento", "phishing"),
+            "lgpd_relevante": vetor in ("ransomware", "vazamento", "phishing")
+            or any(
+                k in corpus.lower()
+                for k in (
+                    "dados pessoais",
+                    "personal data",
+                    "pii",
+                    "cpf",
+                    "lgpd",
+                    "pacientes",
+                    "clientes",
+                    "customer data",
+                    "pagamento",
+                    "payment",
+                )
+            ),
         }
         if item.get("grupo_ransomware"):
             novo["grupo_ransomware"] = item["grupo_ransomware"]
@@ -667,21 +872,30 @@ def main() -> int:
     casos: list[dict[str, Any]] = carregar_json(CASOS_PATH, [])
     vistos: dict[str, Any] = carregar_json(VISTOS_PATH, {"hashes": [], "cves": []})
     saude_atual: dict[str, Any] = carregar_json(SAUDE_PATH, {"feeds": []})
-    hashes_vistos = set(vistos.get("hashes", []))
-    cves_vistos = set(vistos.get("cves", []))
+    hashes_vistos: set[str] = set(vistos.get("hashes", []))
+    cves_vistos: set[str] = set(vistos.get("cves", []))
+    for c_exist in casos:
+        if isinstance(c_exist, dict):
+            t_ex = str(c_exist.get("titulo") or "")
+            u_ex = str(c_exist.get("url") or "")
+            if t_ex and u_ex:
+                hashes_vistos.add(gerar_hash_dedup(t_ex, u_ex))
+            for cv_ex in c_exist.get("cves") or []:
+                cves_vistos.add(str(cv_ex).upper())
 
-    session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json, application/xml, text/xml, */*"})
+    client = HttpClient(
+        {"User-Agent": USER_AGENT, "Accept": "application/json, application/xml, text/xml, */*"}
+    )
 
     if args.modo == "auto":
         candidatos: list[dict[str, Any]] = []
         saude_novos: list[dict[str, Any]] = []
 
-        kev_itens, kev_saude = coletar_cisa_kev(session)
+        kev_itens, kev_saude = coletar_cisa_kev(client)
         candidatos.extend(kev_itens)
         saude_novos.append(kev_saude)
 
-        rw_itens, rw_saude = coletar_ransomware_live(session)
+        rw_itens, rw_saude = coletar_ransomware_live(client)
         candidatos.extend(rw_itens)
         saude_novos.append(rw_saude)
 
@@ -712,7 +926,7 @@ def main() -> int:
         print(f"Modo auto concluído: {len(novos_auto)} novo(s) caso(s).")
         return 0
 
-    rss_itens, rss_saude = coletar_rss(session)
+    rss_itens, rss_saude = coletar_rss(client)
     novos_rss = processar_candidatos(
         rss_itens,
         hashes_vistos,

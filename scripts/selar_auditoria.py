@@ -6,6 +6,7 @@ em data/audit_log.json e valida toda a integridade da cadeia.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -22,8 +23,12 @@ GENESIS_HASH = "0" * 64
 
 
 def calcular_hash_bloco(bloco: dict[str, Any]) -> str:
-    """Calcula SHA-256 determinístico compatível com Web Crypto API no navegador."""
-    origem = bloco.get("origem_curadoria", "")
+    """
+    Calcula SHA-256 determinístico compatível com Web Crypto API no navegador.
+    Fórmula canônica: SHA-256(indice|timestamp|caso_id|titulo|fonte|origem_curadoria|hash_anterior)
+    em UTF-8 sem espaços extras, com bloco #0 apontando para "0" * 64.
+    """
+    origem = bloco.get("origem_curadoria") or ""
     payload = (
         f"{bloco['indice']}|"
         f"{bloco['timestamp']}|"
@@ -51,6 +56,14 @@ def validar_cadeia(blocos: list[dict[str, Any]]) -> tuple[bool, str]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Selagem de auditoria SHA-256.")
+    parser.add_argument(
+        "--re-selar",
+        action="store_true",
+        help="Reconstrói toda a cadeia do bloco #0 ao último a partir de data/casos.json.",
+    )
+    args = parser.parse_args()
+
     if not CASOS_PATH.exists():
         print("ERRO: data/casos.json não encontrado.", file=sys.stderr)
         return 1
@@ -58,18 +71,22 @@ def main() -> int:
     with CASOS_PATH.open("r", encoding="utf-8") as fh:
         casos: list[dict[str, Any]] = json.load(fh)
 
-    if AUDIT_PATH.exists():
+    audit_data: dict[str, Any]
+    if not args.re_selar and AUDIT_PATH.exists():
         with AUDIT_PATH.open("r", encoding="utf-8") as fh:
-            audit_data: dict[str, Any] = json.load(fh)
+            loaded = json.load(fh)
+            audit_data = loaded if isinstance(loaded, dict) else {"algoritmo": "SHA-256", "blocos": []}
     else:
         audit_data = {"algoritmo": "SHA-256", "blocos": []}
 
-    blocos: list[dict[str, Any]] = audit_data.get("blocos", [])
+    raw_blocos = audit_data.get("blocos")
+    blocos: list[dict[str, Any]] = raw_blocos if isinstance(raw_blocos, list) else []
 
-    ok, msg = validar_cadeia(blocos)
-    if not ok:
-        print(f"ERRO DE INTEGRIDADE: {msg}", file=sys.stderr)
-        return 1
+    if not args.re_selar:
+        ok, msg = validar_cadeia(blocos)
+        if not ok:
+            print(f"ERRO DE INTEGRIDADE: {msg}", file=sys.stderr)
+            return 1
 
     selados = {b["caso_id"] for b in blocos}
     novos = 0
@@ -78,13 +95,13 @@ def main() -> int:
         if cid in selados:
             continue
         hash_anterior = blocos[-1]["hash_bloco"] if blocos else GENESIS_HASH
-        bloco = {
+        bloco: dict[str, Any] = {
             "indice": len(blocos),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "caso_id": cid,
             "titulo": caso["titulo"],
             "fonte": caso["fonte"],
-            "origem_curadoria": caso.get("origem_curadoria", "curadoria_pr"),
+            "origem_curadoria": caso.get("origem_curadoria") or "curadoria_pr",
             "hash_anterior": hash_anterior,
         }
         bloco["hash_bloco"] = calcular_hash_bloco(bloco)

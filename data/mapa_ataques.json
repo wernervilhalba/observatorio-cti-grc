@@ -1,6 +1,6 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2026-12-28T11:20:00+00:00",
+  "atualizado_em": "2026-12-28T22:20:54.090715+00:00",
   "nao_identificado": 2,
   "paises": [
     {
@@ -10,7 +10,9 @@
         "ransomware": 1,
         "vazamento": 1
       },
-      "grupos": ["LockBit-NG"]
+      "grupos": [
+        "LockBit-NG"
+      ]
     },
     {
       "pais_iso": "MX",
@@ -27,6 +29,36 @@
         "supply": 1
       },
       "grupos": []
+    }
+  ],
+  "ataques": [
+    {
+      "id": "cti-20261227-br001a",
+      "iso2": "BR",
+      "data": "2026-12-27",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261225-br003c",
+      "iso2": "BR",
+      "data": "2026-12-25",
+      "criticidade": "critica",
+      "vetor": "vazamento"
+    },
+    {
+      "id": "cti-20261224-lat04d",
+      "iso2": "MX",
+      "data": "2026-12-24",
+      "criticidade": "alta",
+      "vetor": "phishing"
+    },
+    {
+      "id": "cti-20261223-sup05e",
+      "iso2": "US",
+      "data": "2026-12-23",
+      "criticidade": "alta",
+      "vetor": "supply"
     }
   ]
 }

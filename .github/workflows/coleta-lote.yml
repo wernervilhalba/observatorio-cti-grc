@@ -46,6 +46,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain data/)" ]; then
             python scripts/selar_auditoria.py
+            python scripts/validar_projeto.py
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/*.json
@@ -63,6 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -77,12 +79,20 @@ jobs:
         with:
           ref: main
 
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Montar diretório de publicação (_site/)
         run: |
           rm -rf _site
           mkdir -p _site/data
-          cp -r site/* _site/
+          cp -a site/. _site/
           cp -r data/*.json _site/data/
+
+      - name: Smoke test estrito antes do deploy
+        run: python scripts/validar_projeto.py --estrito
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
@@ -127,9 +137,10 @@ jobs:
           python -c "import glob, json; [json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob('data/*.json'))]; print('JSONs válidos')"
 
       - name: Abrir ou atualizar Pull Request de quarentena RSS
-        if: steps.run_rss.outputs.novos_rss != '0'
+        if: steps.run_rss.outputs.novos_rss != '0' && steps.run_rss.outputs.novos_rss != ''
         uses: peter-evans/create-pull-request@v7
         with:
+          add-paths: data/*.json
           branch: cti/quarentena-lote
           base: main
           commit-message: 'chore(cti): novos candidatos RSS para curadoria'

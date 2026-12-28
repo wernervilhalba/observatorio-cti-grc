@@ -46,8 +46,28 @@
     vuln: "Vulnerabilidade / Zero-Day",
     vazamento: "Vazamento em Nuvem",
     phishing: "Phishing / Credenciais",
-    supply: "Cadeia de Suprimentos / DDoS",
+    supply: "Cadeia de Suprimentos",
+    ddos: "DDoS",
   };
+
+  const CRITICIDADE_LABELS = {
+    critica: "Crítica",
+    alta: "Alta",
+    media: "Média",
+    baixa: "Baixa",
+    nao_classificada: "Não classificada",
+  };
+
+  const VECTOR_CONTROLS = {
+    ransomware: ["T1486", "T1490", "PR.DS", "DSS04"],
+    vuln: ["T1190", "T1068", "ID.RA", "BAI06"],
+    vazamento: ["T1530", "T1567", "PR.DS", "APO14"],
+    phishing: ["T1566", "T1078", "PR.AA", "APO13"],
+    supply: ["T1195", "T1199", "GV.SC", "APO10"],
+    ddos: ["T1498", "PR.IR", "DE.CM", "DSS04"],
+  };
+
+  let lastFocusedTrigger = null;
 
   const WARROOM_STEPS = [
     {
@@ -237,6 +257,7 @@
       const active = btn.getAttribute("data-tab") === tabName;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.setAttribute("tabindex", active ? "0" : "-1");
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("active", panel.id === `panel-${tabName}`);
@@ -253,6 +274,7 @@
   }
 
   function openCustomPopover(titulo, paragrafos) {
+    lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const title = document.getElementById("popover-title");
     const body = document.getElementById("popover-body");
     title.textContent = titulo;
@@ -278,6 +300,7 @@
   }
 
   function openMapModal() {
+    lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const host = document.getElementById("map-modal-host");
     clearNode(host);
     host.appendChild(buildWorldMapSvg(true));
@@ -287,9 +310,16 @@
   }
 
   function closeOverlays() {
+    const wasOpen =
+      !document.getElementById("term-popover").classList.contains("hidden") ||
+      !document.getElementById("map-modal").classList.contains("hidden");
     document.getElementById("popover-backdrop").classList.add("hidden");
     document.getElementById("term-popover").classList.add("hidden");
     document.getElementById("map-modal").classList.add("hidden");
+    if (wasOpen && lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
+      lastFocusedTrigger.focus();
+      lastFocusedTrigger = null;
+    }
   }
 
   function getFilteredCases() {
@@ -504,6 +534,7 @@
         showToast("Caso carregado na Sala de Guerra.");
       });
 
+      const critLabel = CRITICIDADE_LABELS[c.criticidade] || c.severidade || "Não classificada";
       tbody.appendChild(
         el("tr", {}, [
           el("td", { textContent: c.data }),
@@ -511,7 +542,7 @@
           el("td", {}, [
             el("div", { textContent: c.regiao }),
             el("span", { className: "badge badge-blue", textContent: VECTOR_LABELS[c.vetor] || c.vetor }),
-            el("div", { className: "muted-text", textContent: c.severidade }),
+            el("div", { className: "muted-text", textContent: critLabel }),
           ]),
           el("td", {}, [controlsNode]),
           el("td", {}, [simBtn]),
@@ -528,19 +559,19 @@
     const nistFuncs = ["GV", "ID", "PR", "DE", "RS", "RC"].map((fn) => ({
       key: fn,
       label: fn,
-      count: state.casos.filter((c) => (c.nist || []).some((n) => n.startsWith(fn))).length,
+      count: filtered.filter((c) => (c.nist || []).some((n) => n.startsWith(fn))).length,
     }));
     renderBarChart("chart-nist", nistFuncs, state.filters.nist, (val) => {
       state.filters.nist = val;
       renderPainel();
     });
 
-    renderMitreHeatmap(state.casos);
+    renderMitreHeatmap(filtered);
 
     const cobitDoms = ["EDM", "APO", "BAI", "DSS", "MEA"].map((dom) => ({
       key: dom,
       label: dom,
-      count: state.casos.filter((c) => (c.cobit || []).some((cb) => cb.startsWith(dom))).length,
+      count: filtered.filter((c) => (c.cobit || []).some((cb) => cb.startsWith(dom))).length,
     }));
     renderBarChart("chart-cobit", cobitDoms, state.filters.cobit, (val) => {
       state.filters.cobit = val;
@@ -551,31 +582,56 @@
   }
 
   /* ABA 2: MAPA & REDE MITRE */
+  function getMapaPaisesList() {
+    const raw = state.mapaPaises && state.mapaPaises.paises;
+    if (Array.isArray(raw)) {
+      return raw.filter((p) => p && p.iso2 && p.d);
+    }
+    if (raw && typeof raw === "object") {
+      return Object.entries(raw)
+        .filter(([, meta]) => meta && meta.d)
+        .map(([iso2, meta]) => ({ iso2, nome: meta.nome || iso2, d: meta.d }));
+    }
+    return [];
+  }
+
+  function getMapaPaisesMap() {
+    return new Map(getMapaPaisesList().map((p) => [p.iso2, p]));
+  }
+
   function buildWorldMapSvg(inModal) {
     const countsMap = new Map((state.mapaAtaques.paises || []).map((p) => [p.pais_iso, p]));
+    const viewBox = state.mapaPaises.viewBox || "0 0 1000 500";
+    const vbParts = viewBox.trim().split(/\s+/).map(Number);
+    const vbX = Number.isFinite(vbParts[0]) ? vbParts[0] : 0;
+    const vbY = Number.isFinite(vbParts[1]) ? vbParts[1] : 0;
+    const vbW = Number.isFinite(vbParts[2]) && vbParts[2] > 0 ? vbParts[2] : 1000;
+    const vbH = Number.isFinite(vbParts[3]) && vbParts[3] > 0 ? vbParts[3] : 500;
+
     const svg = svgEl("svg", {
-      viewBox: state.mapaPaises.viewBox || "0 0 1000 500",
+      viewBox,
       width: "100%",
       role: "img",
       "aria-label": "Mapa Mundi de Ataques por País",
     });
 
-    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 1000, height: 500, fill: "#f8fafc", rx: 8 }));
+    svg.appendChild(svgEl("rect", { x: vbX, y: vbY, width: vbW, height: vbH, fill: "#f8fafc", rx: 8 }));
 
-    Object.entries(state.mapaPaises.paises || {}).forEach(([iso, meta]) => {
+    getMapaPaisesList().forEach((meta) => {
+      const iso = meta.iso2;
       const stats = countsMap.get(iso);
       const total = stats ? stats.total : 0;
       const fill = total >= 3 ? "#1d4ed8" : total === 2 ? "#93c5fd" : total === 1 ? "#dcfce7" : "#e2e8f0";
       const isSelected = state.filters.country === iso;
       const vetoresTxt = stats && stats.vetores
-        ? Object.entries(stats.vetores).map(([k, v]) => `${k}: ${v}`).join(", ")
+        ? Object.entries(stats.vetores).map(([k, v]) => `${VECTOR_LABELS[k] || k}: ${v}`).join(", ")
         : "Sem ocorrências nos últimos 30 dias";
 
       const path = svgEl("path", {
         d: meta.d,
         fill,
         stroke: isSelected ? "#1e3a8a" : "#94a3b8",
-        "stroke-width": isSelected ? "2.4" : "1.1",
+        "stroke-width": isSelected ? "2.4" : "0.7",
         class: "svg-clickable",
         tabindex: "0",
         role: "button",
@@ -606,8 +662,9 @@
   function renderMapaEMitre() {
     document.getElementById("map-unidentified-badge").textContent =
       `País não identificado: ${state.mapaAtaques.nao_identificado ?? 0}`;
+    const fonteTxt = state.mapaPaises.fonte ? ` • Mapa: ${state.mapaPaises.fonte}` : "";
     document.getElementById("map-updated").textContent =
-      `Janela: últimos ${state.mapaAtaques.janela_dias || 30} dias • Atualizado em: ${state.mapaAtaques.atualizado_em || "N/A"}`;
+      `Janela: últimos ${state.mapaAtaques.janela_dias || 30} dias • Atualizado em: ${state.mapaAtaques.atualizado_em || "N/A"}${fonteTxt}`;
 
     const mapHost = document.getElementById("world-map-host");
     clearNode(mapHost);
@@ -624,8 +681,9 @@
     if (!ranked.length) {
       rankHost.appendChild(el("div", { className: "muted-text", textContent: "Sem registros georreferenciados nos últimos 30 dias." }));
     } else {
+      const paisesMap = getMapaPaisesMap();
       ranked.forEach((item, idx) => {
-        const meta = (state.mapaPaises.paises || {})[item.pais_iso];
+        const meta = paisesMap.get(item.pais_iso);
         const nome = meta ? meta.nome : item.pais_iso;
         const btn = el("button", { type: "button", className: "ranking-item" }, [
           el("span", {}, [
@@ -770,13 +828,13 @@
           return other ? `${other.id} (${other.nome_pt}) [peso ${e.peso}]` : otherId;
         });
 
-      detailsHost.appendChild(el("h4", { style: "margin:0 0 6px;", textContent: `${sel.id} — ${sel.nome_pt}` }));
+      detailsHost.appendChild(el("h4", { className: "mitre-detail-title", textContent: `${sel.id} — ${sel.nome_pt}` }));
       detailsHost.appendChild(el("div", { className: "badge badge-blue", textContent: sel.tatica }));
       detailsHost.appendChild(el("div", { className: "badge badge-amber", textContent: `Complexidade: ${sel.complexidade_score}/100 (${sel.nivel})` }));
-      detailsHost.appendChild(el("p", { style: "margin:8px 0 4px;", textContent: sel.justificativa_complexidade }));
+      detailsHost.appendChild(el("p", { className: "mitre-detail-desc", textContent: sel.justificativa_complexidade }));
       detailsHost.appendChild(el("div", { className: "muted-text", textContent: `Sofisticação base: ${sel.sofisticacao_base} • Centralidade: ${sel.centralidade} • Ocorrências: ${sel.ocorrencias}` }));
-      detailsHost.appendChild(el("strong", { style: "display:block;margin-top:8px;", textContent: "Técnicas vizinhas conectadas:" }));
-      const ul = el("ul", { style: "margin:4px 0 0;padding-left:18px;" });
+      detailsHost.appendChild(el("strong", { className: "mitre-detail-label", textContent: "Técnicas vizinhas conectadas:" }));
+      const ul = el("ul", { className: "mitre-detail-list" });
       vizinhas.forEach((v) => ul.appendChild(el("li", { textContent: v })));
       detailsHost.appendChild(ul);
     } else {
@@ -977,11 +1035,14 @@
 
     const detail = document.getElementById("wr-step-detail");
     clearNode(detail);
+    const activeVec = state.warroom.vector;
+    detail.appendChild(el("div", { className: "badge badge-blue", textContent: `Vetor: ${VECTOR_LABELS[activeVec] || activeVec}` }));
     detail.appendChild(el("h3", { textContent: currentStep.titulo }));
     detail.appendChild(el("p", { textContent: currentStep.acoes }));
-    detail.appendChild(el("strong", { textContent: "Códigos e referências desta etapa (clique para ver explicação):" }));
-    const codeRow = el("div", { style: "margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;" });
-    currentStep.codigos.forEach((code) => {
+    detail.appendChild(el("strong", { textContent: "Códigos e referências desta etapa e vetor (clique para ver explicação):" }));
+    const codeRow = el("div", { className: "wr-code-row" });
+    const mergedCodes = Array.from(new Set([...currentStep.codigos, ...(VECTOR_CONTROLS[activeVec] || [])]));
+    mergedCodes.forEach((code) => {
       const btn = el("button", { type: "button", className: "pill-btn", textContent: code });
       btn.addEventListener("click", () => openPopover(code));
       codeRow.appendChild(btn);
@@ -1049,9 +1110,35 @@
       const stroke = isCurrent ? "#1e3a8a" : isInactiveBranch ? "#cbd5e1" : "#60a5fa";
       const textFill = isCurrent ? "#ffffff" : isInactiveBranch ? "#94a3b8" : "#0f172a";
 
-      const g = svgEl("g", { class: "svg-clickable" });
+      const g = svgEl("g", {
+        class: "svg-clickable",
+        tabindex: "0",
+        role: "button",
+        "aria-label": `Ir para etapa ${n.label}`,
+      });
       g.appendChild(svgEl("rect", { x: n.x, y: n.y, width: 130, height: 56, rx: 10, fill, stroke, "stroke-width": "2" }));
       g.appendChild(svgEl("text", { x: n.x + 65, y: n.y + 33, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: textFill }, n.label));
+      const jumpToNode = () => {
+        if (n.id === "n5a") {
+          state.warroom.lgpdImpact = "nao";
+          state.warroom.stepIndex = 5;
+        } else if (n.id === "n5b") {
+          state.warroom.lgpdImpact = "sim";
+          state.warroom.stepIndex = 5;
+        } else {
+          const idx = getActiveWarroomSequence().findIndex((st) => st.id === n.id);
+          if (idx >= 0) state.warroom.stepIndex = idx;
+        }
+        syncWarroomControls();
+        renderWarroom();
+      };
+      g.addEventListener("click", jumpToNode);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          jumpToNode();
+        }
+      });
       svg.appendChild(g);
     });
 
@@ -1166,6 +1253,7 @@
 
       const slotEl = el("div", {
         className: `tt-slot${statusCls}`,
+        role: "group",
         tabindex: "0",
         "aria-label": `Slot ${slot.titulo}`,
       });
@@ -1209,11 +1297,10 @@
     };
 
     scen.slots.slice(0, 5).forEach((s) => board.appendChild(buildSlot(s)));
-    const branches = el("div", { className: "tt-branches" }, [
-      buildSlot(scen.slots[5]),
-      buildSlot(scen.slots[6]),
-    ]);
-    board.appendChild(branches);
+    const branchSlots = scen.slots.slice(5).map((s) => buildSlot(s));
+    if (branchSlots.length) {
+      board.appendChild(el("div", { className: "tt-branches" }, branchSlots));
+    }
 
     const placedSet = new Set(Object.values(state.tabletop.placements).filter(Boolean));
     const deck = document.getElementById("tt-deck");
@@ -1240,7 +1327,7 @@
     const cardMap = new Map(scen.cards.map((c) => [c.id, c]));
     let acertos = 0;
     let errosCriticos = 0;
-    const totalEsperado = 6;
+    const totalEsperado = scen.slots.filter((s) => s.card_correto_id !== null).length || 6;
 
     const results = document.getElementById("tt-results");
     clearNode(results);
@@ -1327,21 +1414,27 @@
     clearNode(tbody);
 
     const blocos = state.auditLog.blocos || [];
+    const hasSubtle = Boolean(window.crypto && window.crypto.subtle);
     let intact = true;
     let erroDetalhe = "";
     let prev = GENESIS_HASH;
 
-    for (let i = 0; i < blocos.length; i += 1) {
-      const b = blocos[i];
-      const origem = b.origem_curadoria || "";
-      const payload = `${b.indice}|${b.timestamp}|${b.caso_id}|${b.titulo}|${b.fonte}|${origem}|${b.hash_anterior}`;
-      const calc = await sha256Hex(payload);
-      if (b.indice !== i || b.hash_anterior !== prev || b.hash_bloco !== calc) {
-        intact = false;
-        erroDetalhe = `Falha no bloco #${i} (${b.caso_id}).`;
-        break;
+    if (!hasSubtle) {
+      intact = false;
+      erroDetalhe = "Web Crypto API indisponível neste contexto (use HTTPS ou localhost para verificação local SHA-256).";
+    } else {
+      for (let i = 0; i < blocos.length; i += 1) {
+        const b = blocos[i];
+        const origem = b.origem_curadoria || "";
+        const payload = `${b.indice}|${b.timestamp}|${b.caso_id}|${b.titulo}|${b.fonte}|${origem}|${b.hash_anterior}`;
+        const calc = await sha256Hex(payload);
+        if (b.indice !== i || b.hash_anterior !== prev || b.hash_bloco !== calc) {
+          intact = false;
+          erroDetalhe = `Falha no bloco #${i} (${b.caso_id}).`;
+          break;
+        }
+        prev = calc;
       }
-      prev = calc;
     }
 
     banner.className = `audit-banner ${intact ? "ok" : "err"}`;
@@ -1351,6 +1444,8 @@
 
     blocos.slice().reverse().forEach((b) => {
       const isAuto = b.origem_curadoria === "auto_estruturado";
+      const hPrev = String(b.hash_anterior || "");
+      const hBlk = String(b.hash_bloco || "");
       tbody.appendChild(
         el("tr", {}, [
           el("td", { textContent: String(b.indice) }),
@@ -1358,8 +1453,8 @@
           el("td", {}, [el("span", { className: `badge ${isAuto ? "badge-blue" : "badge-gray"}`, textContent: isAuto ? "Auto" : "PR" })]),
           el("td", { textContent: b.fonte }),
           el("td", { textContent: b.titulo }),
-          el("td", { className: "mono", textContent: `${b.hash_anterior.slice(0, 14)}…` }),
-          el("td", { className: "mono", textContent: `${b.hash_bloco.slice(0, 14)}…` }),
+          el("td", { className: "mono", textContent: `${hPrev.slice(0, 14)}…` }),
+          el("td", { className: "mono", textContent: `${hBlk.slice(0, 14)}…` }),
         ])
       );
     });
@@ -1385,8 +1480,19 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    tabBtns.forEach((btn, idx) => {
       btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const nextIdx = e.key === "ArrowRight"
+          ? (idx + 1) % tabBtns.length
+          : (idx - 1 + tabBtns.length) % tabBtns.length;
+        const nextBtn = tabBtns[nextIdx];
+        switchTab(nextBtn.getAttribute("data-tab"));
+        nextBtn.focus();
+      });
     });
 
     document.querySelectorAll(".help-btn[data-term]").forEach((btn) => {
@@ -1467,6 +1573,10 @@
     });
     document.getElementById("wr-vector-select").addEventListener("change", (e) => {
       state.warroom.vector = e.target.value;
+      if (state.warroom.caseId !== "livre") {
+        state.warroom.caseId = "livre";
+        document.getElementById("wr-case-select").value = "livre";
+      }
       renderWarroom();
     });
     document.getElementById("wr-cobit-slider").addEventListener("input", (e) => {

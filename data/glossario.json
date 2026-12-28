@@ -447,7 +447,7 @@
       "nome_en": "Network Denial of Service",
       "nome_pt": "Negação de Serviço de Rede (DDoS)",
       "explicacao_didatica": "Sobrecarga intencional de largura de banda ou recursos de rede para tirar serviços críticos do ar.",
-      "onde_aparece": "Casos de cadeia de suprimentos / DDoS.",
+      "onde_aparece": "Casos de DDoS e Matriz de Situações.",
       "exemplo_pratico": "Ataque volumétrico contra portal público de atendimento impedindo acesso de cidadãos."
     },
     {
@@ -904,13 +904,23 @@
     },
     {
       "id": "sit-supply",
-      "cenario": "Cadeia de Suprimentos / DDoS",
+      "cenario": "Cadeia de Suprimentos",
       "vetor_key": "supply",
-      "mitre": "T1195, T1199, T1498",
+      "mitre": "T1195, T1199",
       "nist": "GV.SC, ID.RA, PR.IR, RC.RP",
       "cobit": "APO10, APO12, DSS04, EDM03",
       "lgpd": "Art. 42 (Operador -> Controlador); 5A ou 5B conforme exposição de dados",
       "ramo_tipico": "Depende"
+    },
+    {
+      "id": "sit-ddos",
+      "cenario": "Ataque DDoS / Indisponibilidade",
+      "vetor_key": "ddos",
+      "mitre": "T1498",
+      "nist": "PR.IR, DE.CM, RS.MI, RC.RP",
+      "cobit": "DSS04, DSS05, APO12",
+      "lgpd": "Art. 46 (Disponibilidade); 5A sem violação de dados pessoais ou 5B se houver exfiltração associada",
+      "ramo_tipico": "5A"
     }
   ]
 }

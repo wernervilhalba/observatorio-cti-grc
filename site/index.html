@@ -20,11 +20,11 @@
         </div>
       </div>
       <nav class="tabs" role="tablist" aria-label="Seções do Observatório">
-        <button id="tab-btn-painel" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-painel" data-tab="painel">1. Painel GRC</button>
-        <button id="tab-btn-mapa-mitre" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-mapa-mitre" data-tab="mapa-mitre">2. Mapa &amp; Rede MITRE</button>
-        <button id="tab-btn-warroom" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-warroom" data-tab="warroom">3. Sala de Guerra &amp; LGPD</button>
-        <button id="tab-btn-tabletop" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tabletop" data-tab="tabletop">4. Desafio Tabletop (Cards)</button>
-        <button id="tab-btn-auditoria" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-auditoria" data-tab="auditoria">5. Auditoria SHA-256 &amp; Feeds</button>
+        <button type="button" id="tab-btn-painel" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-painel" tabindex="0" data-tab="painel">1. Painel GRC</button>
+        <button type="button" id="tab-btn-mapa-mitre" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-mapa-mitre" tabindex="-1" data-tab="mapa-mitre">2. Mapa &amp; Rede MITRE</button>
+        <button type="button" id="tab-btn-warroom" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-warroom" tabindex="-1" data-tab="warroom">3. Sala de Guerra &amp; LGPD</button>
+        <button type="button" id="tab-btn-tabletop" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tabletop" tabindex="-1" data-tab="tabletop">4. Desafio Tabletop (Cards)</button>
+        <button type="button" id="tab-btn-auditoria" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-auditoria" tabindex="-1" data-tab="auditoria">5. Auditoria SHA-256 &amp; Feeds</button>
       </nav>
     </div>
   </header>
@@ -36,7 +36,7 @@
 
     <!-- ABA 1: PAINEL GRC -->
     <section id="panel-painel" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-painel">
-      <div class="pillars-strip" aria-label="Como ler os 4 pilares">
+      <div class="pillars-strip" role="note" aria-label="Como ler os 4 pilares">
         <span class="pillars-title">Como ler os 4 pilares:</span>
         <span class="pillar-pill"><strong>COBIT</strong> = quem decide</span>
         <span class="pillar-pill"><strong>NIST</strong> = o que fazer</span>
@@ -44,9 +44,9 @@
         <span class="pillar-pill"><strong>LGPD</strong> = impacto legal e prazo</span>
       </div>
 
-      <div id="kpi-grid" class="kpi-grid" aria-label="Indicadores principais"></div>
+      <div id="kpi-grid" class="kpi-grid" role="region" aria-label="Indicadores principais"></div>
 
-      <div id="active-filters" class="active-filters hidden" aria-label="Filtros ativos"></div>
+      <div id="active-filters" class="active-filters hidden" role="region" aria-label="Filtros ativos"></div>
 
       <div class="charts-grid">
         <article class="card">
@@ -146,7 +146,8 @@
               <option value="vuln">Vulnerabilidade / Zero-Day</option>
               <option value="vazamento">Vazamento em Nuvem</option>
               <option value="phishing">Phishing / Credenciais</option>
-              <option value="supply">Cadeia de Suprimentos / DDoS</option>
+              <option value="supply">Cadeia de Suprimentos</option>
+              <option value="ddos">DDoS</option>
             </select>
           </div>
         </div>
@@ -185,7 +186,7 @@
         <div class="map-grid">
           <div class="map-canvas-wrap">
             <div id="world-map-host" class="world-map-host"></div>
-            <div class="map-legend" aria-label="Legenda de intensidade do mapa">
+            <div class="map-legend" role="group" aria-label="Legenda de intensidade do mapa">
               <span>Intensidade:</span>
               <span class="legend-swatch"><i class="swatch-0"></i> 0</span>
               <span class="legend-swatch"><i class="swatch-1"></i> 1</span>
@@ -235,7 +236,7 @@
           <!-- Coluna Centro: Grafo SVG -->
           <div class="mitre-col-center">
             <div id="mitre-graph-host" class="mitre-graph-host"></div>
-            <div id="mitre-tactic-legend" class="mitre-legend" aria-label="Legenda das táticas MITRE ATT&amp;CK"></div>
+            <div id="mitre-tactic-legend" class="mitre-legend" role="group" aria-label="Legenda das táticas MITRE ATT&amp;CK"></div>
           </div>
 
           <!-- Coluna Direita: Barras Horizontais Sincronizadas -->
@@ -277,7 +278,8 @@
               <option value="vuln">Vulnerabilidade / Zero-Day</option>
               <option value="vazamento">Vazamento / Exfiltração em Nuvem</option>
               <option value="phishing">Phishing / Credenciais</option>
-              <option value="supply">Cadeia de Suprimentos / DDoS</option>
+              <option value="supply">Cadeia de Suprimentos</option>
+              <option value="ddos">DDoS</option>
             </select>
           </div>
           <div class="control-group">
@@ -309,7 +311,7 @@
           <button type="button" id="wr-next-step" class="btn btn-primary">Próxima Etapa →</button>
         </div>
 
-        <div id="wr-flowchart" class="flowchart-host" aria-label="Fluxograma de resposta a incidentes"></div>
+        <div id="wr-flowchart" class="flowchart-host" role="region" aria-label="Fluxograma de resposta a incidentes"></div>
 
         <div class="warroom-detail-grid">
           <article id="wr-step-detail" class="subcard"></article>
@@ -361,7 +363,7 @@
           </div>
           <div class="deck-column no-print">
             <h3>Baralho de Ações (Corretas + Distratores)</h3>
-            <div id="tt-deck" class="tt-deck" aria-label="Baralho de cards disponíveis"></div>
+            <div id="tt-deck" class="tt-deck" role="region" aria-label="Baralho de cards disponíveis"></div>
           </div>
         </div>
 
@@ -438,7 +440,7 @@
 
   <div id="term-popover" class="popover hidden" role="dialog" aria-modal="true" aria-labelledby="popover-title">
     <div class="popover-header">
-      <h3 id="popover-title"></h3>
+      <h3 id="popover-title">Detalhes do Termo</h3>
       <button type="button" id="popover-close" class="icon-close" aria-label="Fechar explicação">×</button>
     </div>
     <div id="popover-body" class="popover-body"></div>
