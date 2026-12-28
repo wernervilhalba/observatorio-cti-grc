@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://wernervilhalba.github.io/observatorio-cti-grc/">
   <meta property="og:image" content="./og-preview.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -59,7 +59,7 @@
 
       <div id="kpi-grid" class="kpi-grid" role="region" aria-label="Indicadores principais"></div>
 
-      <div id="active-filters" class="active-filters hidden" role="region" aria-label="Filtros ativos"></div>
+      <div id="active-filters" class="active-filters hidden" role="region" aria-label="Filtros ativos" aria-live="polite"></div>
 
       <div class="charts-grid">
         <article class="card">
@@ -101,7 +101,7 @@
             <input id="glossary-search" type="search" class="input-control" placeholder="Buscar por sigla, nome ou conceito (ex.: T1486, PR.AA, DSS04, Art. 48, KEV)...">
             <div id="glossary-fw-filters" class="pill-group" role="group" aria-label="Filtrar glossário por framework"></div>
           </div>
-          <div id="glossary-count" class="muted-text"></div>
+          <div id="glossary-count" class="muted-text" role="status" aria-live="polite"></div>
           <div id="glossary-grid" class="glossary-grid"></div>
 
           <section class="situation-card" aria-labelledby="situation-title">
@@ -304,9 +304,12 @@
           <div>
             <h2>Sala de Guerra Guiada &amp; Enquadramento LGPD / ANPD</h2>
             <p class="card-hint">Simule a resposta passo a passo integrando COBIT, NIST, MITRE e a Resolução CD/ANPD nº 15/2024.</p>
+            <p id="wr-normative-base" class="muted-text">Data-base da última revisão normativa/educacional dos cenários: Março/2025 (LGPD Art. 48 e Res. CD/ANPD nº 15/2024)</p>
           </div>
           <div class="action-row no-print">
             <button type="button" id="btn-print-warroom" class="btn btn-secondary">Imprimir / Salvar Ata (PDF)</button>
+            <button type="button" id="btn-export-wr-md" class="btn btn-secondary">Exportar Ata (.md)</button>
+            <button type="button" id="btn-export-wr-json" class="btn btn-secondary">Exportar Ata (.json)</button>
             <button type="button" id="btn-go-tabletop" class="btn btn-primary">Praticar no Desafio de Cards →</button>
           </div>
         </div>
@@ -333,7 +336,7 @@
             <span id="wr-cobit-desc" class="muted-text"></span>
           </div>
           <div class="control-group">
-            <label for="wr-lgpd-impact">Impacto em dados pessoais (LGPD)</label>
+            <label for="wr-lgpd-impact">Decisão LGPD (automática ou ajuste manual)</label>
             <select id="wr-lgpd-impact" class="select-control">
               <option value="sim">Sim — Risco ou dano relevante (Ramo 5B)</option>
               <option value="nao">Não — Sem exposição relevante de dados (Ramo 5A)</option>
@@ -348,7 +351,35 @@
           </div>
         </div>
 
+        <fieldset class="guided-triage-box" aria-labelledby="wr-triage-legend">
+          <legend id="wr-triage-legend" class="guided-triage-legend">Enquadramento Guiado Objetivo — Sugestão Ramo 5A vs. 5B (Art. 5º Res. CD/ANPD nº 15/2024)</legend>
+          <div class="guided-triage-grid">
+            <label class="triage-check-item" for="wr-q-dados">
+              <input type="checkbox" id="wr-q-dados" checked>
+              <span><strong>1. Envolve dados pessoais ou sensíveis?</strong> (inclui credenciais, dados financeiros ou grupos vulneráveis)</span>
+            </label>
+            <label class="triage-check-item" for="wr-q-volume">
+              <input type="checkbox" id="wr-q-volume" checked>
+              <span><strong>2. Volume ou alcance relevante?</strong> (larga escala, múltiplos titulares ou base crítica)</span>
+            </label>
+            <label class="triage-check-item" for="wr-q-cripto">
+              <input type="checkbox" id="wr-q-cripto">
+              <span><strong>3. Há criptografia ou anonimização eficaz?</strong> (dados comprovadamente ininteligíveis sem exposição de chave)</span>
+            </label>
+            <label class="triage-check-item" for="wr-q-dano">
+              <input type="checkbox" id="wr-q-dano" checked>
+              <span><strong>4. Risco de dano relevante aos titulares?</strong> (fraude, discriminação, perda financeira ou indisponibilidade crítica)</span>
+            </label>
+          </div>
+          <div class="guided-triage-footer">
+            <div id="wr-triage-recommendation" class="triage-recommendation" role="status" aria-live="polite"></div>
+            <button type="button" id="btn-wr-apply-auto" class="btn btn-secondary btn-sm no-print hidden">Restaurar recomendação automática</button>
+          </div>
+        </fieldset>
+
         <div id="wr-thermometer" class="thermometer-box"></div>
+
+        <div id="wr-lgpd-regulatory-notes" class="didactic-box wr-regulatory-box" role="region" aria-label="Obrigações e prazos regulatórios LGPD e ANPD" aria-live="polite"></div>
 
         <div class="flow-toolbar no-print">
           <button type="button" id="wr-prev-step" class="btn btn-secondary">← Etapa Anterior</button>
@@ -376,9 +407,12 @@
           <div>
             <h2>Desafio Tabletop — Montagem de Resposta por Cards</h2>
             <p class="card-hint">Arraste os cards (ou clique para selecionar e encaixar) nos 5 passos sequenciais e escolha apenas UM ramo final (5A ou 5B).</p>
+            <p id="tt-normative-base" class="muted-text">Data-base da última revisão normativa/educacional dos cenários: Março/2025 (LGPD Art. 48 e Res. CD/ANPD nº 15/2024)</p>
           </div>
           <div class="action-row no-print">
             <button type="button" id="btn-print-tabletop" class="btn btn-secondary">Imprimir / Salvar Ata (PDF)</button>
+            <button type="button" id="btn-export-tt-md" class="btn btn-secondary">Exportar Ata (.md)</button>
+            <button type="button" id="btn-export-tt-json" class="btn btn-secondary">Exportar Ata (.json)</button>
             <button type="button" id="tt-reset-btn" class="btn btn-secondary">Tentar Novamente</button>
             <button type="button" id="tt-eval-btn" class="btn btn-primary">Avaliar Respostas</button>
           </div>
@@ -431,7 +465,7 @@
           <button type="button" class="help-btn" data-term="cti-cadeia-auditoria" aria-label="Explicação sobre cadeia de auditoria SHA-256">?</button>
         </div>
 
-        <div id="audit-integrity-banner" class="audit-banner">Verificando cadeia SHA-256…</div>
+        <div id="audit-integrity-banner" class="audit-banner" role="status" aria-live="polite">Verificando cadeia SHA-256…</div>
 
         <div class="didactic-box">
           <strong>Como funciona o hash encadeado:</strong> o bloco #0 aponta para o hash gênese (64 zeros). Cada bloco calcula <code>SHA-256(indice|timestamp|caso_id|titulo|fonte|origem_curadoria|hash_anterior)</code> e é comparado por verificação cruzada contra <code>data/casos.json</code>. Alterar qualquer caractere de um bloco antigo invalida toda a cadeia seguinte.
@@ -524,6 +558,6 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./app.js?v=3" defer></script>
+  <script src="./app.js?v=4" defer></script>
 </body>
 </html>

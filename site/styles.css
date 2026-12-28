@@ -4,7 +4,7 @@
   --surface-alt: #f1f5f9;
   --border: #e2e8f0;
   --text: #0f172a;
-  --text-muted: #475569;
+  --text-muted: #334155;
   --royal: #1d4ed8;
   --royal-dark: #1e40af;
   --blue-soft: #dbeafe;
@@ -369,7 +369,8 @@ body {
 .chart-host svg,
 .world-map-host svg,
 .mitre-graph-host svg,
-.mitre-bars-host svg {
+.mitre-bars-host svg,
+.flowchart-host svg {
   width: 100%;
   height: auto;
   display: block;
@@ -755,6 +756,11 @@ body {
   flex: 1;
 }
 
+.input-control::placeholder {
+  color: #475569;
+  opacity: 1;
+}
+
 .pill-group {
   display: flex;
   flex-wrap: wrap;
@@ -907,6 +913,11 @@ body {
   cursor: pointer;
 }
 
+.btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background: var(--royal);
   color: #fff;
@@ -954,6 +965,76 @@ body {
   gap: 4px;
   font-size: 0.84rem;
   margin-bottom: 8px;
+}
+
+.guided-triage-box {
+  border: 1px solid #bfdbfe;
+  background: #f8fbff;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 0 0 14px;
+}
+
+.guided-triage-legend {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--royal-dark);
+  padding: 0 6px;
+}
+
+.guided-triage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.triage-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.83rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  cursor: pointer;
+}
+
+.triage-check-item input[type="checkbox"] {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.guided-triage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #dbeafe;
+}
+
+.triage-recommendation {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.wr-regulatory-box {
+  background: #f8fbff;
+  border-color: #bfdbfe;
+  border-left: 4px solid var(--royal);
+}
+
+.wr-reg-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.wr-reg-list li {
+  margin-bottom: 5px;
 }
 
 .thermometer-box {
@@ -1112,6 +1193,11 @@ body {
   border: 1px solid var(--border);
 }
 
+.tt-deck.drag-over {
+  border-color: var(--royal);
+  background: var(--blue-soft);
+}
+
 .tt-card {
   background: #fff;
   border: 1px solid #cbd5e1;
@@ -1153,6 +1239,21 @@ body {
 
 .eval-item.ok { border-left: 4px solid #16a34a; }
 .eval-item.err { border-left: 4px solid #dc2626; }
+.eval-item.neutral { border-left: 4px solid #475569; }
+
+.eval-justificativa {
+  margin: 6px 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.tt-distractors-box {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
 
 .audit-banner {
   padding: 12px 14px;
@@ -1381,14 +1482,119 @@ body {
 }
 
 @media print {
-  .topbar, .no-print, .toast-container, .popover, .modal-wide, .popover-backdrop {
+  :root {
+    --text: #000000;
+    --text-muted: #1e293b;
+    --border: #94a3b8;
+  }
+
+  .topbar,
+  .tabs,
+  .no-print,
+  .site-footer,
+  .toast-container,
+  .popover,
+  .modal-wide,
+  .popover-backdrop,
+  .table-filters,
+  .glossary-controls,
+  .map-toolbar,
+  .map-zoom-controls,
+  .help-btn,
+  .copy-hash-btn,
+  .selection-hint,
+  .deck-column,
+  .active-filters {
     display: none !important;
   }
+
   body {
-    background: #fff;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+    line-height: 1.45;
   }
-  .card {
-    box-shadow: none;
-    border: 1px solid #cbd5e1;
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+  }
+
+  .card,
+  .subcard,
+  .kpi-card,
+  .eval-item,
+  .tt-slot,
+  .tt-card,
+  .thermometer-box,
+  .didactic-box,
+  .guided-triage-box,
+  .triage-check-item,
+  .tt-distractors-box {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: 1px solid #64748b !important;
+  }
+
+  .card,
+  .subcard,
+  .kpi-card,
+  .eval-item,
+  .tt-slot,
+  .tt-card,
+  .thermometer-box,
+  .didactic-box,
+  .guided-triage-box,
+  .tt-distractors-box,
+  .glossary-item,
+  .flowchart-host,
+  .data-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h1, h2, h3 {
+    color: #000000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .card-hint,
+  .muted-text,
+  .legal-disclaimer {
+    color: #1e293b !important;
+  }
+
+  .tabletop-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .data-table th,
+  .data-table td {
+    border-color: #64748b !important;
+    color: #000000 !important;
+  }
+
+  .data-table thead {
+    display: table-header-group;
+  }
+
+  .flow-arrow-animated {
+    animation: none !important;
+    stroke-dasharray: none !important;
+  }
+
+  .flowchart-host {
+    overflow: visible !important;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
   }
 }

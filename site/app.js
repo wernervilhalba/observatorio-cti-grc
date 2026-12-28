@@ -1,8 +1,11 @@
 (() => {
   "use strict";
 
+  /* SEÇÃO 1: CONSTANTES, CATÁLOGOS & ESTADO GLOBAL */
   const SVG_NS = "http://www.w3.org/2000/svg";
   const GENESIS_HASH = "0".repeat(64);
+  const NORMATIVE_REVIEW_BASE = "Março/2025 (LGPD Art. 48 e Res. CD/ANPD nº 15/2024)";
+  const VALID_TABS = ["painel", "mapa-mitre", "warroom", "tabletop", "auditoria"];
 
   const MITRE_TACTICS = [
     "Reconnaissance",
@@ -19,7 +22,7 @@
   ];
 
   const TACTIC_COLORS = {
-    "Reconnaissance": "#64748b",
+    "Reconnaissance": "#475569",
     "Initial Access": "#1d4ed8",
     "Execution": "#0284c7",
     "Persistence": "#0d9488",
@@ -130,38 +133,39 @@
       id: "dlgpd",
       titulo: "Decisão LGPD / ANPD",
       codigos: ["Art. 48 LGPD", "Risco Relevante", "MEA03"],
-      acoes: "Avaliar formalmente com o DPO se houve violação de dados pessoais com risco ou dano relevante (Art. 5º da Res. CD/ANPD nº 15/2024).",
+      acoes: "Avaliar formalmente com o DPO se houve violação de dados pessoais com risco ou dano relevante aos titulares (Art. 5º da Res. CD/ANPD nº 15/2024), verificando natureza/sensibilidade dos dados, volume/alcance, eficácia de criptografia/anonimização e potencial de dano.",
       checklist: [
-        "DPO: verificar se há dados sensíveis, financeiros, credenciais ou larga escala.",
-        "Segurança: comprovar se criptografia/anonimização impediu acesso legível.",
-        "Comitê: definir formalmente o ramo 5A (Registro 5 anos) ou 5B (Comunicar ANPD).",
+        "DPO: verificar se há dados sensíveis, vulneráveis (crianças/adolescentes/idosos), financeiros, credenciais ou larga escala.",
+        "Segurança: comprovar tecnicamente se criptografia/anonimização prévia manteve os dados ininteligíveis sem exposição de chaves.",
+        "Comitê: deliberar formalmente entre Ramo 5A (Registro interno por 5 anos) ou Ramo 5B (Comunicar ANPD e titulares, com eventual comunicação preliminar).",
       ],
     },
     {
       id: "n5a",
       titulo: "5A. Registro Interno (5 anos)",
       codigos: ["Registro 5 anos", "Art. 46 LGPD", "MEA02"],
-      acoes: "Sem risco relevante aos titulares: arquivar relatório técnico, parecer do DPO e evidências de contenção por no mínimo 5 anos (Art. 10 Res. 15/2024).",
+      acoes: "Sem risco ou dano relevante aos titulares: NÃO comunicar o incidente à ANPD NÃO dispensa o controlador da obrigação legal de manter registro interno formal do incidente pelo prazo regulatório mínimo de 5 (cinco) anos (Art. 10 da Res. CD/ANPD nº 15/2024).",
       checklist: [
-        "DPO: formalizar justificativa técnica e jurídica de não comunicação.",
-        "Auditoria: armazenar ata e hashes de evidência por 5 anos.",
-        "TI: executar plano de lições aprendidas e correção de causa raiz.",
+        "DPO: formalizar no registro interno a descrição, dados avaliados, medidas de segurança e fundamentação técnico-jurídica da não comunicação (Art. 10, § 1º).",
+        "Auditoria/GRC: arquivar ata, logs e hashes de evidência pelo prazo regulatório mínimo de 5 anos.",
+        "TI/Forense: executar plano de correção de causa raiz e monitorar novos indícios (fatos supervenientes com risco relevante reabrem o prazo de comunicação).",
       ],
     },
     {
       id: "n5b",
       titulo: "5B. Comunicar ANPD e Titulares",
       codigos: ["RS.CO", "Prazo 3 / 6 dias úteis", "Prazo 20 dias úteis"],
-      acoes: "Com risco relevante: protocolar comunicação à ANPD e notificar titulares em até 3 dias úteis (6 dias úteis para EPP), com complementação em até 20 dias úteis.",
+      acoes: "Com risco ou dano relevante: protocolar comunicação à ANPD e comunicar os titulares afetados em até 3 dias úteis da ciência (6 dias úteis para EPP — Arts. 6º e 9º Res. 15/2024). Se a perícia ainda estiver em curso, realizar comunicação preliminar no prazo inicial e complementar as informações em até 20 dias úteis (40 dias úteis para EPP), mantendo também o registro interno por 5 anos.",
       checklist: [
-        "DPO: protocolar comunicação inicial na ANPD dentro do prazo legal.",
-        "Comunicação: orientar titulares em linguagem clara sobre medidas de proteção.",
-        "Forense: preparar relatório complementar para entrega em até 20 dias úteis.",
+        "DPO: protocolar comunicação completa ou preliminar à ANPD em até 3 dias úteis (6 dias úteis para EPP).",
+        "Comunicação & DPO: comunicar diretamente os titulares em linguagem simples sobre dados afetados, riscos, medidas de mitigação, orientações de autoproteção e contato do DPO (Art. 9º).",
+        "Forense & Jurídico: protocolar complementação das informações preliminares em até 20 dias úteis (dobro do prazo para EPP — Art. 6º, § 3º) e reter o registro interno por 5 anos.",
       ],
     },
   ];
 
   const state = {
+    activeTab: "painel",
     casos: [],
     saudeFeeds: { feeds: [] },
     auditLog: { blocos: [] },
@@ -219,6 +223,16 @@
       lgpdImpact: "sim",
       anpdDias: 3,
       stepIndex: 0,
+      checkedItems: {},
+      urlExplicitVector: false,
+      urlExplicitRamo: false,
+      triage: {
+        envolveDados: true,
+        volumeRelevante: true,
+        criptografiaEficaz: false,
+        riscoDano: true,
+        manualOverride: false,
+      },
     },
     tabletop: {
       scenarioId: "",
@@ -230,6 +244,7 @@
     },
   };
 
+  /* SEÇÃO 2: UTILITÁRIOS DOM, FORMATAÇÃO & EXPORTAÇÃO CLIENT-SIDE */
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     Object.entries(attrs).forEach(([k, v]) => {
@@ -390,16 +405,173 @@
     }, 3200);
   }
 
-  function switchTab(tabName) {
+  function downloadBlobFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const blobUrl = URL.createObjectURL(blob);
+    const link = el("a", { href: blobUrl, download: filename, className: "hidden" });
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  }
+
+  /* SEÇÃO 3: SINCRONIZAÇÃO DE URL (HASH/QUERY), NAVEGAÇÃO & MODAIS A11Y */
+  let isApplyingUrlState = false;
+
+  function parseUrlHashAndQuery() {
+    const rawHash = (window.location.hash || "").replace(/^#/, "");
+    const qIdx = rawHash.indexOf("?");
+    const rawTab = (qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash).trim().toLowerCase();
+    const hashQuery = qIdx >= 0 ? rawHash.slice(qIdx + 1) : "";
+    const tab = VALID_TABS.includes(rawTab) ? rawTab : "painel";
+    const fallbackSearch = rawHash ? "" : (window.location.search || "").replace(/^\?/, "");
+    const params = new URLSearchParams(hashQuery || fallbackSearch);
+    return { tab, params, hasExplicitUrlState: Boolean(rawHash || fallbackSearch) };
+  }
+
+  function syncUrlFromState() {
+    if (isApplyingUrlState) return;
+    const tab = VALID_TABS.includes(state.activeTab) ? state.activeTab : "painel";
+    const params = new URLSearchParams();
+
+    if (tab === "painel") {
+      if (state.filters.country) params.set("pais", state.filters.country);
+      if (state.filters.region !== "todos") params.set("regiao", state.filters.region);
+      if (state.filters.vector !== "todos") params.set("vetor", state.filters.vector);
+      if (state.filters.nist) params.set("nist", state.filters.nist);
+      if (state.filters.mitre) params.set("mitre", state.filters.mitre);
+      if (state.filters.cobit) params.set("cobit", state.filters.cobit);
+      if (state.filters.search.trim()) params.set("q", state.filters.search.trim());
+    } else if (tab === "mapa-mitre") {
+      if (state.mapa.selectedCountry) params.set("pais", state.mapa.selectedCountry);
+      if (state.mapa.windowDays !== "30") params.set("janela", state.mapa.windowDays);
+      if (state.mapa.colorMode !== "volume") params.set("modo", state.mapa.colorMode);
+      if (state.mitreNet.tactic && state.mitreNet.tactic !== "todas") params.set("tatica", state.mitreNet.tactic);
+      if (state.mitreNet.selectedId) params.set("tec", state.mitreNet.selectedId);
+    } else if (tab === "warroom") {
+      if (state.warroom.caseId && state.warroom.caseId !== "livre") params.set("caso", state.warroom.caseId);
+      params.set("vetor", state.warroom.vector);
+      params.set("ramo", state.warroom.lgpdImpact === "sim" ? "5b" : "5a");
+      if (state.warroom.anpdDias !== 3) params.set("porte", String(state.warroom.anpdDias));
+      if (state.warroom.cobitLevel !== 3) params.set("cobit", String(state.warroom.cobitLevel));
+    } else if (tab === "tabletop") {
+      if (state.tabletop.scenarioId) params.set("cenario", state.tabletop.scenarioId);
+      if (state.tabletop.anpdDias !== 3) params.set("porte", String(state.tabletop.anpdDias));
+    }
+
+    const qs = params.toString();
+    const targetHash = qs ? `#${tab}?${qs}` : `#${tab}`;
+    if (!window.location.hash && tab === "painel" && !qs) return;
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, "", `${window.location.pathname}${targetHash}`);
+    }
+  }
+
+  function applyStateFromUrl(shouldReRender = false) {
+    const { tab, params, hasExplicitUrlState } = parseUrlHashAndQuery();
+    if (!hasExplicitUrlState && !shouldReRender) return;
+
+    isApplyingUrlState = true;
+    const validVectors = Object.keys(VECTOR_LABELS);
+    const validRegions = ["todos", "Brasil", "LATAM", "Global"];
+    const validNist = ["GV", "ID", "PR", "DE", "RS", "RC"];
+    const validCobit = ["EDM", "APO", "BAI", "DSS", "MEA"];
+
+    if (tab === "painel") {
+      const pais = (params.get("pais") || "").trim().toUpperCase();
+      state.filters.country = /^[A-Z]{2}$/.test(pais) ? pais : null;
+      const reg = params.get("regiao") || "todos";
+      state.filters.region = validRegions.includes(reg) ? reg : "todos";
+      const vet = params.get("vetor") || "todos";
+      state.filters.vector = validVectors.includes(vet) ? vet : "todos";
+      const nist = params.get("nist") || "";
+      state.filters.nist = validNist.includes(nist) ? nist : null;
+      const mitre = params.get("mitre") || "";
+      state.filters.mitre = MITRE_TACTICS.includes(mitre) ? mitre : null;
+      const cobit = params.get("cobit") || "";
+      state.filters.cobit = validCobit.includes(cobit) ? cobit : null;
+      state.filters.search = (params.get("q") || "").slice(0, 80);
+
+      document.getElementById("case-region").value = state.filters.region;
+      document.getElementById("case-vector").value = state.filters.vector;
+      document.getElementById("case-search").value = state.filters.search;
+    } else if (tab === "mapa-mitre") {
+      const pais = (params.get("pais") || "").trim().toUpperCase();
+      state.mapa.selectedCountry = /^[A-Z]{2}$/.test(pais) ? pais : null;
+      const jan = params.get("janela") || "30";
+      state.mapa.windowDays = ["30", "90", "all"].includes(jan) ? jan : "30";
+      const modo = params.get("modo") || "volume";
+      state.mapa.colorMode = ["volume", "criticidade"].includes(modo) ? modo : "volume";
+      const tat = params.get("tatica") || "todas";
+      state.mitreNet.tactic = MITRE_TACTICS.includes(tat) ? tat : "todas";
+      const tec = (params.get("tec") || "").trim().toUpperCase();
+      state.mitreNet.selectedId = /^T\d{4}(\.\d{3})?$/.test(tec) ? tec : null;
+
+      document.getElementById("map-window-select").value = state.mapa.windowDays;
+      document.getElementById("map-color-mode").value = state.mapa.colorMode;
+    } else if (tab === "warroom") {
+      const caso = (params.get("caso") || "").trim();
+      state.warroom.caseId = caso ? caso.slice(0, 80) : "livre";
+      const vet = params.get("vetor") || "";
+      state.warroom.urlExplicitVector = validVectors.includes(vet);
+      if (state.warroom.urlExplicitVector) state.warroom.vector = vet;
+      const porte = params.get("porte");
+      state.warroom.anpdDias = porte === "6" ? 6 : 3;
+      const cobitLvl = params.get("cobit");
+      state.warroom.cobitLevel = cobitLvl && /^[0-5]$/.test(cobitLvl) ? Number(cobitLvl) : 3;
+      const ramo = (params.get("ramo") || "").toLowerCase();
+      state.warroom.urlExplicitRamo = ramo === "5a" || ramo === "5b";
+      if (state.warroom.urlExplicitRamo) {
+        const is5b = ramo === "5b";
+        presetWarroomTriageForContext(state.warroom.vector, is5b);
+        state.warroom.lgpdImpact = is5b ? "sim" : "nao";
+      } else if (state.warroom.caseId !== "livre" && state.casos.length) {
+        const found = state.casos.find((c) => c.id === state.warroom.caseId);
+        if (found) {
+          if (!state.warroom.urlExplicitVector) state.warroom.vector = found.vetor;
+          presetWarroomTriageForContext(state.warroom.vector, Boolean(found.lgpd_relevante));
+          state.warroom.lgpdImpact = found.lgpd_relevante ? "sim" : "nao";
+        }
+      }
+      syncWarroomControls();
+    } else if (tab === "tabletop") {
+      const cen = (params.get("cenario") || "").trim();
+      if (cen) state.tabletop.scenarioId = cen.slice(0, 80);
+      const porte = params.get("porte");
+      state.tabletop.anpdDias = porte === "6" ? 6 : 3;
+      document.getElementById("tt-anpd-porte").value = String(state.tabletop.anpdDias);
+    }
+
+    switchTab(tab, true);
+    isApplyingUrlState = false;
+
+    if (shouldReRender) {
+      if (tab === "painel") renderPainel();
+      else if (tab === "mapa-mitre") {
+        renderMapaOnly();
+        renderMitreNetwork();
+      } else if (tab === "warroom") renderWarroom();
+      else if (tab === "tabletop" && state.cenarios.length) {
+        initTabletopScenario(state.tabletop.scenarioId || state.cenarios[0].id);
+      }
+    }
+  }
+
+  function switchTab(tabName, skipUrlSync = false) {
+    const validTab = VALID_TABS.includes(tabName) ? tabName : "painel";
+    state.activeTab = validTab;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      const active = btn.getAttribute("data-tab") === tabName;
+      const active = btn.getAttribute("data-tab") === validTab;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
       btn.setAttribute("tabindex", active ? "0" : "-1");
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      panel.classList.toggle("active", panel.id === `panel-${validTab}`);
     });
+    if (!skipUrlSync) {
+      syncUrlFromState();
+    }
   }
 
   function findTerm(key) {
@@ -470,6 +642,32 @@
       !document.getElementById("term-popover").classList.contains("hidden") ||
       !document.getElementById("map-modal").classList.contains("hidden")
     );
+  }
+
+  function getActiveOverlayDialog() {
+    const pop = document.getElementById("term-popover");
+    if (pop && !pop.classList.contains("hidden")) return pop;
+    const mapMod = document.getElementById("map-modal");
+    if (mapMod && !mapMod.classList.contains("hidden")) return mapMod;
+    return null;
+  }
+
+  function trapFocusInDialog(e) {
+    const dialog = getActiveOverlayDialog();
+    if (!dialog) return;
+    const focusables = Array.from(
+      dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function closeOverlays() {
@@ -748,6 +946,8 @@
       simBtn.addEventListener("click", () => {
         state.warroom.caseId = c.id;
         state.warroom.vector = c.vetor;
+        state.warroom.checkedItems = {};
+        presetWarroomTriageForContext(c.vetor, Boolean(c.lgpd_relevante));
         state.warroom.lgpdImpact = c.lgpd_relevante ? "sim" : "nao";
         state.warroom.stepIndex = 0;
         syncWarroomControls();
@@ -801,6 +1001,9 @@
     });
 
     renderCasesTable(filtered);
+    if (state.activeTab === "painel") {
+      syncUrlFromState();
+    }
   }
 
   /* ABA 2: MAPA & REDE MITRE */
@@ -1429,6 +1632,10 @@
         rankHost.appendChild(btn);
       });
     }
+
+    if (state.activeTab === "mapa-mitre") {
+      syncUrlFromState();
+    }
   }
 
   function renderMapaEMitre() {
@@ -1666,6 +1873,10 @@
       svgBars.appendChild(g);
     });
     barsHost.appendChild(svgBars);
+
+    if (state.activeTab === "mapa-mitre") {
+      syncUrlFromState();
+    }
   }
 
   function renderGlossary() {
@@ -1732,9 +1943,12 @@
       const badgeClass = sit.ramo_tipico === "5B" ? "badge-red" : sit.ramo_tipico === "5A" ? "badge-green" : "badge-amber";
       const btn = el("button", { type: "button", className: "btn btn-secondary btn-sm", textContent: "Simular →" });
       btn.addEventListener("click", () => {
+        const is5b = sit.ramo_tipico !== "5A";
         state.warroom.caseId = "livre";
         state.warroom.vector = sit.vetor_key;
-        state.warroom.lgpdImpact = sit.ramo_tipico === "5A" ? "nao" : "sim";
+        state.warroom.checkedItems = {};
+        presetWarroomTriageForContext(sit.vetor_key, is5b);
+        state.warroom.lgpdImpact = is5b ? "sim" : "nao";
         state.warroom.stepIndex = 0;
         syncWarroomControls();
         renderWarroom();
@@ -1756,13 +1970,80 @@
     });
   }
 
-  /* ABA 3: SALA DE GUERRA */
+  /* SEÇÃO 6: ABA 3 — SALA DE GUERRA & ENQUADRAMENTO LGPD (RES. CD/ANPD Nº 15/2024) */
+  function presetWarroomTriageForContext(vector, lgpdRelevante) {
+    if (lgpdRelevante) {
+      state.warroom.triage = {
+        envolveDados: true,
+        volumeRelevante: vector !== "vuln",
+        criptografiaEficaz: false,
+        riscoDano: true,
+        manualOverride: false,
+      };
+    } else {
+      const hasEncryptedDataOnly = vector === "vazamento";
+      state.warroom.triage = {
+        envolveDados: hasEncryptedDataOnly,
+        volumeRelevante: false,
+        criptografiaEficaz: hasEncryptedDataOnly,
+        riscoDano: false,
+        manualOverride: false,
+      };
+    }
+  }
+
+  function computeWarroomTriageRecommendation(triage) {
+    if (!triage.envolveDados) {
+      return {
+        ramo: "5A",
+        impactVal: "nao",
+        motivo: "Não há envolvimento identificado de dados pessoais; aplica-se o Ramo 5A com registro interno técnico-jurídico documentado (5 anos).",
+      };
+    }
+    if (triage.criptografiaEficaz && !triage.riscoDano) {
+      return {
+        ramo: "5A",
+        impactVal: "nao",
+        motivo: "Dados comprovadamente protegidos por criptografia/anonimização eficaz sem exposição de chaves e sem risco de dano relevante (Art. 5º Res. 15/2024) → sugere-se Ramo 5A (mantendo registro interno obrigatório por 5 anos).",
+      };
+    }
+    if (triage.criptografiaEficaz && triage.riscoDano) {
+      return {
+        ramo: "5B",
+        impactVal: "sim",
+        motivo: "Apesar de criptografia/anonimização, persiste risco de dano relevante aos titulares (ex.: indisponibilidade crítica ou perda de integridade — Art. 48 LGPD / Art. 5º Res. 15/2024) → sugere-se Ramo 5B.",
+      };
+    }
+    if (triage.riscoDano || triage.volumeRelevante) {
+      return {
+        ramo: "5B",
+        impactVal: "sim",
+        motivo: "Envolve dados pessoais/sensíveis com volume/alcance significativo ou risco de dano relevante aos titulares (Art. 5º Res. 15/2024) → sugere-se Ramo 5B (Comunicar ANPD e Titulares).",
+      };
+    }
+    return {
+      ramo: "5A",
+      impactVal: "nao",
+      motivo: "Envolve dados pessoais em escopo restrito e sem indício de risco ou dano relevante aos titulares → sugere-se Ramo 5A, sem dispensa do registro interno obrigatório por 5 anos (Art. 10 Res. 15/2024).",
+    };
+  }
+
   function syncWarroomControls() {
     document.getElementById("wr-case-select").value = state.warroom.caseId;
     document.getElementById("wr-vector-select").value = state.warroom.vector;
     document.getElementById("wr-cobit-slider").value = String(state.warroom.cobitLevel);
     document.getElementById("wr-lgpd-impact").value = state.warroom.lgpdImpact;
     document.getElementById("wr-anpd-porte").value = String(state.warroom.anpdDias);
+
+    const t = state.warroom.triage;
+    const qDados = document.getElementById("wr-q-dados");
+    const qVolume = document.getElementById("wr-q-volume");
+    const qCripto = document.getElementById("wr-q-cripto");
+    const qDano = document.getElementById("wr-q-dano");
+    if (qDados) qDados.checked = Boolean(t.envolveDados);
+    if (qVolume) qVolume.checked = Boolean(t.volumeRelevante);
+    if (qCripto) qCripto.checked = Boolean(t.criptografiaEficaz);
+    if (qDano) qDano.checked = Boolean(t.riscoDano);
   }
 
   function getActiveWarroomSequence() {
@@ -1771,10 +2052,99 @@
     return base;
   }
 
+  function updateNormativeBaseLabels() {
+    const rev = (state.cenarios && state.cenarios[0] && state.cenarios[0].revisao_normativa) || NORMATIVE_REVIEW_BASE;
+    const text = `Data-base da última revisão normativa/educacional dos cenários: ${rev}`;
+    const wrEl = document.getElementById("wr-normative-base");
+    const ttEl = document.getElementById("tt-normative-base");
+    if (wrEl) wrEl.textContent = text;
+    if (ttEl) ttEl.textContent = text;
+  }
+
+  function renderWarroomRegulatoryNotes() {
+    const host = document.getElementById("wr-lgpd-regulatory-notes");
+    if (!host) return;
+    clearNode(host);
+
+    const is5B = state.warroom.lgpdImpact === "sim";
+    const diasIniciais = state.warroom.anpdDias;
+    const diasComplemento = diasIniciais === 6 ? 40 : 20;
+    const porteTxt = diasIniciais === 6 ? "Agente de Pequeno Porte (EPP)" : "Regra geral";
+
+    if (is5B) {
+      host.appendChild(el("strong", { textContent: `Obrigações Regulatórias Ativas — Ramo 5B (${porteTxt} • Res. CD/ANPD nº 15/2024):` }));
+      host.appendChild(
+        el("ul", { className: "wr-reg-list" }, [
+          el("li", {}, [
+            el("strong", { textContent: "Comunicação inicial à ANPD (Art. 6º): " }),
+            `protocolar em até ${diasIniciais} dias úteis contados da ciência do incidente.`,
+          ]),
+          el("li", {}, [
+            el("strong", { textContent: "Complementação de informações preliminares (Art. 6º, § 3º): " }),
+            `caso não seja possível apresentar todos os dados técnicos no ato inicial, enviar comunicação preliminar no prazo de ${diasIniciais} dias úteis e complementar de forma fundamentada em até ${diasComplemento} dias úteis contados da comunicação preliminar.`,
+          ]),
+          el("li", {}, [
+            el("strong", { textContent: "Comunicação direta aos Titulares (Art. 9º): " }),
+            `obrigatória em até ${diasIniciais} dias úteis, em linguagem simples e acessível, informando natureza dos dados afetados, riscos, medidas mitigadoras adotadas, recomendações práticas de autoproteção ao titular e contato do Encarregado (DPO).`,
+          ]),
+          el("li", {}, [
+            el("strong", { textContent: "Registro interno cumulativo (Art. 10): " }),
+            "manter documentação completa do incidente e das evidências pelo prazo mínimo de 5 (cinco) anos.",
+          ]),
+        ])
+      );
+    } else {
+      host.appendChild(el("strong", { textContent: "Obrigações Regulatórias Ativas — Ramo 5A (Dispensa de Comunicação Externa • Art. 10 Res. CD/ANPD nº 15/2024):" }));
+      host.appendChild(
+        el("ul", { className: "wr-reg-list" }, [
+          el("li", {}, [
+            el("strong", { textContent: "Não dispensa de registro interno: " }),
+            "a não comunicação do incidente à ANPD e aos titulares NÃO dispensa o controlador da obrigação legal de manter o registro interno do incidente pelo prazo regulatório mínimo de 5 (cinco) anos.",
+          ]),
+          el("li", {}, [
+            el("strong", { textContent: "Conteúdo mínimo obrigatório do registro (Art. 10, § 1º): " }),
+            "data de conhecimento, descrição das circunstâncias, categorias de dados avaliadas, medidas de segurança aplicadas e justificativa técnico-jurídica formal da ausência de risco ou dano relevante.",
+          ]),
+          el("li", {}, [
+            el("strong", { textContent: "Reavaliação diante de fatos novos: " }),
+            `se a perícia revelar posteriormente exposição legível ou risco relevante aos titulares, aplica-se a comunicação à ANPD e aos titulares (${diasIniciais} dias úteis da ciência do novo fato, com até ${diasComplemento} dias úteis para complementação preliminar se necessário).`,
+          ]),
+        ])
+      );
+    }
+  }
+
   function renderWarroom() {
     const cobitInfo = COBIT_LEVELS[state.warroom.cobitLevel];
     document.getElementById("wr-cobit-val").textContent = `${cobitInfo.nivel} — ${cobitInfo.nome}`;
     document.getElementById("wr-cobit-desc").textContent = cobitInfo.desc;
+
+    const rec = computeWarroomTriageRecommendation(state.warroom.triage);
+    const recHost = document.getElementById("wr-triage-recommendation");
+    const restoreBtn = document.getElementById("btn-wr-apply-auto");
+    if (recHost) {
+      clearNode(recHost);
+      const activeRamo = state.warroom.lgpdImpact === "sim" ? "5B" : "5A";
+      const isDivergent = activeRamo !== rec.ramo;
+      recHost.appendChild(
+        el("span", {
+          className: `badge ${rec.ramo === "5B" ? "badge-red" : "badge-green"}`,
+          textContent: `Recomendação automática: Ramo ${rec.ramo}`,
+        })
+      );
+      if (state.warroom.triage.manualOverride || isDivergent) {
+        recHost.appendChild(
+          el("span", {
+            className: "badge badge-amber",
+            textContent: `Ajuste manual ativo (Decisão atual: Ramo ${activeRamo})`,
+          })
+        );
+      }
+      recHost.appendChild(el("span", { textContent: ` ${rec.motivo}` }));
+      if (restoreBtn) {
+        restoreBtn.classList.toggle("hidden", !(state.warroom.triage.manualOverride || isDivergent));
+      }
+    }
 
     const seq = getActiveWarroomSequence();
     if (state.warroom.stepIndex >= seq.length) state.warroom.stepIndex = seq.length - 1;
@@ -1799,14 +2169,17 @@
     fill.style.backgroundColor = fillColor;
     track.appendChild(fill);
     thermo.appendChild(track);
+    const diasComp = state.warroom.anpdDias === 6 ? 40 : 20;
     thermo.appendChild(
       el("div", {
         className: "muted-text",
         textContent: state.warroom.lgpdImpact === "sim"
-          ? "Ramo ativo: 5B (Comunicação obrigatória à ANPD e aos Titulares — Art. 48 LGPD / Res. 15/2024)."
-          : "Ramo ativo: 5A (Registro Interno documentado por 5 anos — Art. 10 Res. 15/2024).",
+          ? `Ramo ativo: 5B — Comunicar ANPD e Titulares em até ${state.warroom.anpdDias} dias úteis (complementação de comunicação preliminar em até ${diasComp} dias úteis — Arts. 6º e 9º Res. 15/2024).`
+          : "Ramo ativo: 5A — Não comunicar à ANPD não dispensa manter Registro Interno obrigatório do incidente por no mínimo 5 anos (Art. 10 Res. 15/2024).",
       })
     );
+
+    renderWarroomRegulatoryNotes();
 
     document.getElementById("wr-step-indicator").textContent = `Etapa ${state.warroom.stepIndex + 1} de ${seq.length}: ${currentStep.titulo}`;
     document.getElementById("wr-prev-step").disabled = state.warroom.stepIndex === 0;
@@ -1836,14 +2209,24 @@
     const ul = el("ul", { className: "checklist-list" });
     currentStep.checklist.forEach((item, idx) => {
       const cbId = `wr-chk-${currentStep.id}-${idx}`;
+      const stateKey = `${currentStep.id}:${idx}`;
+      const inputEl = el("input", { type: "checkbox", id: cbId });
+      inputEl.checked = Boolean(state.warroom.checkedItems[stateKey]);
+      inputEl.addEventListener("change", () => {
+        state.warroom.checkedItems[stateKey] = inputEl.checked;
+      });
       ul.appendChild(
         el("li", {}, [
-          el("input", { type: "checkbox", id: cbId }),
+          inputEl,
           el("label", { for: cbId, textContent: item }),
         ])
       );
     });
     chk.appendChild(ul);
+
+    if (state.activeTab === "warroom") {
+      syncUrlFromState();
+    }
   }
 
   function renderWarroomFlowchart(activeId) {
@@ -1889,7 +2272,7 @@
       const isInactiveBranch = (n.id === "n5a" && state.warroom.lgpdImpact === "sim") || (n.id === "n5b" && state.warroom.lgpdImpact === "nao");
       const fill = isCurrent ? "#1d4ed8" : isInactiveBranch ? "#f1f5f9" : "#dbeafe";
       const stroke = isCurrent ? "#1e3a8a" : isInactiveBranch ? "#cbd5e1" : "#60a5fa";
-      const textFill = isCurrent ? "#ffffff" : isInactiveBranch ? "#94a3b8" : "#0f172a";
+      const textFill = isCurrent ? "#ffffff" : isInactiveBranch ? "#475569" : "#0f172a";
 
       const g = svgEl("g", {
         class: "svg-clickable",
@@ -1900,11 +2283,14 @@
       g.appendChild(svgEl("rect", { x: n.x, y: n.y, width: 130, height: 56, rx: 10, fill, stroke, "stroke-width": "2" }));
       g.appendChild(svgEl("text", { x: n.x + 65, y: n.y + 33, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: textFill }, n.label));
       const jumpToNode = () => {
+        const rec = computeWarroomTriageRecommendation(state.warroom.triage);
         if (n.id === "n5a") {
           state.warroom.lgpdImpact = "nao";
+          state.warroom.triage.manualOverride = rec.impactVal !== "nao";
           state.warroom.stepIndex = 5;
         } else if (n.id === "n5b") {
           state.warroom.lgpdImpact = "sim";
+          state.warroom.triage.manualOverride = rec.impactVal !== "sim";
           state.warroom.stepIndex = 5;
         } else {
           const idx = getActiveWarroomSequence().findIndex((st) => st.id === n.id);
@@ -1926,7 +2312,134 @@
     host.appendChild(svg);
   }
 
-  /* ABA 4: DESAFIO TABLETOP */
+  function buildWarroomAtaData() {
+    const cobitInfo = COBIT_LEVELS[state.warroom.cobitLevel];
+    const rec = computeWarroomTriageRecommendation(state.warroom.triage);
+    const seq = getActiveWarroomSequence();
+    const selectedCase = state.casos.find((c) => c.id === state.warroom.caseId) || null;
+    const totalHoras = state.warroom.anpdDias * 24;
+    const consumidas = Math.min(totalHoras, cobitInfo.atrasoHoras + state.warroom.stepIndex * 6);
+    const diasComp = state.warroom.anpdDias === 6 ? 40 : 20;
+    const is5B = state.warroom.lgpdImpact === "sim";
+    const rev = (state.cenarios && state.cenarios[0] && state.cenarios[0].revisao_normativa) || NORMATIVE_REVIEW_BASE;
+
+    const currentStep = seq[state.warroom.stepIndex] || seq[0];
+    const checklistAtual = currentStep.checklist.map((item, idx) => ({
+      item,
+      concluido: Boolean(state.warroom.checkedItems[`${currentStep.id}:${idx}`]),
+    }));
+
+    return {
+      tipo_documento: "Ata de Simulação — Sala de Guerra & Enquadramento LGPD/ANPD",
+      gerado_em: new Date().toISOString(),
+      revisao_normativa: rev,
+      cenario: {
+        modo: selectedCase ? "caso_curado" : "cenario_livre",
+        caso_id: selectedCase ? selectedCase.id : "livre",
+        titulo: selectedCase ? selectedCase.titulo : "Cenário livre (configuração manual)",
+        vetor_key: state.warroom.vector,
+        vetor_rotulo: VECTOR_LABELS[state.warroom.vector] || state.warroom.vector,
+      },
+      governanca_cobit: {
+        nivel: cobitInfo.nivel,
+        nome: cobitInfo.nome,
+        descricao: cobitInfo.desc,
+      },
+      enquadramento_lgpd_anpd: {
+        criterios_guiados: {
+          envolve_dados_pessoais_ou_sensiveis: state.warroom.triage.envolveDados,
+          volume_ou_alcance_relevante: state.warroom.triage.volumeRelevante,
+          criptografia_ou_anonimizacao_eficaz: state.warroom.triage.criptografiaEficaz,
+          risco_dano_relevante: state.warroom.triage.riscoDano,
+        },
+        recomendacao_automatica: `Ramo ${rec.ramo}`,
+        fundamentacao_recomendacao: rec.motivo,
+        ajuste_manual_ativo: Boolean(state.warroom.triage.manualOverride || (is5B ? "5B" : "5A") !== rec.ramo),
+        ramo_decidido: is5B ? "5B — Comunicar ANPD e Titulares" : "5A — Registro Interno (mínimo 5 anos)",
+        prazo_inicial_dias_uteis: state.warroom.anpdDias,
+        prazo_complementacao_preliminar_dias_uteis: is5B ? diasComp : null,
+        comunicacao_titulares_aplicavel: is5B,
+        retencao_registro_interno_anos: 5,
+        observacao_regulatoria: is5B
+          ? `Comunicação à ANPD e aos titulares em até ${state.warroom.anpdDias} dias úteis da ciência, complementação de comunicação preliminar em até ${diasComp} dias úteis (Arts. 6º e 9º Res. CD/ANPD nº 15/2024) e registro interno por 5 anos.`
+          : "A não comunicação à ANPD não dispensa manter o registro interno formal do incidente pelo prazo mínimo de 5 anos (Art. 10 Res. CD/ANPD nº 15/2024).",
+      },
+      termometro_prazo: {
+        horas_totais_referencia: totalHoras,
+        horas_estimadas_consumidas: consumidas,
+        percentual_consumido: Math.round((consumidas / totalHoras) * 100),
+      },
+      etapa_em_foco: {
+        indice: state.warroom.stepIndex + 1,
+        titulo: currentStep.titulo,
+        checklist_marcacoes: checklistAtual,
+      },
+      roteiro_completo: seq.map((st) => ({
+        id: st.id,
+        titulo: st.titulo,
+        codigos: Array.from(new Set([...st.codigos, ...(VECTOR_CONTROLS[state.warroom.vector] || [])])),
+        acoes: st.acoes,
+        checklist: st.checklist,
+        checklist_marcacoes: st.checklist.map((item, idx) => ({
+          item,
+          concluido: Boolean(state.warroom.checkedItems[`${st.id}:${idx}`]),
+        })),
+      })),
+      aviso_legal: "Simulador técnico e educacional baseado na LGPD (Art. 48) e na Resolução CD/ANPD nº 15/2024. Não substitui parecer formal do Encarregado (DPO) ou assessoria jurídica.",
+    };
+  }
+
+  function exportWarroomAta(format) {
+    const ata = buildWarroomAtaData();
+    const stamp = ata.gerado_em.slice(0, 10);
+    if (format === "json") {
+      downloadBlobFile(`ata-sala-de-guerra-${stamp}.json`, `${JSON.stringify(ata, null, 2)}\n`, "application/json;charset=utf-8");
+      showToast("Ata da Sala de Guerra exportada em JSON (.json).");
+      return;
+    }
+
+    const cg = ata.enquadramento_lgpd_anpd.criterios_guiados;
+    const lines = [
+      `# ${ata.tipo_documento}`,
+      "",
+      `- **Gerado em:** ${ata.gerado_em}`,
+      `- **Revisão normativa/educacional:** ${ata.revisao_normativa}`,
+      `- **Caso / Cenário:** ${ata.cenario.titulo} (\`${ata.cenario.caso_id}\`)`,
+      `- **Vetor de ataque:** ${ata.cenario.vetor_rotulo}`,
+      `- **Maturidade COBIT 2019:** Nível ${ata.governanca_cobit.nivel} — ${ata.governanca_cobit.nome} (${ata.governanca_cobit.descricao})`,
+      "",
+      "## Enquadramento Guiado LGPD / ANPD (Res. CD/ANPD nº 15/2024)",
+      "",
+      `- [${cg.envolve_dados_pessoais_ou_sensiveis ? "x" : " "}] Envolve dados pessoais ou sensíveis?`,
+      `- [${cg.volume_ou_alcance_relevante ? "x" : " "}] Volume ou alcance relevante?`,
+      `- [${cg.criptografia_ou_anonimizacao_eficaz ? "x" : " "}] Há criptografia ou anonimização eficaz?`,
+      `- [${cg.risco_dano_relevante ? "x" : " "}] Risco de dano relevante aos titulares?`,
+      `- **Recomendação automática:** ${ata.enquadramento_lgpd_anpd.recomendacao_automatica} (${ata.enquadramento_lgpd_anpd.fundamentacao_recomendacao})`,
+      `- **Ramo decidido:** ${ata.enquadramento_lgpd_anpd.ramo_decidido}${ata.enquadramento_lgpd_anpd.ajuste_manual_ativo ? " *(ajuste manual ativo)*" : ""}`,
+      `- **Termômetro ANPD (${ata.enquadramento_lgpd_anpd.prazo_inicial_dias_uteis} dias úteis):** ${ata.termometro_prazo.horas_estimadas_consumidas}h / ${ata.termometro_prazo.horas_totais_referencia}h (${ata.termometro_prazo.percentual_consumido}%)`,
+      `- **Síntese regulatória:** ${ata.enquadramento_lgpd_anpd.observacao_regulatoria}`,
+      "",
+      "## Roteiro de Resposta & Checklists Operacionais",
+      "",
+    ];
+
+    ata.roteiro_completo.forEach((st) => {
+      lines.push(`### ${st.titulo}`);
+      lines.push(`- **Referências:** ${st.codigos.join(", ")}`);
+      lines.push(`- **Ações:** ${st.acoes}`);
+      st.checklist_marcacoes.forEach((chkObj) => {
+        lines.push(`  - [${chkObj.concluido ? "x" : " "}] ${chkObj.item}`);
+      });
+      lines.push("");
+    });
+
+    lines.push("---");
+    lines.push(`> ${ata.aviso_legal}`);
+    downloadBlobFile(`ata-sala-de-guerra-${stamp}.md`, `${lines.join("\n")}\n`, "text/markdown;charset=utf-8");
+    showToast("Ata da Sala de Guerra exportada em Markdown (.md).");
+  }
+
+  /* SEÇÃO 7: ABA 4 — DESAFIO TABLETOP (CARDS) */
   function shuffleArray(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -1944,6 +2457,12 @@
     const scen = state.cenarios.find((s) => s.id === scenarioId) || state.cenarios[0];
     if (!scen) return;
     state.tabletop.scenarioId = scen.id;
+    const sel = document.getElementById("tt-scenario-select");
+    if (sel) sel.value = scen.id;
+    const ttBase = document.getElementById("tt-normative-base");
+    if (ttBase) {
+      ttBase.textContent = `Data-base da última revisão normativa/educacional dos cenários: ${scen.revisao_normativa || NORMATIVE_REVIEW_BASE}`;
+    }
     state.tabletop.placements = {};
     scen.slots.forEach((sl) => { state.tabletop.placements[sl.id] = null; });
     state.tabletop.deckOrder = shuffleArray(scen.cards.map((c) => c.id));
@@ -1951,6 +2470,9 @@
     state.tabletop.evaluated = false;
     document.getElementById("tt-results").classList.add("hidden");
     renderTabletop();
+    if (state.activeTab === "tabletop") {
+      syncUrlFromState();
+    }
   }
 
   function placeCardInSlot(cardId, targetSlotId) {
@@ -1985,6 +2507,10 @@
     const handleSelect = (e) => {
       e.stopPropagation();
       if (state.tabletop.evaluated) return;
+      if (inSlotId && state.tabletop.selectedCardId && state.tabletop.selectedCardId !== card.id) {
+        placeCardInSlot(state.tabletop.selectedCardId, inSlotId);
+        return;
+      }
       if (state.tabletop.selectedCardId === card.id) {
         if (inSlotId) placeCardInSlot(card.id, null);
         else {
@@ -2112,6 +2638,101 @@
       : "Dica: arraste um card para o slot ou clique no card e depois clique no slot desejado.";
   }
 
+  function buildTabletopEvaluationSummary(scen) {
+    const cardMap = new Map(scen.cards.map((c) => [c.id, c]));
+    const slotMap = new Map(scen.slots.map((s) => [s.id, s]));
+    let acertos = 0;
+    let errosCriticos = 0;
+    const totalEsperado = scen.slots.filter((s) => s.card_correto_id !== null).length || 6;
+
+    const slotEvaluations = scen.slots.map((slot) => {
+      const chosenId = state.tabletop.placements[slot.id] || null;
+      const expectedId = slot.card_correto_id;
+      const chosenCard = chosenId ? cardMap.get(chosenId) : null;
+      const expectedCard = expectedId ? cardMap.get(expectedId) : null;
+
+      if (expectedId !== null && chosenId === expectedId) {
+        acertos += 1;
+        return {
+          slot,
+          status: "correto",
+          heading: `${slot.titulo} — Correto`,
+          chosenCard,
+          expectedCard,
+          justificativa: chosenCard.justificativa || "Opção correta para esta etapa do fluxo de resposta.",
+          consequencia: null,
+        };
+      }
+
+      if (expectedId === null && chosenId === null) {
+        const emptyJust = slot.id === "n5a"
+          ? "Ramo mantido vazio corretamente: diante de risco ou dano relevante aos titulares, o desfecho obrigatório é o Ramo 5B (sem prejuízo da guarda cumulativa do registro interno por 5 anos)."
+          : "Ramo mantido vazio corretamente: sem envolvimento de dados pessoais ou risco relevante, aplica-se exclusivamente o Ramo 5A (registro interno obrigatório por 5 anos — Art. 10 Res. 15/2024).";
+        return {
+          slot,
+          status: "correto_vazio",
+          heading: `${slot.titulo} — Correto (ramo não acionado)`,
+          chosenCard: null,
+          expectedCard: null,
+          justificativa: emptyJust,
+          consequencia: null,
+        };
+      }
+
+      errosCriticos += 1;
+      let classification = "Divergência identificada";
+      let justificativa = "";
+      if (!chosenCard) {
+        classification = "Etapa obrigatória não preenchida";
+        justificativa = expectedCard && expectedCard.justificativa
+          ? `Slot deixado em branco. ${expectedCard.justificativa}`
+          : "Esta etapa não pode ficar vazia na cadeia de resposta a incidentes.";
+      } else if (chosenCard.tipo === "distrator") {
+        classification = "Opção incorreta (Distrator)";
+        justificativa = chosenCard.justificativa || chosenCard.porque_nao_condiz;
+      } else if (chosenCard.slot_alvo && chosenCard.slot_alvo !== slot.id) {
+        const targetSlot = slotMap.get(chosenCard.slot_alvo);
+        const targetTitle = targetSlot ? targetSlot.titulo : chosenCard.slot_alvo;
+        classification = "Ação fora de ordem";
+        justificativa = `Fora de ordem: esta ação é válida, mas pertence à etapa "${targetTitle}". ${chosenCard.porque_nao_condiz}`;
+      } else {
+        justificativa = chosenCard.justificativa || chosenCard.porque_nao_condiz;
+      }
+
+      const consequencia = chosenCard && chosenCard.consequencia
+        ? chosenCard.consequencia
+        : "Atraso na resposta técnica/jurídica e aumento do risco de descumprimento da LGPD e da Res. CD/ANPD nº 15/2024.";
+
+      return {
+        slot,
+        status: "erro",
+        heading: `${slot.titulo} — ${classification}`,
+        chosenCard,
+        expectedCard,
+        justificativa,
+        consequencia,
+      };
+    });
+
+    const placedIds = new Set(Object.values(state.tabletop.placements).filter(Boolean));
+    const discardedDistractors = scen.cards.filter((c) => c.tipo === "distrator" && !placedIds.has(c.id));
+
+    const totalHoras = state.tabletop.anpdDias * 24;
+    const atrasoSimulado = Math.min(totalHoras, 12 + errosCriticos * 14);
+    const pct = Math.round((atrasoSimulado / totalHoras) * 100);
+
+    return {
+      acertos,
+      errosCriticos,
+      totalEsperado,
+      totalHoras,
+      atrasoSimulado,
+      pct,
+      slotEvaluations,
+      discardedDistractors,
+    };
+  }
+
   function evaluateTabletop() {
     const scen = getCurrentScenario();
     if (!scen) return;
@@ -2119,82 +2740,198 @@
     state.tabletop.selectedCardId = null;
     renderTabletop();
 
-    const cardMap = new Map(scen.cards.map((c) => [c.id, c]));
-    let acertos = 0;
-    let errosCriticos = 0;
-    const totalEsperado = scen.slots.filter((s) => s.card_correto_id !== null).length || 6;
-
+    const summary = buildTabletopEvaluationSummary(scen);
     const results = document.getElementById("tt-results");
     clearNode(results);
     results.classList.remove("hidden");
 
-    const itemsNodes = [];
-    scen.slots.forEach((slot) => {
-      const chosenId = state.tabletop.placements[slot.id];
-      const expectedId = slot.card_correto_id;
-      const chosenCard = chosenId ? cardMap.get(chosenId) : null;
-      const expectedCard = expectedId ? cardMap.get(expectedId) : null;
+    const fillColor = summary.pct >= 75 ? "#dc2626" : summary.pct >= 45 ? "#d97706" : "#16a34a";
 
-      if (expectedId !== null && chosenId === expectedId) {
-        acertos += 1;
-        itemsNodes.push(
-          el("div", { className: "eval-item ok" }, [
-            el("strong", { textContent: `${slot.titulo} — Correto` }),
-            el("p", { textContent: chosenCard.texto }),
-            el("div", { className: "muted-text", textContent: `Referência: ${slot.referencia}` }),
-          ])
-        );
-      } else if (expectedId === null && chosenId === null) {
-        itemsNodes.push(
-          el("div", { className: "eval-item ok" }, [
-            el("strong", { textContent: `${slot.titulo} — Correto (mantido vazio)` }),
-            el("div", { className: "muted-text", textContent: `Referência: ${slot.referencia}` }),
-          ])
-        );
-      } else {
-        errosCriticos += 1;
-        const motivo = chosenCard && chosenCard.porque_nao_condiz
-          ? chosenCard.porque_nao_condiz
-          : "Este slot ficou vazio ou recebeu uma ação incompatível com esta etapa do cenário.";
-        const conseq = chosenCard && chosenCard.consequencia
-          ? chosenCard.consequencia
-          : "Atraso na resposta técnica/jurídica e aumento do risco de descumprimento da LGPD e da Res. CD/ANPD nº 15/2024.";
-
-        itemsNodes.push(
-          el("div", { className: "eval-item err" }, [
-            el("strong", { textContent: `${slot.titulo} — Divergência identificada` }),
-            el("p", {}, [el("strong", { textContent: "Sua escolha: " }), chosenCard ? chosenCard.texto : "(Slot vazio)"]),
-            el("p", {}, [el("strong", { textContent: "Gabarito correto: " }), expectedCard ? expectedCard.texto : "(Este ramo deveria ficar vazio)"]),
-            el("p", {}, [el("strong", { textContent: "Por que não condiz com o cenário: " }), motivo]),
-            el("p", {}, [el("strong", { textContent: "Consequências práticas (técnicas, operacionais e legais/LGPD): " }), conseq]),
-            el("div", { className: "muted-text", textContent: `Referência: ${slot.referencia}` }),
-          ])
-        );
-      }
-    });
-
-    const totalHoras = state.tabletop.anpdDias * 24;
-    const atrasoSimulado = Math.min(totalHoras, 12 + errosCriticos * 14);
-    const pct = Math.round((atrasoSimulado / totalHoras) * 100);
-    const fillColor = pct >= 75 ? "#dc2626" : pct >= 45 ? "#d97706" : "#16a34a";
-
-    results.appendChild(el("h3", { textContent: `Resultado da Avaliação: ${acertos}/${totalEsperado} corretas` }));
+    results.appendChild(el("h3", { textContent: `Resultado da Avaliação: ${summary.acertos}/${summary.totalEsperado} corretas` }));
 
     const thermo = el("div", { className: "thermometer-box" });
-    thermo.appendChild(el("strong", { textContent: `Impacto simulado no Termômetro ANPD (${state.tabletop.anpdDias} dias úteis): ${atrasoSimulado}h consumidas (${pct}%)` }));
+    thermo.appendChild(el("strong", { textContent: `Impacto simulado no Termômetro ANPD (${state.tabletop.anpdDias} dias úteis): ${summary.atrasoSimulado}h consumidas (${summary.pct}%)` }));
     const track = el("div", { className: "thermo-track" });
     const fill = el("div", { className: "thermo-fill" });
-    fill.style.width = `${pct}%`;
+    fill.style.width = `${summary.pct}%`;
     fill.style.backgroundColor = fillColor;
     track.appendChild(fill);
     thermo.appendChild(track);
     results.appendChild(thermo);
 
-    itemsNodes.forEach((n) => results.appendChild(n));
-    showToast(`Avaliação concluída: ${acertos}/${totalEsperado} corretas.`);
+    summary.slotEvaluations.forEach((ev) => {
+      if (ev.status === "correto") {
+        results.appendChild(
+          el("div", { className: "eval-item ok" }, [
+            el("strong", { textContent: ev.heading }),
+            el("p", { textContent: ev.chosenCard.texto }),
+            el("p", { className: "eval-justificativa" }, [
+              el("strong", { textContent: "Justificativa: " }),
+              ev.justificativa,
+            ]),
+            el("div", { className: "muted-text", textContent: `Referência: ${ev.slot.referencia}` }),
+          ])
+        );
+      } else if (ev.status === "correto_vazio") {
+        results.appendChild(
+          el("div", { className: "eval-item ok" }, [
+            el("strong", { textContent: ev.heading }),
+            el("p", { className: "eval-justificativa" }, [
+              el("strong", { textContent: "Justificativa: " }),
+              ev.justificativa,
+            ]),
+            el("div", { className: "muted-text", textContent: `Referência: ${ev.slot.referencia}` }),
+          ])
+        );
+      } else {
+        const nodes = [
+          el("strong", { textContent: ev.heading }),
+          el("p", {}, [el("strong", { textContent: "Sua escolha: " }), ev.chosenCard ? ev.chosenCard.texto : "(Slot vazio)"]),
+          el("p", {}, [el("strong", { textContent: "Gabarito correto: " }), ev.expectedCard ? ev.expectedCard.texto : "(Este ramo deveria ficar vazio)"]),
+          el("p", { className: "eval-justificativa" }, [el("strong", { textContent: "Justificativa da avaliação: " }), ev.justificativa]),
+        ];
+        if (ev.expectedCard && ev.expectedCard.justificativa && ev.chosenCard) {
+          nodes.push(el("p", { className: "eval-justificativa" }, [
+            el("strong", { textContent: "Por que o gabarito é o correto: " }),
+            ev.expectedCard.justificativa,
+          ]));
+        }
+        nodes.push(el("p", {}, [el("strong", { textContent: "Consequências práticas (técnicas, operacionais e legais/LGPD): " }), ev.consequencia]));
+        nodes.push(el("div", { className: "muted-text", textContent: `Referência: ${ev.slot.referencia}` }));
+        results.appendChild(el("div", { className: "eval-item err" }, nodes));
+      }
+    });
+
+    if (summary.discardedDistractors.length > 0) {
+      const distBox = el("div", { className: "tt-distractors-box" }, [
+        el("h4", { className: "mitre-detail-title", textContent: "Distratores descartados corretamente (mantidos fora do tabuleiro)" }),
+      ]);
+      summary.discardedDistractors.forEach((d) => {
+        distBox.appendChild(
+          el("div", { className: "eval-item neutral" }, [
+            el("div", {}, [
+              el("span", { className: "badge badge-green", textContent: "Distrator evitado" }),
+              el("strong", { textContent: d.texto }),
+            ]),
+            el("p", { className: "eval-justificativa" }, [
+              el("strong", { textContent: "Justificativa: " }),
+              d.justificativa || d.porque_nao_condiz,
+            ]),
+          ])
+        );
+      });
+      results.appendChild(distBox);
+    }
+
+    showToast(`Avaliação concluída: ${summary.acertos}/${summary.totalEsperado} corretas.`);
   }
 
-  /* ABA 5: AUDITORIA SHA-256 & FEEDS */
+  function buildTabletopAtaData() {
+    const scen = getCurrentScenario();
+    const rev = (scen && scen.revisao_normativa) || NORMATIVE_REVIEW_BASE;
+    if (!scen) {
+      return {
+        tipo_documento: "Ata do Desafio Tabletop (Cards)",
+        gerado_em: new Date().toISOString(),
+        revisao_normativa: rev,
+        erro: "Nenhum cenário carregado.",
+      };
+    }
+    const summary = buildTabletopEvaluationSummary(scen);
+    return {
+      tipo_documento: "Ata do Desafio Tabletop — Resposta a Incidentes & LGPD",
+      gerado_em: new Date().toISOString(),
+      revisao_normativa: rev,
+      cenario: {
+        id: scen.id,
+        titulo: scen.titulo,
+        vetor: scen.vetor,
+        ramo_lgpd_esperado: scen.lgpd_esperado.toUpperCase(),
+      },
+      configuracao: {
+        prazo_anpd_dias_uteis: state.tabletop.anpdDias,
+        avaliado_na_tela: state.tabletop.evaluated,
+      },
+      desempenho: {
+        acertos: summary.acertos,
+        total_esperado: summary.totalEsperado,
+        divergencias: summary.errosCriticos,
+        horas_simuladas_consumidas: summary.atrasoSimulado,
+        horas_totais_prazo: summary.totalHoras,
+        percentual_termometro: summary.pct,
+      },
+      respostas_por_etapa: summary.slotEvaluations.map((ev) => ({
+        slot_id: ev.slot.id,
+        etapa: ev.slot.titulo,
+        status: ev.status,
+        escolha_participante: ev.chosenCard ? ev.chosenCard.texto : null,
+        gabarito_esperado: ev.expectedCard ? ev.expectedCard.texto : null,
+        justificativa: ev.justificativa,
+        consequencia: ev.consequencia,
+        referencia: ev.slot.referencia,
+      })),
+      distratores_evitados: summary.discardedDistractors.map((d) => ({
+        id: d.id,
+        texto: d.texto,
+        justificativa: d.justificativa || d.porque_nao_condiz,
+      })),
+      aviso_legal: "Simulador técnico e educacional baseado na LGPD (Art. 48) e na Resolução CD/ANPD nº 15/2024. Não substitui parecer formal do Encarregado (DPO) ou assessoria jurídica.",
+    };
+  }
+
+  function exportTabletopAta(format) {
+    const ata = buildTabletopAtaData();
+    const stamp = ata.gerado_em.slice(0, 10);
+    const scenSlug = (ata.cenario && ata.cenario.id) ? ata.cenario.id : "cenario";
+    if (format === "json") {
+      downloadBlobFile(`ata-tabletop-${scenSlug}-${stamp}.json`, `${JSON.stringify(ata, null, 2)}\n`, "application/json;charset=utf-8");
+      showToast("Ata do Desafio Tabletop exportada em JSON (.json).");
+      return;
+    }
+
+    const lines = [
+      `# ${ata.tipo_documento}`,
+      "",
+      `- **Gerado em:** ${ata.gerado_em}`,
+      `- **Revisão normativa/educacional:** ${ata.revisao_normativa}`,
+      `- **Cenário:** ${ata.cenario ? ata.cenario.titulo : "N/A"} (\`${scenSlug}\`)`,
+      `- **Ramo LGPD esperado:** ${ata.cenario ? ata.cenario.ramo_lgpd_esperado : "N/A"}`,
+      `- **Status da sessão:** ${ata.configuracao && ata.configuracao.avaliado_na_tela ? "Avaliada" : "Rascunho / Em montagem"}`,
+      `- **Pontuação:** ${ata.desempenho ? `${ata.desempenho.acertos}/${ata.desempenho.total_esperado} corretas` : "N/A"}`,
+      `- **Termômetro ANPD (${ata.configuracao ? ata.configuracao.prazo_anpd_dias_uteis : 3} dias úteis):** ${ata.desempenho ? `${ata.desempenho.horas_simuladas_consumidas}h / ${ata.desempenho.horas_totais_prazo}h (${ata.desempenho.percentual_termometro}%)` : "N/A"}`,
+      "",
+      "## Avaliação Etapa por Etapa",
+      "",
+    ];
+
+    (ata.respostas_por_etapa || []).forEach((r) => {
+      lines.push(`### ${r.etapa} (${r.status.toUpperCase()})`);
+      lines.push(`- **Escolha registrada:** ${r.escolha_participante || "(Vazio)"}`);
+      lines.push(`- **Gabarito esperado:** ${r.gabarito_esperado || "(Manter vazio)"}`);
+      lines.push(`- **Justificativa:** ${r.justificativa}`);
+      if (r.consequencia) {
+        lines.push(`- **Consequência prática:** ${r.consequencia}`);
+      }
+      lines.push(`- **Referência:** ${r.referencia}`);
+      lines.push("");
+    });
+
+    if (ata.distratores_evitados && ata.distratores_evitados.length) {
+      lines.push("## Distratores Descartados Corretamente");
+      lines.push("");
+      ata.distratores_evitados.forEach((d) => {
+        lines.push(`- **${d.texto}** — *${d.justificativa}*`);
+      });
+      lines.push("");
+    }
+
+    lines.push("---");
+    lines.push(`> ${ata.aviso_legal || ""}`);
+    downloadBlobFile(`ata-tabletop-${scenSlug}-${stamp}.md`, `${lines.join("\n")}\n`, "text/markdown;charset=utf-8");
+    showToast("Ata do Desafio Tabletop exportada em Markdown (.md).");
+  }
+
+  /* SEÇÃO 8: ABA 5 — AUDITORIA SHA-256 & FEEDS */
   async function sha256Hex(text) {
     const data = new TextEncoder().encode(text);
     const digest = await crypto.subtle.digest("SHA-256", data);
@@ -2511,12 +3248,17 @@
     document.getElementById("popover-close").addEventListener("click", closeOverlays);
     document.getElementById("popover-backdrop").addEventListener("click", closeOverlays);
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && isAnyOverlayOpen()) {
+        trapFocusInDialog(e);
+        return;
+      }
       if (e.key === "Escape") {
         if (isAnyOverlayOpen()) {
           closeOverlays();
         } else if (state.mapa.selectedCountry) {
           state.mapa.selectedCountry = null;
           renderMapaOnly();
+          syncUrlFromState();
         }
       }
     });
@@ -2568,9 +3310,11 @@
     document.getElementById("wr-case-select").addEventListener("change", (e) => {
       const val = e.target.value;
       state.warroom.caseId = val;
+      state.warroom.checkedItems = {};
       const found = state.casos.find((c) => c.id === val);
       if (found) {
         state.warroom.vector = found.vetor;
+        presetWarroomTriageForContext(found.vetor, Boolean(found.lgpd_relevante));
         state.warroom.lgpdImpact = found.lgpd_relevante ? "sim" : "nao";
       }
       state.warroom.stepIndex = 0;
@@ -2590,9 +3334,41 @@
       renderWarroom();
     });
     document.getElementById("wr-lgpd-impact").addEventListener("change", (e) => {
-      state.warroom.lgpdImpact = e.target.value;
+      const newVal = e.target.value;
+      const rec = computeWarroomTriageRecommendation(state.warroom.triage);
+      state.warroom.lgpdImpact = newVal;
+      state.warroom.triage.manualOverride = newVal !== rec.impactVal;
       renderWarroom();
     });
+
+    const handleGuidedTriageChange = () => {
+      state.warroom.triage.envolveDados = document.getElementById("wr-q-dados").checked;
+      state.warroom.triage.volumeRelevante = document.getElementById("wr-q-volume").checked;
+      state.warroom.triage.criptografiaEficaz = document.getElementById("wr-q-cripto").checked;
+      state.warroom.triage.riscoDano = document.getElementById("wr-q-dano").checked;
+      const rec = computeWarroomTriageRecommendation(state.warroom.triage);
+      if (!state.warroom.triage.manualOverride) {
+        state.warroom.lgpdImpact = rec.impactVal;
+        document.getElementById("wr-lgpd-impact").value = rec.impactVal;
+      }
+      renderWarroom();
+    };
+    ["wr-q-dados", "wr-q-volume", "wr-q-cripto", "wr-q-dano"].forEach((id) => {
+      const cb = document.getElementById(id);
+      if (cb) cb.addEventListener("change", handleGuidedTriageChange);
+    });
+    const applyAutoBtn = document.getElementById("btn-wr-apply-auto");
+    if (applyAutoBtn) {
+      applyAutoBtn.addEventListener("click", () => {
+        const rec = computeWarroomTriageRecommendation(state.warroom.triage);
+        state.warroom.triage.manualOverride = false;
+        state.warroom.lgpdImpact = rec.impactVal;
+        document.getElementById("wr-lgpd-impact").value = rec.impactVal;
+        renderWarroom();
+        showToast(`Recomendação automática aplicada: Ramo ${rec.ramo}.`);
+      });
+    }
+
     document.getElementById("wr-anpd-porte").addEventListener("change", (e) => {
       state.warroom.anpdDias = Number(e.target.value);
       renderWarroom();
@@ -2611,12 +3387,15 @@
       }
     });
     document.getElementById("btn-print-warroom").addEventListener("click", () => window.print());
+    document.getElementById("btn-export-wr-md").addEventListener("click", () => exportWarroomAta("md"));
+    document.getElementById("btn-export-wr-json").addEventListener("click", () => exportWarroomAta("json"));
     document.getElementById("btn-go-tabletop").addEventListener("click", () => switchTab("tabletop"));
 
     document.getElementById("tt-scenario-select").addEventListener("change", (e) => initTabletopScenario(e.target.value));
     document.getElementById("tt-anpd-porte").addEventListener("change", (e) => {
       state.tabletop.anpdDias = Number(e.target.value);
       if (state.tabletop.evaluated) evaluateTabletop();
+      syncUrlFromState();
     });
     document.getElementById("tt-eval-btn").addEventListener("click", evaluateTabletop);
     document.getElementById("tt-reset-btn").addEventListener("click", () => {
@@ -2624,8 +3403,30 @@
       showToast("Tabuleiro limpo e baralho reembaralhado.");
     });
     document.getElementById("btn-print-tabletop").addEventListener("click", () => window.print());
+    document.getElementById("btn-export-tt-md").addEventListener("click", () => exportTabletopAta("md"));
+    document.getElementById("btn-export-tt-json").addEventListener("click", () => exportTabletopAta("json"));
+
+    const ttDeckEl = document.getElementById("tt-deck");
+    ttDeckEl.addEventListener("dragover", (e) => {
+      if (state.tabletop.evaluated) return;
+      e.preventDefault();
+      ttDeckEl.classList.add("drag-over");
+    });
+    ttDeckEl.addEventListener("dragleave", () => ttDeckEl.classList.remove("drag-over"));
+    ttDeckEl.addEventListener("drop", (e) => {
+      if (state.tabletop.evaluated) return;
+      e.preventDefault();
+      ttDeckEl.classList.remove("drag-over");
+      const cid = e.dataTransfer.getData("text/plain");
+      if (cid) placeCardInSlot(cid, null);
+    });
+
+    window.addEventListener("hashchange", () => {
+      applyStateFromUrl(true);
+    });
   }
 
+  /* SEÇÃO 9: CARREGAMENTO ISOLADO DE DADOS & BOOTSTRAP */
   const DATASETS = {
     casos: {
       path: "./data/casos.json",
@@ -2638,11 +3439,26 @@
         state.casos.forEach((c) => {
           wrCaseSelect.appendChild(el("option", { value: c.id, textContent: `[${c.regiao}] ${c.titulo.slice(0, 72)}` }));
         });
+        if (state.warroom.caseId !== "livre") {
+          const found = state.casos.find((c) => c.id === state.warroom.caseId);
+          if (!found) {
+            state.warroom.caseId = "livre";
+          } else {
+            if (!state.warroom.urlExplicitVector) {
+              state.warroom.vector = found.vetor;
+            }
+            if (!state.warroom.urlExplicitRamo) {
+              presetWarroomTriageForContext(state.warroom.vector, Boolean(found.lgpd_relevante));
+              state.warroom.lgpdImpact = found.lgpd_relevante ? "sim" : "nao";
+            }
+          }
+        }
         syncWarroomControls();
       },
       render() {
         renderPainel();
         renderMapaOnly();
+        renderWarroom();
         if (!state.loadStatus.auditLog.loading) {
           renderAuditoria();
         }
@@ -2680,6 +3496,7 @@
         state.cenarios.forEach((s) => {
           ttSelect.appendChild(el("option", { value: s.id, textContent: s.titulo }));
         });
+        updateNormativeBaseLabels();
       },
       render() {
         if (state.cenarios.length) {
@@ -2731,6 +3548,10 @@
       apply(data) {
         state.mitreRede = data && typeof data === "object" ? data : { metodologia: "", nodes: [], edges: [] };
         populateMitreTacticSelect();
+        const tacSel = document.getElementById("mitre-tactic-select");
+        if (tacSel && state.mitreNet.tactic) {
+          tacSel.value = state.mitreNet.tactic;
+        }
       },
       render() {
         renderMitreNetwork();
@@ -2766,7 +3587,9 @@
     const wrCaseSelect = document.getElementById("wr-case-select");
     clearNode(wrCaseSelect);
     wrCaseSelect.appendChild(el("option", { value: "livre", textContent: "Cenário livre (manual)" }));
+    applyStateFromUrl(false);
     syncWarroomControls();
+    updateNormativeBaseLabels();
     renderWarroom();
     renderFreshnessAndFooter();
 
