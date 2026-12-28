@@ -240,7 +240,167 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "e298d62acdfbd4683395a89735ab618bc9ae30649a088fb46d7c13e0dc447cc4",
       "hash_bloco": "565a7f5d9fff97940c6c6f20af872483efb4743786cf870703b37b458df80139"
+    },
+    {
+      "indice": 24,
+      "timestamp": "2026-12-28T23:49:33.404224+00:00",
+      "caso_id": "cti-20261217-90160ba0",
+      "titulo": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "565a7f5d9fff97940c6c6f20af872483efb4743786cf870703b37b458df80139",
+      "hash_bloco": "42258d37b369efdd4b68be40da9e38ada604c21fd54631effdf3586d347882af"
+    },
+    {
+      "indice": 25,
+      "timestamp": "2026-12-28T23:49:33.404237+00:00",
+      "caso_id": "cti-20261217-f62c0f25",
+      "titulo": "Crebri Technologies ERP",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "42258d37b369efdd4b68be40da9e38ada604c21fd54631effdf3586d347882af",
+      "hash_bloco": "a231fd28ccbc421b61b0b07e04881e5beaa4e1f3fe5944232630dc7fb9d0c3c6"
+    },
+    {
+      "indice": 26,
+      "timestamp": "2026-12-28T23:49:33.404243+00:00",
+      "caso_id": "cti-20261217-23a4122e",
+      "titulo": "Inductive Automation Ignition",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "a231fd28ccbc421b61b0b07e04881e5beaa4e1f3fe5944232630dc7fb9d0c3c6",
+      "hash_bloco": "f3fa5956eb6f44a254fa1f48add7944c6202ac2a2ad537e0a0632ab139449f61"
+    },
+    {
+      "indice": 27,
+      "timestamp": "2026-12-28T23:49:33.404248+00:00",
+      "caso_id": "cti-20261218-8c98bbee",
+      "titulo": "CISA Adds 10 Known Exploited Vulnerabilities to Catalog",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "f3fa5956eb6f44a254fa1f48add7944c6202ac2a2ad537e0a0632ab139449f61",
+      "hash_bloco": "e5e344fabd9d67137adb5e255d63d03b8859553ea4bcd9004ed185455001ea1c"
+    },
+    {
+      "indice": 28,
+      "timestamp": "2026-12-28T23:49:33.404252+00:00",
+      "caso_id": "cti-20261222-88d71be3",
+      "titulo": "CISA Adds Two Known Exploited Vulnerabilities to Catalog",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "e5e344fabd9d67137adb5e255d63d03b8859553ea4bcd9004ed185455001ea1c",
+      "hash_bloco": "6ff919effe2a16779c81adad495a3a07a34c7dfe620252b574926828e70c729b"
+    },
+    {
+      "indice": 29,
+      "timestamp": "2026-12-28T23:49:33.404258+00:00",
+      "caso_id": "cti-20261223-452cde41",
+      "titulo": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "6ff919effe2a16779c81adad495a3a07a34c7dfe620252b574926828e70c729b",
+      "hash_bloco": "54675840d04787e436d449ed96ca2e4db1b9e36499cd2fe1fd5dc4c5cfb2e215"
+    },
+    {
+      "indice": 30,
+      "timestamp": "2026-12-28T23:49:33.404261+00:00",
+      "caso_id": "cti-20261228-0fbccced",
+      "titulo": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "54675840d04787e436d449ed96ca2e4db1b9e36499cd2fe1fd5dc4c5cfb2e215",
+      "hash_bloco": "a747d2c03c727ecf19f55c27ac23b6c46480ef0feec0b12ec0812f8501e52844"
+    },
+    {
+      "indice": 31,
+      "timestamp": "2026-12-28T23:49:33.404265+00:00",
+      "caso_id": "cti-20261226-aa325023",
+      "titulo": "WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "a747d2c03c727ecf19f55c27ac23b6c46480ef0feec0b12ec0812f8501e52844",
+      "hash_bloco": "2b0e9fc336ce813398f510cb99d88a4125d2fef4d63a91cd7e645ee5cc4aab3f"
+    },
+    {
+      "indice": 32,
+      "timestamp": "2026-12-28T23:49:33.404269+00:00",
+      "caso_id": "cti-20261228-e62bf5fa",
+      "titulo": "Vim Flaw Can Run Commands When Users Open a Text File Despite Strict Modeline Checks",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "2b0e9fc336ce813398f510cb99d88a4125d2fef4d63a91cd7e645ee5cc4aab3f",
+      "hash_bloco": "aeb062e929b08251e2f063fbf607a05474d0786555397d2b3f6e1253a52ba4cd"
+    },
+    {
+      "indice": 33,
+      "timestamp": "2026-12-28T23:49:33.404275+00:00",
+      "caso_id": "cti-20261228-0053f0b2",
+      "titulo": "CryRaster Hides 64 MB Windows Installer for CryBound RAT in npm Package's SVG Logo",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "aeb062e929b08251e2f063fbf607a05474d0786555397d2b3f6e1253a52ba4cd",
+      "hash_bloco": "a251217bf13b863f5f065f9121d05cac249a03548af2a519bee538b3d9842ed3"
+    },
+    {
+      "indice": 34,
+      "timestamp": "2026-12-28T23:49:33.404278+00:00",
+      "caso_id": "cti-20261228-84407ab2",
+      "titulo": "Hackers Backdoor 9 AdalFlow Releases on PyPI With Stealer That Can Survive Uninstallation",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "a251217bf13b863f5f065f9121d05cac249a03548af2a519bee538b3d9842ed3",
+      "hash_bloco": "b2bbdb29c7fd8357ebf66b871e2acc36e515e6d72010b13bbe61ec44c4780a29"
+    },
+    {
+      "indice": 35,
+      "timestamp": "2026-12-28T23:49:33.404282+00:00",
+      "caso_id": "cti-20261228-9486ce74",
+      "titulo": "React2Shell Attacker Steals LiteLLM Master Key, Creates Virtual Key With $1 Million Budget",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "b2bbdb29c7fd8357ebf66b871e2acc36e515e6d72010b13bbe61ec44c4780a29",
+      "hash_bloco": "3ea107948a47b5c62156f377cbf040c3ce78b74d19e12d2b10b1e0ad6c14f466"
+    },
+    {
+      "indice": 36,
+      "timestamp": "2026-12-28T23:49:33.404285+00:00",
+      "caso_id": "cti-20261226-ddf328cb",
+      "titulo": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "3ea107948a47b5c62156f377cbf040c3ce78b74d19e12d2b10b1e0ad6c14f466",
+      "hash_bloco": "c0d170702b92a075b57ef1b07433f877cce0349794418275e5579bdb0173b48e"
+    },
+    {
+      "indice": 37,
+      "timestamp": "2026-12-28T23:49:33.404289+00:00",
+      "caso_id": "cti-20261227-9da8f7ad",
+      "titulo": "Rogers warns of data breach impacting internet and TV customers",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "c0d170702b92a075b57ef1b07433f877cce0349794418275e5579bdb0173b48e",
+      "hash_bloco": "8c58b4e279f8dc31dacf0f0205b0e3d5c00d32c952e4696ffc3513b815d35d68"
+    },
+    {
+      "indice": 38,
+      "timestamp": "2026-12-28T23:49:33.404294+00:00",
+      "caso_id": "cti-20261227-1b8c657b",
+      "titulo": "Vodafone data breach exposes banking details of some UK customers",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "8c58b4e279f8dc31dacf0f0205b0e3d5c00d32c952e4696ffc3513b815d35d68",
+      "hash_bloco": "deb8bff783e514df5217abecaa51317f0f07b0474c5b1e546c453611d351bdbd"
+    },
+    {
+      "indice": 39,
+      "timestamp": "2026-12-28T23:49:33.404297+00:00",
+      "caso_id": "cti-20261228-94b0606f",
+      "titulo": "HaloPSA urges self-hosted users to go offline amid zero-day attacks",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "deb8bff783e514df5217abecaa51317f0f07b0474c5b1e546c453611d351bdbd",
+      "hash_bloco": "7e301fe0dc7a851c17f0b60e2c95cc1978d4d989d898dd169ecced524e215192"
     }
   ],
-  "atualizado_em": "2026-12-28T23:47:22.273129+00:00"
+  "atualizado_em": "2026-12-28T23:49:33.404301+00:00"
 }
