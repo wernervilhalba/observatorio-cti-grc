@@ -1,12 +1,13 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2026-12-28T23:25:57.538570+00:00",
-  "nao_identificado": 17,
+  "atualizado_em": "2026-12-28T23:45:11.645804+00:00",
+  "nao_identificado": 29,
   "paises": [
     {
       "pais_iso": "US",
-      "total": 4,
+      "total": 5,
       "vetores": {
+        "vuln": 1,
         "ransomware": 3,
         "supply": 1
       },
@@ -27,6 +28,30 @@
       ]
     },
     {
+      "pais_iso": "GB",
+      "total": 1,
+      "vetores": {
+        "vazamento": 1
+      },
+      "grupos": []
+    },
+    {
+      "pais_iso": "AU",
+      "total": 1,
+      "vetores": {
+        "vazamento": 1
+      },
+      "grupos": []
+    },
+    {
+      "pais_iso": "IN",
+      "total": 1,
+      "vetores": {
+        "vuln": 1
+      },
+      "grupos": []
+    },
+    {
       "pais_iso": "MX",
       "total": 1,
       "vetores": {
@@ -36,6 +61,34 @@
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20261227-1b8c657b",
+      "iso2": "GB",
+      "data": "2026-12-27",
+      "criticidade": "media",
+      "vetor": "vazamento"
+    },
+    {
+      "id": "cti-20261226-aa325023",
+      "iso2": "AU",
+      "data": "2026-12-26",
+      "criticidade": "media",
+      "vetor": "vazamento"
+    },
+    {
+      "id": "cti-20261217-23a4122e",
+      "iso2": "US",
+      "data": "2026-12-17",
+      "criticidade": "alta",
+      "vetor": "vuln"
+    },
+    {
+      "id": "cti-20261217-f62c0f25",
+      "iso2": "IN",
+      "data": "2026-12-17",
+      "criticidade": "alta",
+      "vetor": "vuln"
+    },
     {
       "id": "cti-20261228-4da3ba66",
       "iso2": "US",
