@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Observatório CTI &amp; GRC — Inteligência de Ameaças, Governança e LGPD</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">CTI</span>
+        <div>
+          <h1>Observatório CTI &amp; GRC</h1>
+          <p class="subtitle">Curadoria GitOps • MITRE ATT&amp;CK • NIST CSF 2.0 • COBIT 2019 • LGPD/ANPD</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Seções do Observatório">
+        <button id="tab-btn-painel" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-painel" data-tab="painel">1. Painel GRC</button>
+        <button id="tab-btn-warroom" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-warroom" data-tab="warroom">2. Sala de Guerra &amp; LGPD</button>
+        <button id="tab-btn-tabletop" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tabletop" data-tab="tabletop">3. Desafio Tabletop (Cards)</button>
+        <button id="tab-btn-auditoria" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-auditoria" data-tab="auditoria">4. Auditoria SHA-256 &amp; Feeds</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="global-status" class="status-banner" role="status" aria-live="polite">
+      Carregando bases de inteligência, glossário e cadeia de auditoria…
+    </div>
+
+    <!-- ABA 1: PAINEL GRC -->
+    <section id="panel-painel" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-painel">
+      <div class="pillars-strip" aria-label="Como ler os 4 pilares">
+        <span class="pillars-title">Como ler os 4 pilares:</span>
+        <span class="pillar-pill"><strong>COBIT</strong> = quem decide</span>
+        <span class="pillar-pill"><strong>NIST</strong> = o que fazer</span>
+        <span class="pillar-pill"><strong>MITRE</strong> = como atacam</span>
+        <span class="pillar-pill"><strong>LGPD</strong> = impacto legal e prazo</span>
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid" aria-label="Indicadores principais"></div>
+
+      <div id="active-filters" class="active-filters hidden" aria-label="Filtros ativos"></div>
+
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2>NIST CSF 2.0 — Funções</h2>
+            <button type="button" class="help-btn" data-term="nist-gv" aria-label="Explicação sobre NIST CSF 2.0">?</button>
+          </div>
+          <p class="card-hint">Clique em uma barra para filtrar os incidentes.</p>
+          <div id="chart-nist" class="chart-host"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Heatmap MITRE ATT&amp;CK (11 Táticas)</h2>
+            <button type="button" class="help-btn" data-term="mitre-tatica-tecnica" aria-label="Explicação sobre MITRE ATT&CK">?</button>
+          </div>
+          <p class="card-hint">Clique em uma tática para filtrar o painel.</p>
+          <div id="chart-mitre" class="chart-host"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>COBIT 2019 — Domínios</h2>
+            <button type="button" class="help-btn" data-term="cobit-edm" aria-label="Explicação sobre COBIT 2019">?</button>
+          </div>
+          <p class="card-hint">Clique em um domínio para filtrar os casos.</p>
+          <div id="chart-cobit" class="chart-host"></div>
+        </article>
+      </div>
+
+      <details id="guia-didatico" class="card details-card">
+        <summary class="details-summary">
+          <span>Guia Didático — Termos do NIST, MITRE, COBIT, LGPD &amp; CTI</span>
+          <span class="summary-badge">Glossário + Matriz Integrada</span>
+        </summary>
+        <div class="details-body">
+          <div class="glossary-controls">
+            <label for="glossary-search" class="sr-only">Buscar termo no glossário</label>
+            <input id="glossary-search" type="search" class="input-control" placeholder="Buscar por sigla, nome ou conceito (ex.: T1486, PR.AA, DSS04, Art. 48, KEV)...">
+            <div id="glossary-fw-filters" class="pill-group" role="group" aria-label="Filtrar glossário por framework"></div>
+          </div>
+          <div id="glossary-count" class="muted-text"></div>
+          <div id="glossary-grid" class="glossary-grid"></div>
+
+          <section class="situation-card" aria-labelledby="situation-title">
+            <div class="card-header">
+              <h3 id="situation-title">Qual usar em cada situação? — Leitura integrada dos 4 pilares</h3>
+              <button type="button" class="help-btn" data-term="lgpd-risco-relevante" aria-label="Explicação sobre enquadramento integrado">?</button>
+            </div>
+            <div class="reading-directions">
+              <div><strong>Bottom-up (Incidentes / Painel GRC):</strong> MITRE → NIST → COBIT → LGPD</div>
+              <div><strong>Top-down (Auditoria / Governança):</strong> COBIT/LGPD → NIST → MITRE</div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cenário</th>
+                    <th>MITRE ATT&amp;CK</th>
+                    <th>NIST CSF 2.0</th>
+                    <th>COBIT 2019</th>
+                    <th>LGPD / Res. 15/2024</th>
+                    <th>Ramo Típico</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="situation-tbody"></tbody>
+              </table>
+            </div>
+            <p class="situation-note">
+              Nota: O enquadramento LGPD depende sempre da análise concreta de cada incidente (tipo de dado, volume afetado e existência de criptografia ou anonimização eficaz).
+            </p>
+          </section>
+        </div>
+      </details>
+
+      <section class="card">
+        <div class="card-header table-header-row">
+          <div>
+            <h2>Incidentes Curados</h2>
+            <p class="card-hint">Base pública auditada via Pull Request em lote e selada em SHA-256.</p>
+          </div>
+          <div class="table-filters">
+            <label for="case-search" class="sr-only">Buscar incidente</label>
+            <input id="case-search" type="search" class="input-control" placeholder="Buscar título, CVE ou fonte...">
+            <label for="case-region" class="sr-only">Filtrar por região</label>
+            <select id="case-region" class="select-control">
+              <option value="todos">Todas as regiões</option>
+              <option value="Brasil">Brasil</option>
+              <option value="LATAM">LATAM</option>
+              <option value="Global">Global</option>
+            </select>
+            <label for="case-vector" class="sr-only">Filtrar por vetor</label>
+            <select id="case-vector" class="select-control">
+              <option value="todos">Todos os vetores</option>
+              <option value="ransomware">Ransomware</option>
+              <option value="vuln">Vulnerabilidade / Zero-Day</option>
+              <option value="vazamento">Vazamento em Nuvem</option>
+              <option value="phishing">Phishing / Credenciais</option>
+              <option value="supply">Cadeia de Suprimentos / DDoS</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Incidente &amp; Destaques</th>
+                <th>Região / Vetor</th>
+                <th>Controles (MITRE / NIST / COBIT)</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="cases-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ABA 2: SALA DE GUERRA & LGPD -->
+    <section id="panel-warroom" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-warroom">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Sala de Guerra Guiada &amp; Enquadramento LGPD / ANPD</h2>
+            <p class="card-hint">Simule a resposta passo a passo integrando COBIT, NIST, MITRE e a Resolução CD/ANPD nº 15/2024.</p>
+          </div>
+          <div class="action-row no-print">
+            <button type="button" id="btn-print-warroom" class="btn btn-secondary">Imprimir / Salvar Ata (PDF)</button>
+            <button type="button" id="btn-go-tabletop" class="btn btn-primary">Praticar no Desafio de Cards →</button>
+          </div>
+        </div>
+
+        <div class="warroom-controls no-print">
+          <div class="control-group">
+            <label for="wr-case-select">Caso real ou cenário livre</label>
+            <select id="wr-case-select" class="select-control"></select>
+          </div>
+          <div class="control-group">
+            <label for="wr-vector-select">Vetor de ataque</label>
+            <select id="wr-vector-select" class="select-control">
+              <option value="ransomware">Ransomware &amp; Extorsão</option>
+              <option value="vuln">Vulnerabilidade / Zero-Day</option>
+              <option value="vazamento">Vazamento / Exfiltração em Nuvem</option>
+              <option value="phishing">Phishing / Credenciais</option>
+              <option value="supply">Cadeia de Suprimentos / DDoS</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="wr-cobit-slider">Maturidade COBIT: <strong id="wr-cobit-val">3 — Definido</strong></label>
+            <input id="wr-cobit-slider" type="range" min="0" max="5" step="1" value="3">
+            <span id="wr-cobit-desc" class="muted-text"></span>
+          </div>
+          <div class="control-group">
+            <label for="wr-lgpd-impact">Impacto em dados pessoais (LGPD)</label>
+            <select id="wr-lgpd-impact" class="select-control">
+              <option value="sim">Sim — Risco ou dano relevante (Ramo 5B)</option>
+              <option value="nao">Não — Sem exposição relevante de dados (Ramo 5A)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="wr-anpd-porte">Enquadramento ANPD (Res. 15/2024)</label>
+            <select id="wr-anpd-porte" class="select-control">
+              <option value="3">Regra geral — 3 dias úteis</option>
+              <option value="6">Agente de pequeno porte (EPP) — 6 dias úteis</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="wr-thermometer" class="thermometer-box"></div>
+
+        <div class="flow-toolbar no-print">
+          <button type="button" id="wr-prev-step" class="btn btn-secondary">← Etapa Anterior</button>
+          <span id="wr-step-indicator" class="step-indicator"></span>
+          <button type="button" id="wr-next-step" class="btn btn-primary">Próxima Etapa →</button>
+        </div>
+
+        <div id="wr-flowchart" class="flowchart-host" aria-label="Fluxograma de resposta a incidentes"></div>
+
+        <div class="warroom-detail-grid">
+          <article id="wr-step-detail" class="subcard"></article>
+          <article id="wr-checklist" class="subcard"></article>
+        </div>
+
+        <footer class="legal-disclaimer">
+          Aviso: Simulador de apoio técnico e educacional baseado na LGPD (Art. 48) e na Resolução CD/ANPD nº 15/2024. Os resultados são referenciais e não substituem a análise formal do Encarregado (DPO) ou assessoria jurídica em incidentes reais.
+        </footer>
+      </div>
+    </section>
+
+    <!-- ABA 3: DESAFIO TABLETOP (CARDS) -->
+    <section id="panel-tabletop" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-tabletop">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Desafio Tabletop — Montagem de Resposta por Cards</h2>
+            <p class="card-hint">Arraste os cards (ou clique para selecionar e encaixar) nos 5 passos sequenciais e escolha apenas UM ramo final (5A ou 5B).</p>
+          </div>
+          <div class="action-row no-print">
+            <button type="button" id="btn-print-tabletop" class="btn btn-secondary">Imprimir / Salvar Ata (PDF)</button>
+            <button type="button" id="tt-reset-btn" class="btn btn-secondary">Tentar Novamente</button>
+            <button type="button" id="tt-eval-btn" class="btn btn-primary">Avaliar Respostas</button>
+          </div>
+        </div>
+
+        <div class="tabletop-controls no-print">
+          <div class="control-group">
+            <label for="tt-scenario-select">Cenário do Desafio</label>
+            <select id="tt-scenario-select" class="select-control"></select>
+          </div>
+          <div class="control-group">
+            <label for="tt-anpd-porte">Prazo ANPD de referência</label>
+            <select id="tt-anpd-porte" class="select-control">
+              <option value="3">Regra geral — 3 dias úteis</option>
+              <option value="6">Agente de pequeno porte (EPP) — 6 dias úteis</option>
+            </select>
+          </div>
+          <div id="tt-selection-hint" class="selection-hint" aria-live="polite">
+            Dica: arraste um card para o slot ou clique no card e depois clique no slot desejado.
+          </div>
+        </div>
+
+        <div class="tabletop-layout">
+          <div class="board-column">
+            <h3>Tabuleiro de Resposta</h3>
+            <div id="tt-board" class="tt-board"></div>
+          </div>
+          <div class="deck-column no-print">
+            <h3>Baralho de Ações (Corretas + Distratores)</h3>
+            <div id="tt-deck" class="tt-deck" aria-label="Baralho de cards disponíveis"></div>
+          </div>
+        </div>
+
+        <section id="tt-results" class="tt-results hidden" aria-live="polite"></section>
+
+        <footer class="legal-disclaimer">
+          Aviso: Simulador de apoio técnico e educacional baseado na LGPD (Art. 48) e na Resolução CD/ANPD nº 15/2024. Os resultados são referenciais e não substituem a análise formal do Encarregado (DPO) ou assessoria jurídica em incidentes reais.
+        </footer>
+      </div>
+    </section>
+
+    <!-- ABA 4: AUDITORIA SHA-256 & FEEDS -->
+    <section id="panel-auditoria" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-auditoria">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Auditoria Criptográfica SHA-256 (Web Crypto API)</h2>
+            <p class="card-hint">Cada caso aprovado no Pull Request recebe um bloco encadeado com o hash SHA-256 do bloco anterior, verificado localmente no seu navegador.</p>
+          </div>
+          <button type="button" class="help-btn" data-term="cti-cadeia-auditoria" aria-label="Explicação sobre cadeia de auditoria SHA-256">?</button>
+        </div>
+
+        <div id="audit-integrity-banner" class="audit-banner">Verificando cadeia SHA-256…</div>
+
+        <div class="didactic-box">
+          <strong>Como funciona o hash encadeado:</strong> o bloco #0 aponta para o hash gênese (64 zeros). Cada novo bloco calcula <code>SHA-256(índice|timestamp|caso_id|título|fonte|hash_anterior)</code>. Alterar qualquer caractere de um bloco antigo invalida imediatamente todos os blocos seguintes.
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Caso ID</th>
+                <th>Fonte</th>
+                <th>Título</th>
+                <th>Hash Anterior</th>
+                <th>Hash do Bloco</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Saúde dos Feeds Coletados</h2>
+            <p id="feeds-updated" class="card-hint"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fonte</th>
+                <th>Status</th>
+                <th>Itens Coletados</th>
+                <th>Atualizado em</th>
+                <th>Observação</th>
+              </tr>
+            </thead>
+            <tbody id="feeds-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="popover-backdrop" class="popover-backdrop hidden" aria-hidden="true"></div>
+  <div id="term-popover" class="popover hidden" role="dialog" aria-modal="true" aria-labelledby="popover-title">
+    <div class="popover-header">
+      <h3 id="popover-title"></h3>
+      <button type="button" id="popover-close" class="icon-close" aria-label="Fechar explicação">×</button>
+    </div>
+    <div id="popover-body" class="popover-body"></div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
