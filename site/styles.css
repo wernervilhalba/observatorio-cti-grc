@@ -136,7 +136,13 @@ body {
 }
 
 .main-content {
-  padding: 18px 16px 48px;
+  padding: 24px 16px 48px;
+}
+
+.tab-panel,
+.card,
+#map-block-title {
+  scroll-margin-top: 92px;
 }
 
 .status-banner {
@@ -318,7 +324,7 @@ body {
 /* Aba 2: Mapa & Rede MITRE */
 .map-grid {
   display: grid;
-  grid-template-columns: 1.85fr 1fr;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -334,6 +340,13 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 10px;
+  min-width: 0;
+}
+
+.world-map-host {
+  width: 100%;
+  min-height: 260px;
+  aspect-ratio: 2 / 1;
 }
 
 .map-legend {
@@ -400,7 +413,7 @@ body {
 
 .mitre-net-grid {
   display: grid;
-  grid-template-columns: 1fr 1.65fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -409,6 +422,12 @@ body {
   .mitre-net-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.mitre-col-left,
+.mitre-col-center,
+.mitre-col-right {
+  min-width: 0;
 }
 
 .mitre-input {
@@ -426,6 +445,9 @@ body {
 }
 
 .mitre-graph-host {
+  width: 100%;
+  min-height: 320px;
+  aspect-ratio: 2 / 1;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);

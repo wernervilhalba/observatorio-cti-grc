@@ -555,6 +555,7 @@
     const countsMap = new Map((state.mapaAtaques.paises || []).map((p) => [p.pais_iso, p]));
     const svg = svgEl("svg", {
       viewBox: state.mapaPaises.viewBox || "0 0 1000 500",
+      width: "100%",
       role: "img",
       "aria-label": "Mapa Mundi de Ataques por País",
     });
@@ -674,7 +675,11 @@
     // Coluna Centro: Grafo SVG
     const graphHost = document.getElementById("mitre-graph-host");
     clearNode(graphHost);
-    const svg = svgEl("svg", { viewBox: "0 0 920 460", role: "img", "aria-label": "Rede de Complexidade e Coocorrência MITRE ATT&CK" });
+    if (!nodes.length) {
+      graphHost.appendChild(el("div", { className: "status-banner error", textContent: "Dados da rede MITRE indisponíveis (verifique ./data/mitre_rede.json)." }));
+      return;
+    }
+    const svg = svgEl("svg", { viewBox: "0 0 920 460", width: "100%", role: "img", "aria-label": "Rede de Complexidade e Coocorrência MITRE ATT&CK" });
 
     edges.forEach((edge) => {
       const a = nodeMap.get(edge.source);
@@ -799,6 +804,7 @@
     const rowH = 26;
     const svgBars = svgEl("svg", {
       viewBox: `0 0 320 ${Math.max(60, sorted.length * rowH + 8)}`,
+      width: "100%",
       role: "img",
       "aria-label": "Ranking de técnicas MITRE ATT&CK",
     });
@@ -1504,68 +1510,86 @@
     document.getElementById("btn-print-tabletop").addEventListener("click", () => window.print());
   }
 
-  async function loadJson(path) {
-    const resp = await fetch(path, { cache: "no-store" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status} ao carregar ${path}`);
-    return resp.json();
+  async function loadJsonSafe(path, fallback) {
+    try {
+      const resp = await fetch(path, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return { ok: true, data: await resp.json(), error: null };
+    } catch (err) {
+      return { ok: false, data: fallback, error: `${path} (${err.message})` };
+    }
   }
 
   async function bootstrap() {
     bindEvents();
     const status = document.getElementById("global-status");
-    try {
-      const [casos, saude, audit, cenarios, glossario, mapaPaises, mapaAtaques, mitreRede] = await Promise.all([
-        loadJson("./data/casos.json"),
-        loadJson("./data/saude_feeds.json"),
-        loadJson("./data/audit_log.json"),
-        loadJson("./data/warroom_cenarios.json"),
-        loadJson("./data/glossario.json"),
-        loadJson("./data/mapa_paises.json"),
-        loadJson("./data/mapa_ataques.json"),
-        loadJson("./data/mitre_rede.json"),
-      ]);
+    const [rCasos, rSaude, rAudit, rCenarios, rGlossario, rMapaPaises, rMapaAtaques, rMitreRede] = await Promise.all([
+      loadJsonSafe("./data/casos.json", []),
+      loadJsonSafe("./data/saude_feeds.json", { feeds: [] }),
+      loadJsonSafe("./data/audit_log.json", { blocos: [] }),
+      loadJsonSafe("./data/warroom_cenarios.json", []),
+      loadJsonSafe("./data/glossario.json", { termos: [], matriz_situacoes: [] }),
+      loadJsonSafe("./data/mapa_paises.json", { viewBox: "0 0 1000 500", paises: {} }),
+      loadJsonSafe("./data/mapa_ataques.json", { nao_identificado: 0, paises: [] }),
+      loadJsonSafe("./data/mitre_rede.json", { metodologia: "", nodes: [], edges: [] }),
+    ]);
 
-      state.casos = casos;
-      state.saudeFeeds = saude;
-      state.auditLog = audit;
-      state.cenarios = cenarios;
-      state.glossario = glossario;
-      state.mapaPaises = mapaPaises;
-      state.mapaAtaques = mapaAtaques;
-      state.mitreRede = mitreRede;
-      state.termMap = new Map(glossario.termos.map((t) => [t.id, t]));
+    const falhas = [rCasos, rSaude, rAudit, rCenarios, rGlossario, rMapaPaises, rMapaAtaques, rMitreRede]
+      .filter((r) => !r.ok)
+      .map((r) => r.error);
 
-      const tacticSel = document.getElementById("mitre-tactic-select");
-      clearNode(tacticSel);
-      tacticSel.appendChild(el("option", { value: "todas", textContent: "Todas as táticas" }));
-      MITRE_TACTICS.forEach((t) => tacticSel.appendChild(el("option", { value: t, textContent: t })));
+    state.casos = rCasos.data;
+    state.saudeFeeds = rSaude.data;
+    state.auditLog = rAudit.data;
+    state.cenarios = rCenarios.data;
+    state.glossario = rGlossario.data;
+    state.mapaPaises = rMapaPaises.data;
+    state.mapaAtaques = rMapaAtaques.data;
+    state.mitreRede = rMitreRede.data;
+    state.termMap = new Map((state.glossario.termos || []).map((t) => [t.id, t]));
 
-      const wrCaseSelect = document.getElementById("wr-case-select");
-      clearNode(wrCaseSelect);
-      wrCaseSelect.appendChild(el("option", { value: "livre", textContent: "Cenário livre (manual)" }));
-      casos.forEach((c) => {
-        wrCaseSelect.appendChild(el("option", { value: c.id, textContent: `[${c.regiao}] ${c.titulo.slice(0, 72)}` }));
-      });
+    const tacticSel = document.getElementById("mitre-tactic-select");
+    clearNode(tacticSel);
+    tacticSel.appendChild(el("option", { value: "todas", textContent: "Todas as táticas" }));
+    MITRE_TACTICS.forEach((t) => tacticSel.appendChild(el("option", { value: t, textContent: t })));
 
-      const ttSelect = document.getElementById("tt-scenario-select");
-      clearNode(ttSelect);
-      cenarios.forEach((s) => {
-        ttSelect.appendChild(el("option", { value: s.id, textContent: s.titulo }));
-      });
+    const wrCaseSelect = document.getElementById("wr-case-select");
+    clearNode(wrCaseSelect);
+    wrCaseSelect.appendChild(el("option", { value: "livre", textContent: "Cenário livre (manual)" }));
+    state.casos.forEach((c) => {
+      wrCaseSelect.appendChild(el("option", { value: c.id, textContent: `[${c.regiao}] ${c.titulo.slice(0, 72)}` }));
+    });
 
-      renderPainel();
+    const ttSelect = document.getElementById("tt-scenario-select");
+    clearNode(ttSelect);
+    state.cenarios.forEach((s) => {
+      ttSelect.appendChild(el("option", { value: s.id, textContent: s.titulo }));
+    });
+
+    renderPainel();
+    if (!rMapaPaises.ok || !rMapaAtaques.ok) {
+      const mapHost = document.getElementById("world-map-host");
+      clearNode(mapHost);
+      mapHost.appendChild(el("div", {
+        className: "status-banner error",
+        textContent: `Falha ao carregar dados do mapa: ${[!rMapaPaises.ok ? rMapaPaises.error : null, !rMapaAtaques.ok ? rMapaAtaques.error : null].filter(Boolean).join(", ")}`,
+      }));
+      renderMitreNetwork();
+    } else {
       renderMapaEMitre();
-      renderGlossary();
-      renderSituationMatrix();
-      syncWarroomControls();
-      renderWarroom();
-      if (cenarios.length) initTabletopScenario(cenarios[0].id);
-      await renderAuditoria();
+    }
+    renderGlossary();
+    renderSituationMatrix();
+    syncWarroomControls();
+    renderWarroom();
+    if (state.cenarios.length) initTabletopScenario(state.cenarios[0].id);
+    await renderAuditoria();
 
-      status.classList.add("hidden");
-    } catch (err) {
+    if (falhas.length) {
       status.classList.add("error");
-      status.textContent = `Não foi possível carregar os dados locais do observatório (${err.message}). Sirva a pasta publicada via servidor HTTP local.`;
+      status.textContent = `Aviso: falha ao carregar arquivo(s): ${falhas.join("; ")}.`;
+    } else {
+      status.classList.add("hidden");
     }
   }
 
