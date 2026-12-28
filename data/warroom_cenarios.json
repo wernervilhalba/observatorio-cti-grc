@@ -1,0 +1,374 @@
+[
+  {
+    "id": "ransomware-erp-dados",
+    "titulo": "Ransomware em servidor de ERP com dados de clientes",
+    "vetor": "ransomware",
+    "lgpd_esperado": "5b",
+    "slots": [
+      {
+        "id": "n1",
+        "titulo": "1. Detecção & Triagem",
+        "card_correto_id": "rw-c1",
+        "referencia": "MITRE T1486 / NIST DE.CM / COBIT DSS02"
+      },
+      {
+        "id": "n2",
+        "titulo": "2. Contenção Técnica",
+        "card_correto_id": "rw-c2",
+        "referencia": "MITRE T1490 / NIST RS.MI / COBIT DSS05"
+      },
+      {
+        "id": "n3",
+        "titulo": "3. Continuidade Operacional",
+        "card_correto_id": "rw-c3",
+        "referencia": "NIST RC.RP / COBIT DSS04 / RTO & RPO"
+      },
+      {
+        "id": "n4",
+        "titulo": "4. Comitê de Crise",
+        "card_correto_id": "rw-c4",
+        "referencia": "NIST GV.RM / COBIT EDM03 / Encarregado (DPO)"
+      },
+      {
+        "id": "dlgpd",
+        "titulo": "Decisão LGPD / ANPD",
+        "card_correto_id": "rw-c5",
+        "referencia": "Art. 48 LGPD / Art. 5º Res. 15/2024 / COBIT MEA03"
+      },
+      {
+        "id": "n5a",
+        "titulo": "5A. Registro Interno (5 anos)",
+        "card_correto_id": null,
+        "referencia": "Art. 10 Res. 15/2024"
+      },
+      {
+        "id": "n5b",
+        "titulo": "5B. Comunicar ANPD e Titulares",
+        "card_correto_id": "rw-c6",
+        "referencia": "Art. 48 LGPD / Prazo 3 dias úteis (6 dias EPP) / NIST RS.CO"
+      }
+    ],
+    "cards": [
+      {
+        "id": "rw-c1",
+        "texto": "Confirmar alerta do EDR sobre criptografia em massa no ERP, abrir incidente P1 e coletar IoCs iniciais.",
+        "tipo": "correto",
+        "slot_alvo": "n1",
+        "porque_nao_condiz": "Esta ação pertence à Detecção & Triagem inicial antes da contenção ou comunicação.",
+        "consequencia": "Executar triagem fora de ordem atrasa o isolamento e permite propagação lateral do ransomware."
+      },
+      {
+        "id": "rw-c2",
+        "texto": "Isolar o servidor ERP na VLAN de quarentena, revogar contas privilegiadas e preservar memória/logs para perícia.",
+        "tipo": "correto",
+        "slot_alvo": "n2",
+        "porque_nao_condiz": "Esta é a ação de Contenção Técnica imediata logo após confirmar a detecção.",
+        "consequencia": "Atrasar a contenção amplia a criptografia para backups conectados e servidores de banco de dados."
+      },
+      {
+        "id": "rw-c3",
+        "texto": "Acionar o plano de continuidade (DSS04) e restaurar o ERP em ambiente limpo via backup imutável dentro do RTO.",
+        "tipo": "correto",
+        "slot_alvo": "n3",
+        "porque_nao_condiz": "A recuperação operacional deve ocorrer somente após conter a ameaça e validar o ambiente limpo.",
+        "consequencia": "Restaurar antes da contenção re-infecta os backups; atrasar demais paralisa o faturamento."
+      },
+      {
+        "id": "rw-c4",
+        "texto": "Convocar Comitê de Crise (TI, Jurídico, DPO e Diretoria) para alinhar decisões estratégicas e comunicação.",
+        "tipo": "correto",
+        "slot_alvo": "n4",
+        "porque_nao_condiz": "O Comitê de Crise consolida o impacto executivo e jurídico após a estabilização inicial.",
+        "consequencia": "Sem governança centralizada, surgem comunicados contraditórios e falhas na cadeia de decisão."
+      },
+      {
+        "id": "rw-c5",
+        "texto": "Avaliar com o DPO o risco relevante (Art. 5º Res. 15/2024): houve indisponibilidade e possível exfiltração de dados de clientes.",
+        "tipo": "correto",
+        "slot_alvo": "dlgpd",
+        "porque_nao_condiz": "A triagem jurídica LGPD define formalmente se o caso segue para o Ramo 5A ou 5B.",
+        "consequencia": "Pular a avaliação formal gera enquadramento incorreto e descumprimento da Res. 15/2024."
+      },
+      {
+        "id": "rw-c6",
+        "texto": "Protocolar comunicação à ANPD em até 3 dias úteis (6 dias EPP), notificar titulares afetados e prever complementação em 20 dias úteis.",
+        "tipo": "correto",
+        "slot_alvo": "n5b",
+        "porque_nao_condiz": "Este card corresponde ao desfecho 5B (Comunicar ANPD e Titulares) para incidentes com risco relevante.",
+        "consequencia": "Deixar de comunicar no prazo sujeita o controlador a sanções administrativas da ANPD (Art. 52 LGPD)."
+      },
+      {
+        "id": "rw-d1",
+        "texto": "Pagar imediatamente o resgate em criptomoedas sem envolver perícia ou DPO para tentar recuperar os arquivos rápido.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Pagar resgate não garante descriptografia, não impede vazamento dos dados nem elimina a obrigação legal perante a ANPD.",
+        "consequencia": "Prejuízo financeiro direto, financiamento criminoso, risco de dupla extorsão e agravamento perante reguladores."
+      },
+      {
+        "id": "rw-d2",
+        "texto": "Formatar imediatamente o servidor ERP e apagar os logs antigos para liberar espaço e reiniciar a operação.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Formatar antes da coleta forense destrói evidências essenciais para saber se houve exfiltração de dados pessoais.",
+        "consequencia": "Perda da cadeia de custódia, impossibilidade de comprovar escopo à ANPD e risco de reinfecção pela mesma brecha."
+      },
+      {
+        "id": "rw-d3",
+        "texto": "Apenas arquivar um registro interno simples por 5 anos sem comunicar a ANPD, pois os arquivos foram criptografados.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Ransomware em ERP com dados de clientes viola disponibilidade e traz alto risco de exfiltração (dupla extorsão), exigindo o Ramo 5B.",
+        "consequencia": "Descumprimento do Art. 48 da LGPD e da Res. CD/ANPD nº 15/2024, com risco de multa e dano reputacional severo."
+      }
+    ]
+  },
+  {
+    "id": "zeroday-vpn-tecnico",
+    "titulo": "Exploração de Zero-Day em appliance VPN sem acesso a dados pessoais",
+    "vetor": "vuln",
+    "lgpd_esperado": "5a",
+    "slots": [
+      {
+        "id": "n1",
+        "titulo": "1. Detecção & Triagem",
+        "card_correto_id": "zd-c1",
+        "referencia": "MITRE T1190 / CISA KEV / NIST DE.CM"
+      },
+      {
+        "id": "n2",
+        "titulo": "2. Contenção Técnica",
+        "card_correto_id": "zd-c2",
+        "referencia": "NIST PR.PS & RS.MI / COBIT BAI06 & DSS05"
+      },
+      {
+        "id": "n3",
+        "titulo": "3. Continuidade Operacional",
+        "card_correto_id": "zd-c3",
+        "referencia": "NIST RC.RP / COBIT BAI10 & DSS04"
+      },
+      {
+        "id": "n4",
+        "titulo": "4. Comitê de Crise",
+        "card_correto_id": "zd-c4",
+        "referencia": "NIST GV.RM / COBIT APO12 & EDM03"
+      },
+      {
+        "id": "dlgpd",
+        "titulo": "Decisão LGPD / ANPD",
+        "card_correto_id": "zd-c5",
+        "referencia": "Art. 5º Res. 15/2024 / COBIT MEA03"
+      },
+      {
+        "id": "n5a",
+        "titulo": "5A. Registro Interno (5 anos)",
+        "card_correto_id": "zd-c6",
+        "referencia": "Art. 10 Res. 15/2024 / Cadeia de Auditoria"
+      },
+      {
+        "id": "n5b",
+        "titulo": "5B. Comunicar ANPD e Titulares",
+        "card_correto_id": null,
+        "referencia": "Não aplicável quando não há dados pessoais afetados"
+      }
+    ],
+    "cards": [
+      {
+        "id": "zd-c1",
+        "texto": "Correlacionar alerta de CVE recém-publicada no CISA KEV com tentativas de exploração nos logs do gateway VPN.",
+        "tipo": "correto",
+        "slot_alvo": "n1",
+        "porque_nao_condiz": "A identificação e triagem da exploração da CVE deve ocorrer na Etapa 1.",
+        "consequencia": "Sem triagem inicial, a equipe pode aplicar correções no ativo errado ou ignorar sessões ativas do invasor."
+      },
+      {
+        "id": "zd-c2",
+        "texto": "Aplicar patch emergencial (BAI06) ou mitigação do fabricante, derrubar sessões suspeitas e bloquear IPs de origem.",
+        "tipo": "correto",
+        "slot_alvo": "n2",
+        "porque_nao_condiz": "A mitigação técnica imediata pertence à Etapa 2 (Contenção Técnica).",
+        "consequencia": "Manter a VPN vulnerável exposta permite escalação de privilégios e movimentação lateral para a rede interna."
+      },
+      {
+        "id": "zd-c3",
+        "texto": "Validar integridade do firmware da VPN, restabelecer acesso remoto seguro com MFA e monitorar anomalias pós-patch.",
+        "tipo": "correto",
+        "slot_alvo": "n3",
+        "porque_nao_condiz": "A retomada segura do acesso remoto pertence à Etapa 3 (Continuidade Operacional).",
+        "consequencia": "Reativar o serviço sem validar integridade pode deixar web shells ou persistência ativa."
+      },
+      {
+        "id": "zd-c4",
+        "texto": "Reportar ao Comitê de Crise o escopo estritamente perimetral e confirmar via forense ausência de acesso lateral.",
+        "tipo": "correto",
+        "slot_alvo": "n4",
+        "porque_nao_condiz": "O reporte executivo de escopo ocorre na Etapa 4 (Comitê de Crise).",
+        "consequencia": "Falta de alinhamento executivo pode gerar comunicações precipitadas ou subestimar riscos residuais."
+      },
+      {
+        "id": "zd-c5",
+        "texto": "Validar com o DPO que nenhum banco ou arquivo com dados pessoais foi acessado, afastando risco relevante aos titulares.",
+        "tipo": "correto",
+        "slot_alvo": "dlgpd",
+        "porque_nao_condiz": "A avaliação formal de ausência de dados pessoais pertence à Decisão LGPD / ANPD.",
+        "consequencia": "Decidir sem parecer do DPO enfraquece a defesa administrativa em caso de auditoria futura."
+      },
+      {
+        "id": "zd-c6",
+        "texto": "Documentar o incidente técnico, logs de contenção e parecer do DPO no Registro Interno por no mínimo 5 anos (Art. 10 Res. 15/2024).",
+        "tipo": "correto",
+        "slot_alvo": "n5a",
+        "porque_nao_condiz": "Como não houve comprometimento de dados pessoais, o desfecho adequado é o Ramo 5A (Registro Interno 5 anos).",
+        "consequencia": "Deixar de manter o registro interno descumpre o Art. 10 da Res. 15/2024 e prejudica auditorias de conformidade."
+      },
+      {
+        "id": "zd-d1",
+        "texto": "Enviar comunicação de emergência à ANPD e a todos os clientes notificando vazamento massivo antes de checar os logs.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Não houve acesso a dados pessoais nem risco relevante; notificar falsamente gera alarme indevido e desgaste regulatório.",
+        "consequencia": "Dano reputacional desnecessário, sobrecarga do atendimento e inconsistência documental perante a ANPD."
+      },
+      {
+        "id": "zd-d2",
+        "texto": "Aguardar a janela mensal de manutenção daqui a 3 semanas para aplicar o patch da CVE do CISA KEV.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Vulnerabilidades ativamente exploradas (CISA KEV) exigem mudança emergencial imediata, não janela ordinária.",
+        "consequencia": "Comprometimento completo da rede corporativa e escalação para incidente grave de vazamento ou ransomware."
+      },
+      {
+        "id": "zd-d3",
+        "texto": "Ignorar o registro do incidente após aplicar o patch, já que o ataque foi contido no perímetro.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Mesmo incidentes sem comunicação à ANPD precisam de registro interno documentado para rastreabilidade e auditoria.",
+        "consequencia": "Ausência de evidências de diligência (Art. 46 LGPD e COBIT MEA02) em auditorias ou fiscalizações futuras."
+      }
+    ]
+  },
+  {
+    "id": "phishing-credenciais-massa",
+    "titulo": "Phishing e comprometimento de credenciais corporativas em larga escala",
+    "vetor": "phishing",
+    "lgpd_esperado": "5b",
+    "slots": [
+      {
+        "id": "n1",
+        "titulo": "1. Detecção & Triagem",
+        "card_correto_id": "ph-c1",
+        "referencia": "MITRE T1566 & T1078 / NIST DE.CM / COBIT DSS02"
+      },
+      {
+        "id": "n2",
+        "titulo": "2. Contenção Técnica",
+        "card_correto_id": "ph-c2",
+        "referencia": "NIST PR.AA & RS.MI / COBIT DSS05 & APO13"
+      },
+      {
+        "id": "n3",
+        "titulo": "3. Continuidade Operacional",
+        "card_correto_id": "ph-c3",
+        "referencia": "NIST RC.RP / COBIT DSS04 & MEA02"
+      },
+      {
+        "id": "n4",
+        "titulo": "4. Comitê de Crise",
+        "card_correto_id": "ph-c4",
+        "referencia": "NIST GV.RM / COBIT EDM03 / Encarregado (DPO)"
+      },
+      {
+        "id": "dlgpd",
+        "titulo": "Decisão LGPD / ANPD",
+        "card_correto_id": "ph-c5",
+        "referencia": "Art. 5º Res. 15/2024 (Credenciais + Larga Escala)"
+      },
+      {
+        "id": "n5a",
+        "titulo": "5A. Registro Interno (5 anos)",
+        "card_correto_id": null,
+        "referencia": "Insuficiente quando há comprometimento de credenciais em larga escala"
+      },
+      {
+        "id": "n5b",
+        "titulo": "5B. Comunicar ANPD e Titulares",
+        "card_correto_id": "ph-c6",
+        "referencia": "Art. 48 LGPD / Prazo 3 dias úteis (6 dias EPP) / NIST RS.CO"
+      }
+    ],
+    "cards": [
+      {
+        "id": "ph-c1",
+        "texto": "Identificar campanha de phishing no gateway de e-mail e múltiplos logins anômalos simultâneos em contas corporativas.",
+        "tipo": "correto",
+        "slot_alvo": "n1",
+        "porque_nao_condiz": "A detecção da campanha e triagem das contas afetadas pertence à Etapa 1.",
+        "consequencia": "Sem identificar todas as contas afetadas, o invasor mantém acesso silencioso a caixas postais e arquivos."
+      },
+      {
+        "id": "ph-c2",
+        "texto": "Revogar todos os tokens de sessão ativos, forçar redefinição de senhas, remover regras ocultas de encaminhamento e exigir MFA.",
+        "tipo": "correto",
+        "slot_alvo": "n2",
+        "porque_nao_condiz": "Revogação de sessões e bloqueio de persistência no e-mail pertencem à Etapa 2 (Contenção Técnica).",
+        "consequencia": "Apenas trocar a senha sem revogar tokens mantém o invasor logado exfiltrando e-mails e anexos."
+      },
+      {
+        "id": "ph-c3",
+        "texto": "Restabelecer acesso seguro dos colaboradores com autenticação forte e auditar acessos a pastas compartilhadas com dados de clientes.",
+        "tipo": "correto",
+        "slot_alvo": "n3",
+        "porque_nao_condiz": "A retomada controlada e auditoria de acessos pós-contenção pertencem à Etapa 3.",
+        "consequencia": "Liberar contas sem auditar acessos impede estimar o volume real de dados pessoais expostos."
+      },
+      {
+        "id": "ph-c4",
+        "texto": "Reunir Comitê de Crise com TI, RH, Jurídico e DPO para consolidar a lista de titulares e credenciais comprometidas.",
+        "tipo": "correto",
+        "slot_alvo": "n4",
+        "porque_nao_condiz": "A coordenação multidisciplinar para consolidar impactos ocorre na Etapa 4 (Comitê de Crise).",
+        "consequencia": "Comunicação desencontrada com colaboradores e clientes aumenta o risco de fraudes secundárias (BEC)."
+      },
+      {
+        "id": "ph-c5",
+        "texto": "Enquadrar com o DPO sob o Art. 5º da Res. 15/2024: comprometimento de credenciais de autenticação em larga escala gera risco relevante.",
+        "tipo": "correto",
+        "slot_alvo": "dlgpd",
+        "porque_nao_condiz": "A classificação legal de risco relevante é o ponto de decisão entre 5A e 5B.",
+        "consequencia": "Subestimar comprometimento de credenciais descumpre critério expresso da Res. CD/ANPD nº 15/2024."
+      },
+      {
+        "id": "ph-c6",
+        "texto": "Comunicar a ANPD no prazo legal (3 dias úteis / 6 dias EPP) e alertar os titulares afetados sobre medidas de proteção contra fraudes.",
+        "tipo": "correto",
+        "slot_alvo": "n5b",
+        "porque_nao_condiz": "Este card corresponde ao Ramo 5B (Comunicar ANPD e Titulares), obrigatório diante do risco relevante.",
+        "consequencia": "Omitir a comunicação expõe titulares a fraudes de identidade e a organização a sanções da ANPD."
+      },
+      {
+        "id": "ph-d1",
+        "texto": "Apenas enviar um e-mail geral pedindo que os funcionários 'tenham mais cuidado' sem revogar sessões ou exigir troca de senha.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Aviso educativo não encerra sessões já sequestradas nem remove regras de encaminhamento maliciosas.",
+        "consequencia": "O atacante continua lendo e-mails, aplicando golpes financeiros internos e exfiltrando anexos com dados pessoais."
+      },
+      {
+        "id": "ph-d2",
+        "texto": "Classificar o evento como erro exclusivo do usuário e encerrar apenas com registro interno (5A) para evitar exposição.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "A responsabilidade legal perante a ANPD permanece sendo do controlador, e credenciais em larga escala exigem Ramo 5B.",
+        "consequencia": "Violação direta do Art. 48 da LGPD e agravamento de eventual sanção por tentativa de ocultação."
+      },
+      {
+        "id": "ph-d3",
+        "texto": "Excluir permanentemente as caixas de e-mail comprometidas antes de auditar o que foi acessado ou encaminhado.",
+        "tipo": "distrator",
+        "slot_alvo": null,
+        "porque_nao_condiz": "Apagar caixas postais elimina logs de auditoria necessários para identificar quais dados pessoais foram visualizados.",
+        "consequencia": "Impossibilidade de responder aos questionamentos técnicos da ANPD na complementação de 20 dias úteis."
+      }
+    ]
+  }
+]

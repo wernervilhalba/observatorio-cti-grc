@@ -1,0 +1,916 @@
+{
+  "termos": [
+    {
+      "id": "nist-gv",
+      "framework": "NIST",
+      "sigla": "GV",
+      "nome_en": "Govern",
+      "nome_pt": "Governar",
+      "explicacao_didatica": "Função transversal do NIST CSF 2.0 que define estratégia, papéis, apetite a risco e políticas de cibersegurança alinhadas ao negócio.",
+      "onde_aparece": "Gráfico NIST CSF 2.0 no Painel GRC e Comitê de Crise na Sala de Guerra.",
+      "exemplo_pratico": "Aprovar a política de resposta a incidentes e definir quem pode autorizar o desligamento do ERP."
+    },
+    {
+      "id": "nist-id",
+      "framework": "NIST",
+      "sigla": "ID",
+      "nome_en": "Identify",
+      "nome_pt": "Identificar",
+      "explicacao_didatica": "Mapeia ativos críticos, dados pessoais, fornecedores e vulnerabilidades para priorizar o que precisa ser protegido primeiro.",
+      "onde_aparece": "Gráfico NIST CSF 2.0 e análise de vulnerabilidades (CVE/KEV).",
+      "exemplo_pratico": "Manter inventário atualizado de servidores expostos à internet e classificar bases com dados pessoais."
+    },
+    {
+      "id": "nist-pr",
+      "framework": "NIST",
+      "sigla": "PR",
+      "nome_en": "Protect",
+      "nome_pt": "Proteger",
+      "explicacao_didatica": "Reúne salvaguardas preventivas como controle de acesso, MFA, criptografia, gestão de patches e treinamento.",
+      "onde_aparece": "Gráfico NIST CSF 2.0 e controles preventivos dos incidentes.",
+      "exemplo_pratico": "Exigir MFA resistente a phishing em contas administrativas e manter backups imutáveis."
+    },
+    {
+      "id": "nist-de",
+      "framework": "NIST",
+      "sigla": "DE",
+      "nome_en": "Detect",
+      "nome_pt": "Detectar",
+      "explicacao_didatica": "Garante monitoramento contínuo e correlação de alertas para identificar anomalias e invasões rapidamente.",
+      "onde_aparece": "Gráfico NIST CSF 2.0 e Etapa 1 (Detecção & Triagem) da Sala de Guerra.",
+      "exemplo_pratico": "Receber alerta no SIEM/EDR sobre criptografia em massa ou login impossível em conta de diretoria."
+    },
+    {
+      "id": "nist-rs",
+      "framework": "NIST",
+      "sigla": "RS",
+      "nome_en": "Respond",
+      "nome_pt": "Responder",
+      "explicacao_didatica": "Define ações imediatas após a detecção: triagem, contenção, análise forense e comunicação interna e externa.",
+      "onde_aparece": "Etapas 2, 4 e 5B da Sala de Guerra e Desafio Tabletop.",
+      "exemplo_pratico": "Isolar o host comprometido da rede e notificar a ANPD e os titulares dentro do prazo legal."
+    },
+    {
+      "id": "nist-rc",
+      "framework": "NIST",
+      "sigla": "RC",
+      "nome_en": "Recover",
+      "nome_pt": "Recuperar",
+      "explicacao_didatica": "Restaura sistemas e dados com segurança após a contenção, validando integridade antes de voltar à operação normal.",
+      "onde_aparece": "Etapa 3 (Continuidade Operacional) da Sala de Guerra.",
+      "exemplo_pratico": "Restaurar o banco de dados a partir de backup offline validado sem reintroduzir o malware."
+    },
+    {
+      "id": "nist-gv-rm",
+      "framework": "NIST",
+      "sigla": "GV.RM",
+      "nome_en": "Risk Management Strategy",
+      "nome_pt": "Estratégia de Gestão de Riscos",
+      "explicacao_didatica": "Estabelece prioridades, tolerância a risco e critérios de decisão executiva em cibersegurança.",
+      "onde_aparece": "Casos de vazamento e Comitê de Crise.",
+      "exemplo_pratico": "Definir critérios claros para acionar o Comitê de Crise quando há indisponibilidade acima de 4 horas."
+    },
+    {
+      "id": "nist-gv-sc",
+      "framework": "NIST",
+      "sigla": "GV.SC",
+      "nome_en": "Cybersecurity Supply Chain Risk Management",
+      "nome_pt": "Gestão de Riscos da Cadeia de Suprimentos",
+      "explicacao_didatica": "Avalia e monitora riscos introduzidos por fornecedores, bibliotecas de terceiros e prestadores de nuvem.",
+      "onde_aparece": "Casos de cadeia de suprimentos (supply) e Matriz de Situações.",
+      "exemplo_pratico": "Exigir cláusula contratual de notificação de incidentes em até 24h por operadores de dados."
+    },
+    {
+      "id": "nist-id-ra",
+      "framework": "NIST",
+      "sigla": "ID.RA",
+      "nome_en": "Risk Assessment",
+      "nome_pt": "Avaliação de Riscos",
+      "explicacao_didatica": "Identifica vulnerabilidades, ameaças e impactos potenciais para priorizar remediação.",
+      "onde_aparece": "Casos de vulnerabilidades CISA KEV e Zero-Day.",
+      "exemplo_pratico": "Priorizar o patch de uma CVE listada no CISA KEV em até 48 horas."
+    },
+    {
+      "id": "nist-pr-aa",
+      "framework": "NIST",
+      "sigla": "PR.AA",
+      "nome_en": "Identity Management, Authentication, and Access Control",
+      "nome_pt": "Gestão de Identidades, Autenticação e Controle de Acesso",
+      "explicacao_didatica": "Limita o acesso a sistemas e dados apenas a usuários e dispositivos devidamente autenticados e autorizados.",
+      "onde_aparece": "Casos de phishing, credenciais comprometidas e ransomware.",
+      "exemplo_pratico": "Revogar tokens de sessão e aplicar princípio do menor privilégio em contas de serviço."
+    },
+    {
+      "id": "nist-pr-ds",
+      "framework": "NIST",
+      "sigla": "PR.DS",
+      "nome_en": "Data Security",
+      "nome_pt": "Segurança de Dados",
+      "explicacao_didatica": "Protege confidencialidade, integridade e disponibilidade de dados em repouso, em trânsito e em uso.",
+      "onde_aparece": "Casos de vazamento, nuvem e ransomware.",
+      "exemplo_pratico": "Criptografar bancos de dados e bloquear acesso público a buckets de armazenamento."
+    },
+    {
+      "id": "nist-pr-ps",
+      "framework": "NIST",
+      "sigla": "PR.PS",
+      "nome_en": "Platform Security",
+      "nome_pt": "Segurança de Plataformas",
+      "explicacao_didatica": "Assegura hardening, gestão de patches e configuração segura de servidores, endpoints e appliances.",
+      "onde_aparece": "Casos de vulnerabilidade (vuln) e Zero-Day.",
+      "exemplo_pratico": "Aplicar atualização emergencial em gateway VPN vulnerável a execução remota de código."
+    },
+    {
+      "id": "nist-pr-ir",
+      "framework": "NIST",
+      "sigla": "PR.IR",
+      "nome_en": "Technology Infrastructure Resilience",
+      "nome_pt": "Resiliência da Infraestrutura Tecnológica",
+      "explicacao_didatica": "Projeta redes e serviços com redundância, segmentação e proteção contra indisponibilidade.",
+      "onde_aparece": "Casos de DDoS e cadeia de suprimentos.",
+      "exemplo_pratico": "Segmentar a rede corporativa da rede de backups e usar mitigação anti-DDoS."
+    },
+    {
+      "id": "nist-de-cm",
+      "framework": "NIST",
+      "sigla": "DE.CM",
+      "nome_en": "Continuous Monitoring",
+      "nome_pt": "Monitoramento Contínuo",
+      "explicacao_didatica": "Monitora redes, endpoints, logs e identidades em tempo real para detectar atividades maliciosas.",
+      "onde_aparece": "Etapa 1 (Detecção & Triagem) e casos de ransomware/phishing.",
+      "exemplo_pratico": "Alertar automaticamente sobre exclusão de Shadow Copies (vssadmin) em servidores Windows."
+    },
+    {
+      "id": "nist-de-ae",
+      "framework": "NIST",
+      "sigla": "DE.AE",
+      "nome_en": "Adverse Event Analysis",
+      "nome_pt": "Análise de Eventos Adversos",
+      "explicacao_didatica": "Correlaciona eventos e logs para confirmar se um alerta representa incidente real e qual seu escopo.",
+      "onde_aparece": "Triagem inicial e investigação de vazamentos.",
+      "exemplo_pratico": "Confirmar nos logs de egress se houve transferência de arquivos antes da criptografia."
+    },
+    {
+      "id": "nist-rs-ma",
+      "framework": "NIST",
+      "sigla": "RS.MA",
+      "nome_en": "Incident Management",
+      "nome_pt": "Gestão de Incidentes",
+      "explicacao_didatica": "Coordena a abertura do incidente, classificação de severidade e acionamento das equipes responsáveis.",
+      "onde_aparece": "Etapas 1 e 4 da Sala de Guerra.",
+      "exemplo_pratico": "Declarar incidente P1, nomear comandante de incidente e abrir sala de crise."
+    },
+    {
+      "id": "nist-rs-mi",
+      "framework": "NIST",
+      "sigla": "RS.MI",
+      "nome_en": "Incident Mitigation",
+      "nome_pt": "Mitigação de Incidentes",
+      "explicacao_didatica": "Executa contenção e erradicação para impedir propagação lateral e encerrar o acesso do atacante.",
+      "onde_aparece": "Etapa 2 (Contenção Técnica) da Sala de Guerra e Desafio Tabletop.",
+      "exemplo_pratico": "Isolar o servidor infectado na VLAN de quarentena sem desligar a memória volátil necessária à perícia."
+    },
+    {
+      "id": "nist-rs-co",
+      "framework": "NIST",
+      "sigla": "RS.CO",
+      "nome_en": "Incident Response Reporting and Communication",
+      "nome_pt": "Comunicação e Relato de Incidentes",
+      "explicacao_didatica": "Gerencia notificações coordenadas a reguladores (ANPD), titulares, diretoria e parceiros.",
+      "onde_aparece": "Etapa 5B (Comunicar ANPD e Titulares) da Sala de Guerra.",
+      "exemplo_pratico": "Enviar comunicação inicial à ANPD em até 3 dias úteis e orientar titulares afetados."
+    },
+    {
+      "id": "nist-rc-rp",
+      "framework": "NIST",
+      "sigla": "RC.RP",
+      "nome_en": "Incident Recovery Plan Execution",
+      "nome_pt": "Execução do Plano de Recuperação",
+      "explicacao_didatica": "Restaura operações críticas em ordem de prioridade respeitando RTO e RPO acordados.",
+      "onde_aparece": "Etapa 3 (Continuidade Operacional) da Sala de Guerra.",
+      "exemplo_pratico": "Subir ambiente limpo do ERP a partir de backup imutável verificado."
+    },
+    {
+      "id": "mitre-tatica-tecnica",
+      "framework": "MITRE",
+      "sigla": "Tática vs. Técnica",
+      "nome_en": "Tactic vs. Technique",
+      "nome_pt": "Tática vs. Técnica no MITRE ATT&CK",
+      "explicacao_didatica": "Tática é o objetivo do atacante em cada fase (o 'por quê', ex.: Impacto). Técnica é o método usado para atingir esse objetivo (o 'como', ex.: T1486 Criptografia).",
+      "onde_aparece": "Heatmap MITRE ATT&CK e colunas técnicas da tabela de incidentes.",
+      "exemplo_pratico": "Na tática Initial Access, o atacante pode usar a técnica T1566 (Phishing) ou T1190 (Exploração de app público)."
+    },
+    {
+      "id": "mitre-ttp",
+      "framework": "MITRE",
+      "sigla": "TTP",
+      "nome_en": "Tactics, Techniques, and Procedures",
+      "nome_pt": "Táticas, Técnicas e Procedimentos",
+      "explicacao_didatica": "Descreve o padrão de comportamento de um ator de ameaça, muito mais estável e útil para defesa do que IPs ou hashes isolados.",
+      "onde_aparece": "Análise CTI dos casos e correlação com controles NIST/COBIT.",
+      "exemplo_pratico": "Mapear as TTPs de um grupo de ransomware para criar regras de detecção duradouras no EDR."
+    },
+    {
+      "id": "mitre-recon",
+      "framework": "MITRE",
+      "sigla": "Reconnaissance",
+      "nome_en": "Reconnaissance",
+      "nome_pt": "Reconhecimento",
+      "explicacao_didatica": "Coleta prévia de informações sobre alvos, domínios, funcionários e serviços expostos antes do ataque.",
+      "onde_aparece": "Heatmap MITRE ATT&CK no Painel GRC.",
+      "exemplo_pratico": "Varredura de portas e coleta de e-mails corporativos em redes sociais para spearphishing."
+    },
+    {
+      "id": "mitre-initial-access",
+      "framework": "MITRE",
+      "sigla": "Initial Access",
+      "nome_en": "Initial Access",
+      "nome_pt": "Acesso Inicial",
+      "explicacao_didatica": "Porta de entrada utilizada pelo invasor para entrar no ambiente da organização.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e quase todos os vetores do observatório.",
+      "exemplo_pratico": "Explorar uma falha em VPN corporativa (T1190) ou enviar e-mail de phishing (T1566)."
+    },
+    {
+      "id": "mitre-execution",
+      "framework": "MITRE",
+      "sigla": "Execution",
+      "nome_en": "Execution",
+      "nome_pt": "Execução",
+      "explicacao_didatica": "Execução de código malicioso controlado pelo adversário em sistemas locais ou remotos.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e casos de vulnerabilidade/ransomware.",
+      "exemplo_pratico": "Rodar scripts PowerShell ofuscados (T1059) após explorar um servidor web."
+    },
+    {
+      "id": "mitre-persistence",
+      "framework": "MITRE",
+      "sigla": "Persistence",
+      "nome_en": "Persistence",
+      "nome_pt": "Persistência",
+      "explicacao_didatica": "Mecanismos para manter acesso contínuo mesmo após reinicializações ou troca de senhas.",
+      "onde_aparece": "Heatmap MITRE ATT&CK.",
+      "exemplo_pratico": "Criar conta oculta de administrador ou tarefa agendada maliciosa."
+    },
+    {
+      "id": "mitre-priv-esc",
+      "framework": "MITRE",
+      "sigla": "Privilege Escalation",
+      "nome_en": "Privilege Escalation",
+      "nome_pt": "Escalação de Privilégios",
+      "explicacao_didatica": "Obtenção de permissões mais elevadas (ex.: SYSTEM ou Domain Admin) a partir de um acesso comum.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e casos de vulnerabilidades críticas.",
+      "exemplo_pratico": "Explorar falha local do sistema operacional (T1068) para virar administrador."
+    },
+    {
+      "id": "mitre-def-evasion",
+      "framework": "MITRE",
+      "sigla": "Defense Evasion",
+      "nome_en": "Defense Evasion",
+      "nome_pt": "Evasão de Defesas",
+      "explicacao_didatica": "Técnicas para evitar detecção por antivírus, EDR, firewall ou analistas de SOC.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e ataques de ransomware.",
+      "exemplo_pratico": "Desativar logs de auditoria ou usar binários legítimos do sistema (LOLBins)."
+    },
+    {
+      "id": "mitre-cred-access",
+      "framework": "MITRE",
+      "sigla": "Credential Access",
+      "nome_en": "Credential Access",
+      "nome_pt": "Acesso a Credenciais",
+      "explicacao_didatica": "Roubo de senhas, hashes ou tokens de autenticação para se passar por usuários legítimos.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e casos de phishing/vazamento.",
+      "exemplo_pratico": "Força bruta contra portal de acesso remoto (T1110) ou captura de cookies de sessão."
+    },
+    {
+      "id": "mitre-lat-move",
+      "framework": "MITRE",
+      "sigla": "Lateral Movement",
+      "nome_en": "Lateral Movement",
+      "nome_pt": "Movimentação Lateral",
+      "explicacao_didatica": "Deslocamento do atacante por outros servidores e estações da rede interna após a invasão inicial.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e propagação de ransomware.",
+      "exemplo_pratico": "Usar RDP ou SMB com credenciais roubadas para alcançar o controlador de domínio."
+    },
+    {
+      "id": "mitre-collection",
+      "framework": "MITRE",
+      "sigla": "Collection",
+      "nome_en": "Collection",
+      "nome_pt": "Coleta",
+      "explicacao_didatica": "Reunião e empacotamento de arquivos, bancos de dados e documentos sensíveis antes da exfiltração.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e casos de vazamento.",
+      "exemplo_pratico": "Acessar repositórios em nuvem (T1530) e compactar planilhas de clientes."
+    },
+    {
+      "id": "mitre-exfiltration",
+      "framework": "MITRE",
+      "sigla": "Exfiltration",
+      "nome_en": "Exfiltration",
+      "nome_pt": "Exfiltração",
+      "explicacao_didatica": "Envio dos dados coletados para fora da rede da vítima, gerando risco direto de vazamento LGPD.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e casos de dupla extorsão/vazamento.",
+      "exemplo_pratico": "Transferir gigabytes de dados para um serviço de nuvem externo (T1567)."
+    },
+    {
+      "id": "mitre-impact",
+      "framework": "MITRE",
+      "sigla": "Impact",
+      "nome_en": "Impact",
+      "nome_pt": "Impacto",
+      "explicacao_didatica": "Ações que comprometem disponibilidade ou integridade dos sistemas e dados da organização.",
+      "onde_aparece": "Heatmap MITRE ATT&CK e casos de ransomware/DDoS.",
+      "exemplo_pratico": "Criptografar servidores críticos (T1486) e apagar backups locais (T1490)."
+    },
+    {
+      "id": "mitre-t1190",
+      "framework": "MITRE",
+      "sigla": "T1190",
+      "nome_en": "Exploit Public-Facing Application",
+      "nome_pt": "Exploração de Aplicação Exposta à Internet",
+      "explicacao_didatica": "Exploração de vulnerabilidade em serviço acessível publicamente (VPN, portal web, API, firewall).",
+      "onde_aparece": "Casos de vulnerabilidades CISA KEV e Zero-Day.",
+      "exemplo_pratico": "Explorar falha crítica em appliance VPN sem patch para executar código remoto."
+    },
+    {
+      "id": "mitre-t1566",
+      "framework": "MITRE",
+      "sigla": "T1566",
+      "nome_en": "Phishing",
+      "nome_pt": "Phishing",
+      "explicacao_didatica": "Envio de mensagens enganosas com links ou anexos maliciosos para roubar credenciais ou instalar malware.",
+      "onde_aparece": "Casos de phishing e Desafio Tabletop.",
+      "exemplo_pratico": "E-mail falso de atualização do RH direcionando para página clonada do Microsoft 365."
+    },
+    {
+      "id": "mitre-t1059",
+      "framework": "MITRE",
+      "sigla": "T1059",
+      "nome_en": "Command and Scripting Interpreter",
+      "nome_pt": "Interpretador de Comandos e Scripts",
+      "explicacao_didatica": "Uso de PowerShell, Bash, Python ou CMD para executar cargas maliciosas sem depender de executáveis tradicionais.",
+      "onde_aparece": "Casos de vulnerabilidade e pós-exploração.",
+      "exemplo_pratico": "Executar comando PowerShell codificado em Base64 para baixar payload de ransomware."
+    },
+    {
+      "id": "mitre-t1078",
+      "framework": "MITRE",
+      "sigla": "T1078",
+      "nome_en": "Valid Accounts",
+      "nome_pt": "Contas Válidas",
+      "explicacao_didatica": "Uso de credenciais legítimas obtidas via phishing, vazamento ou compra em fóruns para acessar sistemas.",
+      "onde_aparece": "Casos de phishing, vazamento e ransomware.",
+      "exemplo_pratico": "Fazer login na VPN corporativa usando usuário e senha vazados de um colaborador sem MFA."
+    },
+    {
+      "id": "mitre-t1068",
+      "framework": "MITRE",
+      "sigla": "T1068",
+      "nome_en": "Exploitation for Privilege Escalation",
+      "nome_pt": "Exploração para Escalação de Privilégios",
+      "explicacao_didatica": "Uso de falha de software local para elevar permissões de usuário comum para administrador/root.",
+      "onde_aparece": "Casos de vulnerabilidade crítica.",
+      "exemplo_pratico": "Explorar CVE no kernel Linux para obter privilégios de root no servidor de banco de dados."
+    },
+    {
+      "id": "mitre-t1110",
+      "framework": "MITRE",
+      "sigla": "T1110",
+      "nome_en": "Brute Force",
+      "nome_pt": "Força Bruta",
+      "explicacao_didatica": "Tentativas automatizadas de adivinhar senhas ou reutilizar credenciais vazadas (credential stuffing / password spraying).",
+      "onde_aparece": "Casos de phishing e comprometimento de credenciais.",
+      "exemplo_pratico": "Testar a mesma senha comum em milhares de contas corporativas sem bloqueio por tentativas."
+    },
+    {
+      "id": "mitre-t1486",
+      "framework": "MITRE",
+      "sigla": "T1486",
+      "nome_en": "Data Encrypted for Impact",
+      "nome_pt": "Dados Criptografados para Impacto",
+      "explicacao_didatica": "Técnica central do ransomware: criptografa arquivos e servidores para paralisar a operação e exigir resgate.",
+      "onde_aparece": "Casos de ransomware e Sala de Guerra.",
+      "exemplo_pratico": "Criptografia dos discos do servidor ERP acompanhada de nota de resgate."
+    },
+    {
+      "id": "mitre-t1490",
+      "framework": "MITRE",
+      "sigla": "T1490",
+      "nome_en": "Inhibit System Recovery",
+      "nome_pt": "Inibir Recuperação do Sistema",
+      "explicacao_didatica": "Exclusão de backups locais, snapshots e Shadow Copies para impedir restauração sem pagar resgate.",
+      "onde_aparece": "Casos de ransomware.",
+      "exemplo_pratico": "Executar 'vssadmin delete shadows /all /quiet' antes de iniciar a criptografia."
+    },
+    {
+      "id": "mitre-t1530",
+      "framework": "MITRE",
+      "sigla": "T1530",
+      "nome_en": "Data from Cloud Storage",
+      "nome_pt": "Dados de Armazenamento em Nuvem",
+      "explicacao_didatica": "Acesso indevido a buckets S3, blobs ou repositórios em nuvem mal configurados ou com chaves vazadas.",
+      "onde_aparece": "Casos de vazamento em nuvem.",
+      "exemplo_pratico": "Baixar documentos digitalizados de clientes de um bucket exposto publicamente."
+    },
+    {
+      "id": "mitre-t1567",
+      "framework": "MITRE",
+      "sigla": "T1567",
+      "nome_en": "Exfiltration Over Web Service",
+      "nome_pt": "Exfiltração via Serviço Web",
+      "explicacao_didatica": "Uso de serviços legítimos na nuvem (MEGA, Rclone, storage externo) para retirar dados sem disparar alertas simples.",
+      "onde_aparece": "Casos de vazamento e ransomware com dupla extorsão.",
+      "exemplo_pratico": "Sincronizar pasta financeira para conta externa via Rclone durante a madrugada."
+    },
+    {
+      "id": "mitre-t1195",
+      "framework": "MITRE",
+      "sigla": "T1195",
+      "nome_en": "Supply Chain Compromise",
+      "nome_pt": "Comprometimento da Cadeia de Suprimentos",
+      "explicacao_didatica": "Inserção de código malicioso em software, atualização ou biblioteca distribuída por fornecedor confiável.",
+      "onde_aparece": "Casos de cadeia de suprimentos (supply).",
+      "exemplo_pratico": "Atualização legítima de um pacote NPM ou software de monitoramento contaminada com backdoor."
+    },
+    {
+      "id": "mitre-t1199",
+      "framework": "MITRE",
+      "sigla": "T1199",
+      "nome_en": "Trusted Relationship",
+      "nome_pt": "Relação de Confiança",
+      "explicacao_didatica": "Abuso de acessos remotos ou integrações mantidas por terceiros e prestadores de serviço.",
+      "onde_aparece": "Casos de cadeia de suprimentos (supply).",
+      "exemplo_pratico": "Invasor compromete consultoria terceirizada e usa a VPN dela para entrar no cliente final."
+    },
+    {
+      "id": "mitre-t1498",
+      "framework": "MITRE",
+      "sigla": "T1498",
+      "nome_en": "Network Denial of Service",
+      "nome_pt": "Negação de Serviço de Rede (DDoS)",
+      "explicacao_didatica": "Sobrecarga intencional de largura de banda ou recursos de rede para tirar serviços críticos do ar.",
+      "onde_aparece": "Casos de cadeia de suprimentos / DDoS.",
+      "exemplo_pratico": "Ataque volumétrico contra portal público de atendimento impedindo acesso de cidadãos."
+    },
+    {
+      "id": "cobit-edm",
+      "framework": "COBIT",
+      "sigla": "EDM",
+      "nome_en": "Evaluate, Direct and Monitor",
+      "nome_pt": "Avaliar, Dirigir e Monitorar",
+      "explicacao_didatica": "Domínio de Governança do COBIT 2019: define responsabilidades da alta direção e do conselho.",
+      "onde_aparece": "Gráfico COBIT 2019 no Painel GRC e Comitê de Crise.",
+      "exemplo_pratico": "O conselho define o apetite a risco cibernético e cobra prestação de contas da diretoria."
+    },
+    {
+      "id": "cobit-apo",
+      "framework": "COBIT",
+      "sigla": "APO",
+      "nome_en": "Align, Plan and Organize",
+      "nome_pt": "Alinhar, Planejar e Organizar",
+      "explicacao_didatica": "Domínio de Gestão focado em estratégia, riscos, segurança da informação, fornecedores e dados.",
+      "onde_aparece": "Gráfico COBIT 2019 e controles de governança dos incidentes.",
+      "exemplo_pratico": "Estruturar o sistema de gestão de segurança da informação (APO13) e gestão de fornecedores (APO10)."
+    },
+    {
+      "id": "cobit-bai",
+      "framework": "COBIT",
+      "sigla": "BAI",
+      "nome_en": "Build, Acquire and Implement",
+      "nome_pt": "Construir, Adquirir e Implementar",
+      "explicacao_didatica": "Domínio de Gestão responsável por mudanças, patches, configuração e entrega de soluções seguras.",
+      "onde_aparece": "Casos de vulnerabilidade (BAI06/BAI10).",
+      "exemplo_pratico": "Executar mudança emergencial controlada para aplicar correção de Zero-Day."
+    },
+    {
+      "id": "cobit-dss",
+      "framework": "COBIT",
+      "sigla": "DSS",
+      "nome_en": "Deliver, Service and Support",
+      "nome_pt": "Entregar, Servir e Suportar",
+      "explicacao_didatica": "Domínio operacional que cobre resposta a incidentes, continuidade de negócios e serviços de segurança.",
+      "onde_aparece": "Etapas operacionais da Sala de Guerra (DSS02, DSS04, DSS05).",
+      "exemplo_pratico": "Acionar o plano de continuidade (DSS04) e isolar servidores comprometidos (DSS05)."
+    },
+    {
+      "id": "cobit-mea",
+      "framework": "COBIT",
+      "sigla": "MEA",
+      "nome_en": "Monitor, Evaluate and Assess",
+      "nome_pt": "Monitorar, Avaliar e Medir",
+      "explicacao_didatica": "Domínio focado em auditoria, controle interno e conformidade com leis como a LGPD.",
+      "onde_aparece": "Auditoria SHA-256 e conformidade LGPD/ANPD (MEA02, MEA03).",
+      "exemplo_pratico": "Verificar evidências de cumprimento dos prazos da Resolução CD/ANPD nº 15/2024."
+    },
+    {
+      "id": "cobit-edm03",
+      "framework": "COBIT",
+      "sigla": "EDM03",
+      "nome_en": "Ensured Risk Optimization",
+      "nome_pt": "Garantir a Otimização de Riscos",
+      "explicacao_didatica": "Assegura que o risco cibernético da organização não exceda o apetite definido pela alta direção.",
+      "onde_aparece": "Comitê de Crise e casos de vazamento/supply.",
+      "exemplo_pratico": "Diretoria autoriza orçamento emergencial de resposta forense e comunicação pública."
+    },
+    {
+      "id": "cobit-apo10",
+      "framework": "COBIT",
+      "sigla": "APO10",
+      "nome_en": "Managed Vendors",
+      "nome_pt": "Gerenciar Fornecedores",
+      "explicacao_didatica": "Gerencia contratos, SLAs e riscos de segurança relacionados a fornecedores e operadores de dados.",
+      "onde_aparece": "Casos de cadeia de suprimentos (supply).",
+      "exemplo_pratico": "Auditar a postura de segurança de um provedor SaaS que processa dados de clientes."
+    },
+    {
+      "id": "cobit-apo12",
+      "framework": "COBIT",
+      "sigla": "APO12",
+      "nome_en": "Managed Risk",
+      "nome_pt": "Gerenciar Riscos",
+      "explicacao_didatica": "Identifica, avalia e reduz continuamente riscos de TI alinhados ao negócio.",
+      "onde_aparece": "Casos de ransomware, vulnerabilidades e cadeia de suprimentos.",
+      "exemplo_pratico": "Atualizar a matriz de riscos corporativos após nova CVE crítica em sistema financeiro."
+    },
+    {
+      "id": "cobit-apo13",
+      "framework": "COBIT",
+      "sigla": "APO13",
+      "nome_en": "Managed Security",
+      "nome_pt": "Gerenciar Segurança",
+      "explicacao_didatica": "Mantém o Sistema de Gestão de Segurança da Informação (SGSI), políticas e governança de controles.",
+      "onde_aparece": "Casos de ransomware e phishing.",
+      "exemplo_pratico": "Estabelecer política obrigatória de MFA e revisão periódica de privilégios."
+    },
+    {
+      "id": "cobit-apo14",
+      "framework": "COBIT",
+      "sigla": "APO14",
+      "nome_en": "Managed Data",
+      "nome_pt": "Gerenciar Dados",
+      "explicacao_didatica": "Governa o ciclo de vida, classificação, qualidade e proteção dos ativos de dados.",
+      "onde_aparece": "Casos de vazamento e avaliação de impacto LGPD.",
+      "exemplo_pratico": "Saber exatamente quais tabelas contêm CPF, saúde ou dados bancários durante um vazamento."
+    },
+    {
+      "id": "cobit-bai06",
+      "framework": "COBIT",
+      "sigla": "BAI06",
+      "nome_en": "Managed IT Changes",
+      "nome_pt": "Gerenciar Mudanças de TI",
+      "explicacao_didatica": "Controla mudanças normais e emergenciais em produção para aplicar patches sem quebrar serviços.",
+      "onde_aparece": "Casos de vulnerabilidade (vuln) e Zero-Day.",
+      "exemplo_pratico": "Executar rito de mudança emergencial para corrigir CVE crítica em menos de 24h."
+    },
+    {
+      "id": "cobit-bai10",
+      "framework": "COBIT",
+      "sigla": "BAI10",
+      "nome_en": "Managed Configuration",
+      "nome_pt": "Gerenciar Configuração",
+      "explicacao_didatica": "Mantém inventário confiável de ativos, versões e linhas de base de configuração.",
+      "onde_aparece": "Casos de vulnerabilidade (vuln).",
+      "exemplo_pratico": "Consultar a CMDB para descobrir em minutos quais servidores rodam a versão vulnerável."
+    },
+    {
+      "id": "cobit-dss02",
+      "framework": "COBIT",
+      "sigla": "DSS02",
+      "nome_en": "Managed Service Requests and Incidents",
+      "nome_pt": "Gerenciar Requisições de Serviço e Incidentes",
+      "explicacao_didatica": "Registra, classifica, prioriza e coordena a resolução de incidentes de TI e segurança.",
+      "onde_aparece": "Etapa 1 (Detecção & Triagem) e casos de phishing.",
+      "exemplo_pratico": "Abrir chamado crítico de incidente e escalar imediatamente para o CSIRT."
+    },
+    {
+      "id": "cobit-dss04",
+      "framework": "COBIT",
+      "sigla": "DSS04",
+      "nome_en": "Managed Continuity",
+      "nome_pt": "Gerenciar Continuidade",
+      "explicacao_didatica": "Garante planos de continuidade (PCN) e recuperação de desastres (DRP) testados periodicamente.",
+      "onde_aparece": "Etapa 3 (Continuidade Operacional) e casos de ransomware/DDoS.",
+      "exemplo_pratico": "Acionar site contingente e validar restauração de backups offline dentro do RTO."
+    },
+    {
+      "id": "cobit-dss05",
+      "framework": "COBIT",
+      "sigla": "DSS05",
+      "nome_en": "Managed Security Services",
+      "nome_pt": "Gerenciar Serviços de Segurança",
+      "explicacao_didatica": "Opera controles técnicos de proteção contra malware, rede, identidade e monitoramento de segurança.",
+      "onde_aparece": "Etapa 2 (Contenção Técnica) e quase todos os vetores.",
+      "exemplo_pratico": "Bloquear IoCs no firewall, isolar endpoints no EDR e revogar sessões comprometidas."
+    },
+    {
+      "id": "cobit-mea02",
+      "framework": "COBIT",
+      "sigla": "MEA02",
+      "nome_en": "Managed System of Internal Control",
+      "nome_pt": "Gerenciar Sistema de Controle Interno",
+      "explicacao_didatica": "Avalia continuamente se os controles de segurança e governança estão funcionando na prática.",
+      "onde_aparece": "Casos de phishing e lições aprendidas pós-incidente.",
+      "exemplo_pratico": "Auditar após o incidente se todas as contas privilegiadas realmente possuem MFA ativo."
+    },
+    {
+      "id": "cobit-mea03",
+      "framework": "COBIT",
+      "sigla": "MEA03",
+      "nome_en": "Managed Compliance with External Requirements",
+      "nome_pt": "Gerenciar Conformidade com Requisitos Externos",
+      "explicacao_didatica": "Garante aderência a leis, regulações e prazos oficiais, como a LGPD e resoluções da ANPD.",
+      "onde_aparece": "Etapas Decisão LGPD, 5A e 5B da Sala de Guerra.",
+      "exemplo_pratico": "Documentar o incidente por 5 anos ou comunicar a ANPD dentro dos 3 dias úteis."
+    },
+    {
+      "id": "cobit-maturidade",
+      "framework": "COBIT",
+      "sigla": "Maturidade 0–5",
+      "nome_en": "COBIT Capability / Maturity Levels (0-5)",
+      "nome_pt": "Escala de Maturidade COBIT (0 a 5)",
+      "explicacao_didatica": "0 Incompleto (sem processo); 1 Inicial/Ad-hoc (reativo); 2 Gerenciado (planejado localmente); 3 Definido (padronizado na organização); 4 Quantitativamente Gerenciado (medido por métricas); 5 Otimizado (melhoria contínua).",
+      "onde_aparece": "Slider de Maturidade COBIT na Aba 2 (Sala de Guerra).",
+      "exemplo_pratico": "Uma empresa no nível 1 demora dias para descobrir o escopo; no nível 4 tem playbooks e métricas de MTTR."
+    },
+    {
+      "id": "lgpd-dado-pessoal",
+      "framework": "LGPD",
+      "sigla": "Dado Pessoal",
+      "nome_en": "Personal Data",
+      "nome_pt": "Dado Pessoal (Art. 5º, I, LGPD)",
+      "explicacao_didatica": "Informação relacionada a pessoa natural identificada ou identificável (ex.: nome, CPF, e-mail, IP associado a usuário).",
+      "onde_aparece": "Decisão LGPD na Sala de Guerra e Desafio Tabletop.",
+      "exemplo_pratico": "Base de cadastro de clientes com nome completo, CPF, telefone e endereço."
+    },
+    {
+      "id": "lgpd-dado-sensivel",
+      "framework": "LGPD",
+      "sigla": "Dado Sensível",
+      "nome_en": "Sensitive Personal Data",
+      "nome_pt": "Dado Pessoal Sensível (Art. 5º, II, LGPD)",
+      "explicacao_didatica": "Dado sobre origem racial/étnica, convicção religiosa, opinião política, saúde, vida sexual, dado genético ou biométrico.",
+      "onde_aparece": "Avaliação de risco relevante (Art. 5º Res. 15/2024).",
+      "exemplo_pratico": "Prontuários médicos ou templates biométricos vazados agravam o risco aos titulares."
+    },
+    {
+      "id": "lgpd-titular",
+      "framework": "LGPD",
+      "sigla": "Titular",
+      "nome_en": "Data Subject",
+      "nome_pt": "Titular dos Dados",
+      "explicacao_didatica": "Pessoa natural a quem se referem os dados pessoais objeto de tratamento.",
+      "onde_aparece": "Etapa 5B (Comunicar ANPD e Titulares).",
+      "exemplo_pratico": "Cliente ou colaborador cujos dados foram expostos e que deve receber orientação clara."
+    },
+    {
+      "id": "lgpd-controlador",
+      "framework": "LGPD",
+      "sigla": "Controlador",
+      "nome_en": "Data Controller",
+      "nome_pt": "Controlador",
+      "explicacao_didatica": "Pessoa natural ou jurídica a quem competem as decisões referentes ao tratamento de dados pessoais e a obrigação legal de comunicar incidentes à ANPD.",
+      "onde_aparece": "Decisão LGPD e Art. 42/48.",
+      "exemplo_pratico": "A empresa dona da base de clientes que decide finalidade e meios do tratamento."
+    },
+    {
+      "id": "lgpd-operador",
+      "framework": "LGPD",
+      "sigla": "Operador",
+      "nome_en": "Data Processor",
+      "nome_pt": "Operador",
+      "explicacao_didatica": "Quem realiza o tratamento de dados pessoais em nome do controlador (ex.: provedor de nuvem ou folha de pagamento).",
+      "onde_aparece": "Incidentes de cadeia de suprimentos e Art. 42.",
+      "exemplo_pratico": "Fornecedor de ERP SaaS que sofre invasão deve notificar imediatamente o controlador."
+    },
+    {
+      "id": "lgpd-dpo",
+      "framework": "LGPD",
+      "sigla": "Encarregado (DPO)",
+      "nome_en": "Data Protection Officer",
+      "nome_pt": "Encarregado pelo Tratamento de Dados Pessoais",
+      "explicacao_didatica": "Canal de comunicação entre o controlador, os titulares dos dados e a ANPD, orientando a conformidade em incidentes.",
+      "onde_aparece": "Comitê de Crise, Decisão LGPD e aviso legal das Abas 2 e 3.",
+      "exemplo_pratico": "O DPO conduz a avaliação formal de risco relevante e protocola a comunicação na ANPD."
+    },
+    {
+      "id": "lgpd-anpd",
+      "framework": "LGPD",
+      "sigla": "ANPD",
+      "nome_en": "National Data Protection Authority (Brazil)",
+      "nome_pt": "Autoridade Nacional de Proteção de Dados",
+      "explicacao_didatica": "Órgão federal responsável por zelar, fiscalizar e regulamentar a proteção de dados pessoais no Brasil.",
+      "onde_aparece": "Termômetro de Prazo ANPD e Etapa 5B.",
+      "exemplo_pratico": "Recebe a comunicação oficial de incidentes de segurança conforme a Resolução CD/ANPD nº 15/2024."
+    },
+    {
+      "id": "lgpd-incidente",
+      "framework": "LGPD",
+      "sigla": "Incidente de Dados",
+      "nome_en": "Personal Data Security Incident",
+      "nome_pt": "Incidente de Segurança com Dados Pessoais",
+      "explicacao_didatica": "Qualquer evento adverso confirmado relacionado à violação de confidencialidade, integridade ou disponibilidade de dados pessoais.",
+      "onde_aparece": "Decisão LGPD na Sala de Guerra.",
+      "exemplo_pratico": "Acesso não autorizado, vazamento público ou criptografia por ransomware de base com dados pessoais."
+    },
+    {
+      "id": "lgpd-risco-relevante",
+      "framework": "LGPD",
+      "sigla": "Risco Relevante",
+      "nome_en": "Relevant Risk or Damage (Res. 15/2024 Art. 5)",
+      "nome_pt": "Risco ou Dano Relevante (Art. 5º Res. 15/2024)",
+      "explicacao_didatica": "Critério da Res. CD/ANPD nº 15/2024 que exige comunicação quando o incidente pode afetar significativamente interesses/direitos dos titulares E envolve dados sensíveis, crianças/adolescentes/idosos, dados financeiros, credenciais, larga escala ou dados protegidos por sigilo.",
+      "onde_aparece": "Decisão LGPD (Ramo 5A vs. 5B).",
+      "exemplo_pratico": "Vazamento de credenciais ou dados financeiros em larga escala caracteriza risco relevante (Ramo 5B)."
+    },
+    {
+      "id": "lgpd-art42",
+      "framework": "LGPD",
+      "sigla": "Art. 42 LGPD",
+      "nome_en": "LGPD Article 42 (Liability)",
+      "nome_pt": "Art. 42 — Responsabilidade de Controlador e Operador",
+      "explicacao_didatica": "Estabelece a obrigação de reparar danos patrimoniais, morais, individuais ou coletivos causados em violação à legislação de proteção de dados.",
+      "onde_aparece": "Análise jurídica de consequências no Desafio Tabletop.",
+      "exemplo_pratico": "Omissão na contenção ou ocultação de vazamento eleva o risco de responsabilização civil."
+    },
+    {
+      "id": "lgpd-art46",
+      "framework": "LGPD",
+      "sigla": "Art. 46 LGPD",
+      "nome_en": "LGPD Article 46 (Security Measures)",
+      "nome_pt": "Art. 46 — Medidas de Segurança, Técnicas e Administrativas",
+      "explicacao_didatica": "Obriga agentes de tratamento a adotar medidas de segurança aptas a proteger dados pessoais contra acessos não autorizados e situações ilícitas.",
+      "onde_aparece": "Relação entre controles técnicos (NIST/COBIT) e conformidade legal.",
+      "exemplo_pratico": "Manter MFA, criptografia e logs demonstra diligência sob o Art. 46."
+    },
+    {
+      "id": "lgpd-art48",
+      "framework": "LGPD",
+      "sigla": "Art. 48 LGPD",
+      "nome_en": "LGPD Article 48 (Breach Notification)",
+      "nome_pt": "Art. 48 — Comunicação de Incidente à ANPD e aos Titulares",
+      "explicacao_didatica": "Determina que o controlador deve comunicar à ANPD e ao titular a ocorrência de incidente que possa acarretar risco ou dano relevante.",
+      "onde_aparece": "Sala de Guerra, Desafio Tabletop e aviso legal.",
+      "exemplo_pratico": "Notificar ANPD e titulares descrevendo natureza dos dados, riscos e medidas de mitigação."
+    },
+    {
+      "id": "lgpd-prazo-3-6",
+      "framework": "LGPD",
+      "sigla": "Prazo 3 / 6 dias úteis",
+      "nome_en": "3 / 6 Business Days Notification Deadline",
+      "nome_pt": "Prazo de Comunicação (3 dias úteis / 6 dias úteis EPP)",
+      "explicacao_didatica": "Pela Res. CD/ANPD nº 15/2024, o prazo é de 3 dias úteis a partir da ciência do incidente. Agentes de pequeno porte (Res. 2/2022) têm prazo em dobro: 6 dias úteis.",
+      "onde_aparece": "Termômetro de Prazo ANPD na Sala de Guerra e Desafio Tabletop.",
+      "exemplo_pratico": "Se a ciência ocorreu na segunda-feira, a regra geral exige comunicação até quinta-feira."
+    },
+    {
+      "id": "lgpd-prazo-20",
+      "framework": "LGPD",
+      "sigla": "Prazo 20 dias úteis",
+      "nome_en": "20 Business Days Complementary Information",
+      "nome_pt": "Prazo Complementar (20 dias úteis)",
+      "explicacao_didatica": "Permite complementar informações técnicas e forenses em até 20 dias úteis após a comunicação inicial quando nem todos os fatos estavam disponíveis.",
+      "onde_aparece": "Orientações da Etapa 5B.",
+      "exemplo_pratico": "Enviar relatório forense definitivo e contagem final de titulares na complementação."
+    },
+    {
+      "id": "lgpd-registro-5-anos",
+      "framework": "LGPD",
+      "sigla": "Registro 5 anos",
+      "nome_en": "5-Year Internal Incident Record (Art. 10 Res. 15/2024)",
+      "nome_pt": "Registro Interno por 5 Anos (Art. 10 Res. 15/2024)",
+      "explicacao_didatica": "Mesmo quando o incidente não exige comunicação à ANPD, o controlador deve manter registro interno documentado por no mínimo 5 anos.",
+      "onde_aparece": "Etapa 5A (Registro Interno 5 anos) na Sala de Guerra e Desafio Tabletop.",
+      "exemplo_pratico": "Arquivar ata técnica, justificativa de ausência de risco relevante e evidências de contenção."
+    },
+    {
+      "id": "cti-cve",
+      "framework": "CTI",
+      "sigla": "CVE",
+      "nome_en": "Common Vulnerabilities and Exposures",
+      "nome_pt": "Identificador Padrão de Vulnerabilidades",
+      "explicacao_didatica": "Código único internacional (ex.: CVE-2024-3400) usado para catalogar falhas de segurança conhecidas em softwares e hardwares.",
+      "onde_aparece": "Tabela de casos e coletor CISA KEV/RSS.",
+      "exemplo_pratico": "Usar o número da CVE para confirmar se o patch do fabricante já foi aplicado."
+    },
+    {
+      "id": "cti-cisa-kev",
+      "framework": "CTI",
+      "sigla": "CISA KEV",
+      "nome_en": "Known Exploited Vulnerabilities Catalog",
+      "nome_pt": "Catálogo de Vulnerabilidades Ativamente Exploradas (CISA)",
+      "explicacao_didatica": "Lista mantida pela CISA (EUA) com CVEs que possuem evidência comprovada de exploração ativa no mundo real.",
+      "onde_aparece": "Selo de destaque no Painel GRC e coletor automático.",
+      "exemplo_pratico": "Tratar qualquer CVE presente no CISA KEV como prioridade máxima de correção."
+    },
+    {
+      "id": "cti-ioc",
+      "framework": "CTI",
+      "sigla": "IoC",
+      "nome_en": "Indicator of Compromise",
+      "nome_pt": "Indicador de Comprometimento",
+      "explicacao_didatica": "Evidência técnica de invasão, como endereço IP malicioso, domínio C2, hash de arquivo ou chave de registro.",
+      "onde_aparece": "Contenção técnica na Sala de Guerra.",
+      "exemplo_pratico": "Bloquear domínios de comando e controle (C2) no firewall e buscar hashes no EDR."
+    },
+    {
+      "id": "cti-leak-site",
+      "framework": "CTI",
+      "sigla": "Ransomware Leak Site",
+      "nome_en": "Ransomware Data Leak Site (DLS)",
+      "nome_pt": "Site de Vazamento de Grupos de Ransomware",
+      "explicacao_didatica": "Portal na dark web onde grupos criminosos publicam nomes de vítimas e amostras de dados roubados para pressionar o pagamento de resgate.",
+      "onde_aparece": "Coleta via Ransomware.live e casos de dupla extorsão.",
+      "exemplo_pratico": "Detectar a publicação de uma organização no Ransomware.live confirma exposição pública."
+    },
+    {
+      "id": "cti-rto",
+      "framework": "CTI",
+      "sigla": "RTO",
+      "nome_en": "Recovery Time Objective",
+      "nome_pt": "Objetivo de Tempo de Recuperação",
+      "explicacao_didatica": "Tempo máximo tolerável para restaurar um serviço crítico após uma interrupção.",
+      "onde_aparece": "Etapa 3 (Continuidade Operacional) na Sala de Guerra.",
+      "exemplo_pratico": "Um ERP com RTO de 8 horas precisa voltar a operar antes desse limite."
+    },
+    {
+      "id": "cti-rpo",
+      "framework": "CTI",
+      "sigla": "RPO",
+      "nome_en": "Recovery Point Objective",
+      "nome_pt": "Objetivo de Ponto de Recuperação",
+      "explicacao_didatica": "Quantidade máxima aceitável de perda de dados medida em tempo desde o último backup válido.",
+      "onde_aparece": "Etapa 3 (Continuidade Operacional) na Sala de Guerra.",
+      "exemplo_pratico": "Um RPO de 1 hora exige backups ou replicação em intervalos de no máximo 60 minutos."
+    },
+    {
+      "id": "cti-sha256",
+      "framework": "CTI",
+      "sigla": "SHA-256",
+      "nome_en": "Secure Hash Algorithm 256-bit",
+      "nome_pt": "Função Hash Criptográfica SHA-256",
+      "explicacao_didatica": "Algoritmo que gera uma impressão digital única de 64 caracteres hexadecimais; qualquer alteração mínima no conteúdo muda completamente o hash.",
+      "onde_aparece": "Aba 4 (Auditoria SHA-256 & Feeds) e deduplicação no coletor.",
+      "exemplo_pratico": "Verificar no navegador se os casos publicados não foram adulterados após a curadoria."
+    },
+    {
+      "id": "cti-cadeia-auditoria",
+      "framework": "CTI",
+      "sigla": "Cadeia de Auditoria",
+      "nome_en": "Hash-Chained Audit Log / Chain of Custody",
+      "nome_pt": "Cadeia de Custódia e Auditoria Encadeada",
+      "explicacao_didatica": "Registro cronológico em que cada bloco inclui o hash SHA-256 do bloco anterior, tornando qualquer adulteração retroativa imediatamente detectável.",
+      "onde_aparece": "Aba 4 (Auditoria SHA-256 & Feeds) e scripts/selar_auditoria.py.",
+      "exemplo_pratico": "Preservar a integridade de evidências de incidentes para auditoria externa ou ANPD."
+    }
+  ],
+  "matriz_situacoes": [
+    {
+      "id": "sit-ransomware",
+      "cenario": "Ransomware & Extorsão",
+      "vetor_key": "ransomware",
+      "mitre": "T1486, T1490, T1078",
+      "nist": "PR.AA, PR.DS, DE.CM, RS.MI, RC.RP",
+      "cobit": "DSS04, DSS05, APO12, APO13",
+      "lgpd": "Art. 48 + Res. 15/2024 (3/6 dias úteis se houver dados pessoais)",
+      "ramo_tipico": "5B"
+    },
+    {
+      "id": "sit-vuln",
+      "cenario": "Vulnerabilidade / Zero-Day",
+      "vetor_key": "vuln",
+      "mitre": "T1190, T1068, T1059",
+      "nist": "ID.RA, PR.PS, DE.CM, RS.MI",
+      "cobit": "BAI06, BAI10, DSS05, APO12",
+      "lgpd": "Art. 10 Res. 15/2024 (Registro 5 anos se contido sem acesso a dados)",
+      "ramo_tipico": "5A"
+    },
+    {
+      "id": "sit-vazamento",
+      "cenario": "Vazamento / Exfiltração em Nuvem",
+      "vetor_key": "vazamento",
+      "mitre": "T1530, T1567, T1078",
+      "nist": "PR.DS, DE.AE, RS.CO, GV.RM",
+      "cobit": "APO14, DSS05, MEA03, EDM03",
+      "lgpd": "Art. 48 + Art. 5º Res. 15/2024 (Comunicação ANPD e Titulares)",
+      "ramo_tipico": "5B"
+    },
+    {
+      "id": "sit-phishing",
+      "cenario": "Phishing / Credenciais",
+      "vetor_key": "phishing",
+      "mitre": "T1566, T1078, T1110",
+      "nist": "PR.AA, DE.CM, RS.MA, RS.CO",
+      "cobit": "DSS02, DSS05, APO13, MEA02",
+      "lgpd": "Art. 48 + Res. 15/2024 (Credenciais comprometidas = risco relevante)",
+      "ramo_tipico": "5B"
+    },
+    {
+      "id": "sit-supply",
+      "cenario": "Cadeia de Suprimentos / DDoS",
+      "vetor_key": "supply",
+      "mitre": "T1195, T1199, T1498",
+      "nist": "GV.SC, ID.RA, PR.IR, RC.RP",
+      "cobit": "APO10, APO12, DSS04, EDM03",
+      "lgpd": "Art. 42 (Operador -> Controlador); 5A ou 5B conforme exposição de dados",
+      "ramo_tipico": "Depende"
+    }
+  ]
+}

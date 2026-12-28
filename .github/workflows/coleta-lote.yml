@@ -1,0 +1,40 @@
+name: Coleta CTI em Lote (Quarentena PR)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  coletar-lote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        run: pip install -r scripts/requirements.txt
+
+      - name: Executar coletor CTI
+        env:
+          RANSOMWARE_LIVE_API_KEY: ${{ secrets.RANSOMWARE_LIVE_API_KEY }}
+        run: python scripts/coletor.py
+
+      - name: Abrir ou atualizar Pull Request de quarentena
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: cti/quarentena-lote
+          commit-message: 'chore(cti): novo lote de incidentes para curadoria'
+          title: 'CTI Quarentena — Lote de Incidentes para Curadoria'
+          body-path: data/pr_body.md
+          delete-branch: false

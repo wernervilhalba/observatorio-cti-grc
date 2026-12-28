@@ -1,0 +1,65 @@
+name: Auditoria SHA-256 e Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  auditar-e-publicar:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Selar e validar cadeia SHA-256
+        run: python scripts/selar_auditoria.py
+
+      - name: Commit audit_log.json se alterado
+        run: |
+          if [ -n "$(git status --porcelain data/audit_log.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/audit_log.json
+            git commit -m "chore(audit): selar novos blocos SHA-256 [skip ci]"
+            git push
+          fi
+
+      - name: Montar pacote estático (site/ na raiz + ./data/)
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp -r site/* _site/
+          cp -r data/*.json _site/data/
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artefato Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
