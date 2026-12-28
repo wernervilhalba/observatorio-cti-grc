@@ -1,4 +1,4 @@
-# Observatório CTI & GRC
+# Observatório CTI & GRC - Criado 100 % com Antigravity
 
 Observatório estático de **Cyber Threat Intelligence (CTI)**, **Governança, Riscos e Conformidade (GRC)** e resposta a incidentes sob a **LGPD (Lei nº 13.709/2018)** e a **Resolução CD/ANPD nº 15/2024**, hospedado no **GitHub Pages** sem backend nem banco de dados.
 
