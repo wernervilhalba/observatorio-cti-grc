@@ -1,5 +1,620 @@
 [
   {
+    "id": "cti-20261229-f158eb37",
+    "data": "2026-12-29",
+    "titulo": "CVE-2026-161211: Validator Nu.Validator - Validator Nu.Validator Improper Control of Generation of Code Vulnerability",
+    "resumo": "Validator Nu.Validator contains an improper control of generation of code vulnerability which can allow an unauthenticated remote attacker to supply a malicious schema to an affected checker web service, which can result in arbitrary command execution in the context of the user running the checker service.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161211",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-161211"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261229-38004a8a",
+    "data": "2026-12-29",
+    "titulo": "CVE-2026-52728: pluginsGLPI GenericObject - pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability",
+    "resumo": "pluginsGLPI GenericObject contains an improper control of generation of code vulnerability in object-type name handling. An authenticated user with permission to update GenericObject object types can inject PHP code into generated locale files, leading to arbitrary code execution in the web-server context. The vulnerability has been observed chained with a separate authorization weakness to achieve unauthenticated remote code execution.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-52728",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [
+      "CVE-2026-52728"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261229-5104749f",
+    "data": "2026-12-29",
+    "titulo": "CVE-2020-15175: GLPI Project / Teclib GLPI - Teclib GLPI Files or Directories Accessible to External Parties Vulnerability",
+    "resumo": "Teclib GLPI contains a files or directories accessible to external parties vulnerability in the pluginimage.send.php endpoint. An unauthenticated remote attacker can submit crafted parameters that remove the .htaccess file protecting GLPI's files directory, potentially exposing sensitive files including logs and user sessions and enabling theft of administrator session credentials.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-15175",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2020-15175"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261229-ebd55465",
+    "data": "2026-12-29",
+    "titulo": "CVE-2026-149358: CAREL boss Supervisors - CAREL boss Supervisors Use of Weak Credentials Vulnerability",
+    "resumo": "CAREL boss supervisors contain a use of weak credentials vulnerability that allows a remote attacker with access to the web management interface to use predictable credentials for a built-in privileged account. Successful exploitation can provide administrative access, expose supervision data, and allow changes to settings such as set points, schedules, and alarms, potentially disrupting refrigeration and HVAC supervision.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149358",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-149358"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261229-e16eb2e8",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Alduin reivindica ataque contra PLOMBIER.IN (FR)",
+    "resumo": "ORCHID NETWORK / equipe.art (operating the multi-tenant web-core platform from Lacanau, Gironde, with plombier.in as the master site), a provider of websites and lead-generation tools for local French service businesses (plumbers, electricians, locksmiths and similar trades), reportedly had a leaked archive containing platform-wide credentials (global admin PIN hashes resolving to plaintext values, commercial onboarding PINs, HMAC event-signing keys, SMTP/IMAP mailbox credentials and secret admin login paths for 27 tenants), 76 customer contact and quote lead submissions with personal data (n…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "FR",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Alduin"
+  },
+  {
+    "id": "cti-20261229-10684841",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Booba Project reivindica ataque contra Pinewood Inc (US)",
+    "resumo": "Consumer Services Stolen data: 6.5 GB.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Booba Project"
+  },
+  {
+    "id": "cti-20261229-6706d15d",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Shiba reivindica ataque contra Dalian BJB Infotech Co (CN)",
+    "resumo": "Dalian BJB Information Technology Co., Ltd. (DJB) was founded in 2005. Its website is covered in awards: \"High-Tech Enterprise\", \"Double Software Enterprise\", \"Liaoning Gazelle Enterprise\", \"Dalian Top 100 Software Company\". It obtained PIPA personal-information-protection certification and CMMI3 back in 2007. The group employs nearly 800 people, with 300+ in Dalian. Its clients are major Japanese banks, insurers, securities firms and asset managers — for whom it produces the kind of \"operation reports\" and \"prospectuses\" that are the last documents anyone wants leaked. Its official site list…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "CN",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Shiba"
+  },
+  {
+    "id": "cti-20261229-d1f4a598",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Booba Project reivindica ataque contra Montview Boulevard Presbyterian Church (US)",
+    "resumo": "Religious Institutions Stolen data: 18 GB.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Booba Project"
+  },
+  {
+    "id": "cti-20261229-1719252b",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Booba Project reivindica ataque contra Greenwich House (US)",
+    "resumo": "Civic and Social Organizations Stolen data: 35 GB.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Booba Project"
+  },
+  {
+    "id": "cti-20261229-c77d3ea8",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Booba Project reivindica ataque contra Southwest Water Authority (US)",
+    "resumo": "Utilities Stolen data: 73 GB.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Booba Project"
+  },
+  {
+    "id": "cti-20261229-c0ab9771",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Booba Project reivindica ataque contra Galax Police Dept (US)",
+    "resumo": "Law Enforcement Stolen data: 24 GB.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Booba Project"
+  },
+  {
+    "id": "cti-20261229-c1dd741d",
+    "data": "2026-12-29",
+    "titulo": "Ransomware Booba Project reivindica ataque contra ELECTRONIC PROCESSING SERVICES LLC (US)",
+    "resumo": "Finance Stolen data: 1 GB.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Booba Project"
+  },
+  {
+    "id": "cti-20261229-f97da995",
+    "data": "2026-12-29",
+    "titulo": "Ransomware thegentlemen reivindica ataque contra Apunto Reformas (ES)",
+    "resumo": "apuntoreformas.com Apunto Reformas, the trade name of Apunto Proyectos y Reformas S.L. (NIF B87680864), was founded in Madrid on 7 November 2016 by architects Alicia Martín García and Carlos Rodríguez Díez, who run it as joint administrators. The studio designs, builds and decorates flats and commercial premises in Madrid, makes its own kitchens, distributes Miele, Bosch, Balay and Siemens appliances, and handles buy-renovate-sell mandates for private investors and funds. Sales more than doubled in 2024 and rose a further 21.8% in 2025 into the €1.5-3m band, with operating profitability of 28…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "ES",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "thegentlemen"
+  },
+  {
+    "id": "cti-20261229-d050727c",
+    "data": "2026-12-29",
+    "titulo": "Ransomware thegentlemen reivindica ataque contra AGB Ingeniería (ES)",
+    "resumo": "agbingenieria.com AGB Ingeniería, legally Asistencia Global de Ingeniería S.L. (CIF B45880549, founded 14 September 2017 in Toledo), works from Madrid as a structural and MEP engineering consultancy with 14 staff. Antonio García de Blas Iglesias and Emilio Sánchez-Horneros, TASH's general manager, serve as joint administrators since July 2023; TASH uses AGB as its main engineering arm. Services span structural design, MEP design, BIM, detail engineering in steel and prestressed concrete, temporary structures for bridges and tunnels, pathology and rehabilitation reports. The portfolio lists th…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "ES",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "thegentlemen"
+  },
+  {
+    "id": "cti-20261229-8ed42eb7",
+    "data": "2026-12-29",
+    "titulo": "Ransomware thegentlemen reivindica ataque contra Teadit North America (US)",
+    "resumo": "Teadit.com Teadit North America, the Pasadena, Texas arm of the Brazilian-owned Teadit Group, makes gaskets, compression packing and sealing products at a 190,000 sq ft plant plus a Geismar, Louisiana service center, both ISO 9001 certified. The group began in Rio de Janeiro in 1958 and today runs six plants, in Brazil, the United States, Austria, Argentina and India, with 59,000 m² under roof, more than 20 patents and customers in over 50 countries. Group chief operating officer Chris Day and TNA president and CEO Robbie Riggs lead a team of roughly 125 people; the group has about 70% of the…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Brasil",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "thegentlemen"
+  },
+  {
     "id": "cti-20261229-7b3ffdd8",
     "data": "2026-12-29",
     "titulo": "CISA confirms SonicWall auth bypass now exploited in attacks",

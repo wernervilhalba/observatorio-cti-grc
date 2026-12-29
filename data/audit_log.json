@@ -500,7 +500,157 @@
       "origem_curadoria": "curadoria_pr",
       "hash_anterior": "97d8e139d7cee881c5bbf56a312b098661e80f7f584314bf8c0a7f3e04a8a810",
       "hash_bloco": "2c33492bbd840c5984660e04428ed1a2bfe7ef09a4850a02d94a32dbd9857fe2"
+    },
+    {
+      "indice": 50,
+      "timestamp": "2026-12-29T23:19:12.335383+00:00",
+      "caso_id": "cti-20261229-8ed42eb7",
+      "titulo": "Ransomware thegentlemen reivindica ataque contra Teadit North America (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "2c33492bbd840c5984660e04428ed1a2bfe7ef09a4850a02d94a32dbd9857fe2",
+      "hash_bloco": "b1f7edc3d7d20a13b16c22619fc624f8308d9742c0f640785590afdc191a8875"
+    },
+    {
+      "indice": 51,
+      "timestamp": "2026-12-29T23:19:12.335400+00:00",
+      "caso_id": "cti-20261229-d050727c",
+      "titulo": "Ransomware thegentlemen reivindica ataque contra AGB Ingeniería (ES)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "b1f7edc3d7d20a13b16c22619fc624f8308d9742c0f640785590afdc191a8875",
+      "hash_bloco": "825b73dae23c4c6ff335773d81982c5ab6bfa84989f36a14011f3dc63b67c5a3"
+    },
+    {
+      "indice": 52,
+      "timestamp": "2026-12-29T23:19:12.335410+00:00",
+      "caso_id": "cti-20261229-f97da995",
+      "titulo": "Ransomware thegentlemen reivindica ataque contra Apunto Reformas (ES)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "825b73dae23c4c6ff335773d81982c5ab6bfa84989f36a14011f3dc63b67c5a3",
+      "hash_bloco": "d4191ee98d122e1aa8fbee16c4638ef1ce7715a2f89bd709f2543e12a1511ff7"
+    },
+    {
+      "indice": 53,
+      "timestamp": "2026-12-29T23:19:12.335415+00:00",
+      "caso_id": "cti-20261229-c1dd741d",
+      "titulo": "Ransomware Booba Project reivindica ataque contra ELECTRONIC PROCESSING SERVICES LLC (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "d4191ee98d122e1aa8fbee16c4638ef1ce7715a2f89bd709f2543e12a1511ff7",
+      "hash_bloco": "865cd7b7dab1c3104beed9c02bcfb6d990adf3a5552375ccd6fff3ed886a682d"
+    },
+    {
+      "indice": 54,
+      "timestamp": "2026-12-29T23:19:12.335419+00:00",
+      "caso_id": "cti-20261229-c0ab9771",
+      "titulo": "Ransomware Booba Project reivindica ataque contra Galax Police Dept (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "865cd7b7dab1c3104beed9c02bcfb6d990adf3a5552375ccd6fff3ed886a682d",
+      "hash_bloco": "dd3e21ba2f5b477e2d602d75a163aadc15cd211763ef7b53b17a13a6c1df1cb3"
+    },
+    {
+      "indice": 55,
+      "timestamp": "2026-12-29T23:19:12.335423+00:00",
+      "caso_id": "cti-20261229-c77d3ea8",
+      "titulo": "Ransomware Booba Project reivindica ataque contra Southwest Water Authority (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "dd3e21ba2f5b477e2d602d75a163aadc15cd211763ef7b53b17a13a6c1df1cb3",
+      "hash_bloco": "7b03eed371a4d4313ae2210a2d94c5af70ae44c13d14021d30bd49afaba7ea91"
+    },
+    {
+      "indice": 56,
+      "timestamp": "2026-12-29T23:19:12.335428+00:00",
+      "caso_id": "cti-20261229-1719252b",
+      "titulo": "Ransomware Booba Project reivindica ataque contra Greenwich House (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "7b03eed371a4d4313ae2210a2d94c5af70ae44c13d14021d30bd49afaba7ea91",
+      "hash_bloco": "ef4c14e679138eb1b0fbc409f4be3937ba663a55a7b11ccb4e24344de9350b31"
+    },
+    {
+      "indice": 57,
+      "timestamp": "2026-12-29T23:19:12.335432+00:00",
+      "caso_id": "cti-20261229-d1f4a598",
+      "titulo": "Ransomware Booba Project reivindica ataque contra Montview Boulevard Presbyterian Church (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "ef4c14e679138eb1b0fbc409f4be3937ba663a55a7b11ccb4e24344de9350b31",
+      "hash_bloco": "ef69d215df60d423206cff6e95d4c126a7eb897ec115c6bafea5068ca43aa334"
+    },
+    {
+      "indice": 58,
+      "timestamp": "2026-12-29T23:19:12.335435+00:00",
+      "caso_id": "cti-20261229-6706d15d",
+      "titulo": "Ransomware Shiba reivindica ataque contra Dalian BJB Infotech Co (CN)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "ef69d215df60d423206cff6e95d4c126a7eb897ec115c6bafea5068ca43aa334",
+      "hash_bloco": "19a45c7e25ff181ce6cc4b4e24b7e3fccd2469e7324a30d1bf014ccae59c3af1"
+    },
+    {
+      "indice": 59,
+      "timestamp": "2026-12-29T23:19:12.335438+00:00",
+      "caso_id": "cti-20261229-10684841",
+      "titulo": "Ransomware Booba Project reivindica ataque contra Pinewood Inc (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "19a45c7e25ff181ce6cc4b4e24b7e3fccd2469e7324a30d1bf014ccae59c3af1",
+      "hash_bloco": "ae4e67d690a67118f39e26a003f2430863cdceae28e8421b308b37958baa2ebd"
+    },
+    {
+      "indice": 60,
+      "timestamp": "2026-12-29T23:19:12.335442+00:00",
+      "caso_id": "cti-20261229-e16eb2e8",
+      "titulo": "Ransomware Alduin reivindica ataque contra PLOMBIER.IN (FR)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "ae4e67d690a67118f39e26a003f2430863cdceae28e8421b308b37958baa2ebd",
+      "hash_bloco": "5d222db6c69310b396a5611c9b7f38238193ca7be120acebd3a60846b59b427b"
+    },
+    {
+      "indice": 61,
+      "timestamp": "2026-12-29T23:19:12.335445+00:00",
+      "caso_id": "cti-20261229-ebd55465",
+      "titulo": "CVE-2026-149358: CAREL boss Supervisors - CAREL boss Supervisors Use of Weak Credentials Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "5d222db6c69310b396a5611c9b7f38238193ca7be120acebd3a60846b59b427b",
+      "hash_bloco": "1389d4af7410b09a412e0a95ef245e963df6f6bccf2ed672b802624f312bee7e"
+    },
+    {
+      "indice": 62,
+      "timestamp": "2026-12-29T23:19:12.335449+00:00",
+      "caso_id": "cti-20261229-5104749f",
+      "titulo": "CVE-2020-15175: GLPI Project / Teclib GLPI - Teclib GLPI Files or Directories Accessible to External Parties Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "1389d4af7410b09a412e0a95ef245e963df6f6bccf2ed672b802624f312bee7e",
+      "hash_bloco": "27b92bd132c7d0ac3d83f641cd01661646603003598ea9902e4c53f362ed1d6d"
+    },
+    {
+      "indice": 63,
+      "timestamp": "2026-12-29T23:19:12.335452+00:00",
+      "caso_id": "cti-20261229-38004a8a",
+      "titulo": "CVE-2026-52728: pluginsGLPI GenericObject - pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "27b92bd132c7d0ac3d83f641cd01661646603003598ea9902e4c53f362ed1d6d",
+      "hash_bloco": "8c2215897d36768e760d4fee76140b34b7f374cb2c468fa4a37f4e3a8b23c14f"
+    },
+    {
+      "indice": 64,
+      "timestamp": "2026-12-29T23:19:12.335456+00:00",
+      "caso_id": "cti-20261229-f158eb37",
+      "titulo": "CVE-2026-161211: Validator Nu.Validator - Validator Nu.Validator Improper Control of Generation of Code Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "8c2215897d36768e760d4fee76140b34b7f374cb2c468fa4a37f4e3a8b23c14f",
+      "hash_bloco": "713d8a88218af0f12664885467bde5b6fa905b4b8c6e77dec85a210981debf78"
     }
   ],
-  "atualizado_em": "2026-12-29T22:53:40.713604+00:00"
+  "atualizado_em": "2026-12-29T23:19:12.335460+00:00"
 }

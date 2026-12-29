@@ -1,19 +1,31 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2026-12-29T14:54:07.326720+00:00",
-  "nao_identificado": 39,
+  "atualizado_em": "2026-12-29T23:19:12.207673+00:00",
+  "nao_identificado": 43,
   "paises": [
     {
       "pais_iso": "US",
-      "total": 5,
+      "total": 12,
       "vetores": {
+        "ransomware": 10,
         "vuln": 1,
-        "ransomware": 3,
         "supply": 1
       },
       "grupos": [
+        "Booba Project",
+        "thegentlemen",
         "Atlas",
         "osiris"
+      ]
+    },
+    {
+      "pais_iso": "ES",
+      "total": 2,
+      "vetores": {
+        "ransomware": 2
+      },
+      "grupos": [
+        "thegentlemen"
       ]
     },
     {
@@ -25,6 +37,26 @@
       },
       "grupos": [
         "LockBit-NG"
+      ]
+    },
+    {
+      "pais_iso": "FR",
+      "total": 1,
+      "vetores": {
+        "ransomware": 1
+      },
+      "grupos": [
+        "Alduin"
+      ]
+    },
+    {
+      "pais_iso": "CN",
+      "total": 1,
+      "vetores": {
+        "ransomware": 1
+      },
+      "grupos": [
+        "Shiba"
       ]
     },
     {
@@ -61,6 +93,83 @@
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20261229-e16eb2e8",
+      "iso2": "FR",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-10684841",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-6706d15d",
+      "iso2": "CN",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-d1f4a598",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-1719252b",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-c77d3ea8",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-c0ab9771",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-c1dd741d",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-f97da995",
+      "iso2": "ES",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-d050727c",
+      "iso2": "ES",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261229-8ed42eb7",
+      "iso2": "US",
+      "data": "2026-12-29",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
     {
       "id": "cti-20261227-1b8c657b",
       "iso2": "GB",
