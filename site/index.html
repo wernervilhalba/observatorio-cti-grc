@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://wernervilhalba.github.io/observatorio-cti-grc/">
   <meta property="og:image" content="./og-preview.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -402,6 +402,8 @@
 
         <div id="wr-lgpd-regulatory-notes" class="didactic-box wr-regulatory-box" role="region" aria-label="Obrigações e prazos regulatórios LGPD e ANPD" aria-live="polite"></div>
 
+        <div id="wr-stepper" class="wr-stepper no-print" role="navigation" aria-label="Etapas da Sala de Guerra"></div>
+
         <div class="flow-toolbar no-print">
           <button type="button" id="wr-prev-step" class="btn btn-secondary">← Etapa Anterior</button>
           <span id="wr-step-indicator" class="step-indicator"></span>
@@ -439,6 +441,21 @@
           </div>
         </div>
 
+        <div class="tt-progress-bar no-print" role="region" aria-label="Progresso local e Modo Crise">
+          <div class="tt-progress-info">
+            <span id="tt-progress-counter" class="tt-progress-counter">Progresso local: 0 de 0 cenário(s) concluído(s)</span>
+            <button type="button" id="tt-clear-progress-btn" class="btn btn-secondary btn-sm">Zerar progresso</button>
+          </div>
+          <div class="tt-crisis-bar" role="region" aria-label="Modo Crise (cronômetro opcional)">
+            <span class="tt-crisis-label">Modo Crise: 3 min</span>
+            <span id="tt-timer-display" class="tt-timer-display">03:00</span>
+            <button type="button" id="tt-timer-start" class="btn btn-secondary btn-sm">Iniciar</button>
+            <button type="button" id="tt-timer-pause" class="btn btn-secondary btn-sm hidden">Pausar</button>
+            <button type="button" id="tt-timer-reset" class="btn btn-secondary btn-sm">Resetar</button>
+          </div>
+        </div>
+        <div id="tt-timer-status" class="sr-only" aria-live="polite"></div>
+
         <div class="tabletop-controls no-print">
           <div class="control-group">
             <label for="tt-scenario-select">Cenário do Desafio</label>
@@ -451,10 +468,15 @@
               <option value="6">Agente de pequeno porte (EPP) — 6 dias úteis</option>
             </select>
           </div>
+          <div class="tt-hints-controls">
+            <button type="button" id="tt-hint-btn" class="btn btn-secondary btn-sm">Pedir 1 pista GRC (0/3)</button>
+          </div>
           <div id="tt-selection-hint" class="selection-hint" aria-live="polite">
             Dica: arraste um card para o slot ou clique no card e depois clique no slot desejado.
           </div>
         </div>
+
+        <div id="tt-hints-box" class="tt-hints-box hidden no-print" aria-live="polite"></div>
 
         <div class="tabletop-layout">
           <div class="board-column">
@@ -595,6 +617,6 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./app.js?v=7" defer></script>
+  <script src="./app.js?v=8" defer></script>
 </body>
 </html>

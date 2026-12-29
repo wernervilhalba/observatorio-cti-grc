@@ -301,6 +301,16 @@
       deckOrder: [],
       selectedCardId: null,
       evaluated: false,
+      hintsUsed: 0,
+      progress: {},
+      confirmResetPending: false,
+      confirmResetTimer: null,
+      crisis: {
+        remainingSec: 180,
+        running: false,
+        intervalId: null,
+        expiredAnnounced: false,
+      },
     },
   };
 
@@ -619,6 +629,9 @@
 
   function switchTab(tabName, skipUrlSync = false) {
     const validTab = VALID_TABS.includes(tabName) ? tabName : "painel";
+    if (state.activeTab === "tabletop" && validTab !== "tabletop") {
+      pauseCrisisTimer();
+    }
     state.activeTab = validTab;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.getAttribute("data-tab") === validTab;
@@ -865,6 +878,68 @@
     };
   }
 
+  function getRecommendedNodeAction(kind, code, caso, tatica) {
+    const vec = (caso && caso.vetor) || "geral";
+    if (kind === "caso") {
+      const byVec = {
+        ransomware: "Isolar segmentos afetados, preservar evidências voláteis e validar integridade de backups offline antes de restaurar.",
+        vuln: "Confirmar exposição do ativo, aplicar patch ou mitigação emergencial e varrer indicadores de comprometimento.",
+        vazamento: "Revogar credenciais/chaves expostas, restringir o repositório em nuvem e inventariar dados pessoais afetados.",
+        phishing: "Revogar sessões e tokens ativos, forçar redefinição de senha com MFA resistente a phishing e rastrear acessos anômalos.",
+        supply: "Bloquear artefatos ou integrações comprometidas, rotacionar segredos e auditar dependências afetadas.",
+        ddos: "Acionar mitigação de borda/anti-DDoS, filtrar tráfego anômalo e monitorar disponibilidade dos serviços críticos.",
+      };
+      return byVec[vec] || "Acionar triagem técnica, preservar logs e avaliar impacto regulatório conforme a LGPD.";
+    }
+
+    if (kind === "mitre") {
+      const tac = (tatica || "").toLowerCase();
+      if (tac.includes("initial access") || tac.includes("acesso inicial")) {
+        return vec === "phishing"
+          ? "Bloquear remetentes/domínios maliciosos, reforçar MFA e revisar logs de autenticação suspeita."
+          : "Fechar a superfície de entrada exposta, aplicar correções de borda e auditar conexões iniciais.";
+      }
+      if (tac.includes("credential") || tac.includes("credenciais")) {
+        return "Revogar tokens e sessões privilegiadas, rotacionar senhas e monitorar movimentação lateral.";
+      }
+      if (tac.includes("impact") || tac.includes("impacto")) {
+        return vec === "ransomware"
+          ? "Isolar hosts comprometidos para conter cifragem e iniciar recuperação a partir de backups imutáveis."
+          : "Ativar plano de contingência operacional e proteger a integridade dos serviços críticos.";
+      }
+      if (tac.includes("exfiltration") || tac.includes("exfiltra")) {
+        return "Bloquear canais de saída não autorizados, capturar evidências de tráfego e acionar o DPO para avaliação LGPD.";
+      }
+      if (tac.includes("execution") || tac.includes("execução") || tac.includes("persistence") || tac.includes("persistência")) {
+        return "Encerrar processos maliciosos, remover mecanismos de persistência e coletar artefatos para perícia.";
+      }
+      return "Correlacionar telemetria desta técnica com logs de endpoint/rede e conter a cadeia de ataque.";
+    }
+
+    if (kind === "nist") {
+      const prefix = String(code || "").slice(0, 2).toUpperCase();
+      const byNist = {
+        GV: "Alinhar o comitê de crise, papéis de decisão e obrigações de comunicação regulatória.",
+        ID: "Mapear ativos críticos, dependências e dados pessoais potencialmente expostos neste vetor.",
+        PR: "Aplicar controles preventivos imediatos (segmentação, MFA, patches ou bloqueio de acesso).",
+        DE: "Ampliar detecção e correlação de alertas para identificar a extensão completa do incidente.",
+        RS: "Executar contenção técnica coordenada, preservar evidências e preparar comunicações oficiais.",
+        RC: "Restaurar serviços em ambiente validado e registrar lições aprendidas para evitar reincidência.",
+      };
+      return byNist[prefix] || "Aplicar o controle NIST CSF 2.0 correspondente para estruturar a resposta e a recuperação.";
+    }
+
+    const prefix = String(code || "").slice(0, 3).toUpperCase();
+    const byCobit = {
+      EDM: "Garantir supervisão da alta direção sobre apetite a risco, priorização e prestação de contas.",
+      APO: "Ajustar políticas, gestão de riscos e alinhamento com terceiros para reduzir a exposição no vetor.",
+      BAI: "Gerenciar mudanças emergenciais, correções e continuidade de capacidade sem perder rastreabilidade.",
+      DSS: "Conduzir operações de segurança, resposta a incidentes e continuidade de serviços com papéis definidos.",
+      MEA: "Monitorar conformidade, auditar evidências e formalizar registros regulatórios (ex.: ANPD/LGPD).",
+    };
+    return byCobit[prefix] || "Assegurar governança e rastreabilidade das decisões de resposta sob o domínio COBIT 2019.";
+  }
+
   function describeCorrelationNode(kind, code, caso) {
     if (kind === "caso") {
       const vec = VECTOR_LABELS[caso.vetor] || caso.vetor || "Incidente";
@@ -879,6 +954,7 @@
         subLabel: `Criticidade: ${crit}`,
         explicacao: caso.resumo || "Incidente curado registrado no observatório.",
         meta: `Região: ${caso.regiao || "Global"} • Fonte: ${caso.fonte || "Curadoria"} • Data: ${caso.data || "—"}`,
+        recommendedAction: getRecommendedNodeAction("caso", cves, caso, ""),
         isUnmapped: false,
       };
     }
@@ -900,6 +976,7 @@
         subLabel: tatica && nome !== tatica ? nome : "",
         explicacao: (term && term.explicacao_didatica) || `${nome}${tatica ? ` (${tatica})` : ""}: técnica adversária associada à cadeia deste incidente.`,
         meta: metaParts.join(" • "),
+        recommendedAction: getRecommendedNodeAction("mitre", code, caso, tatica),
       };
     }
 
@@ -917,6 +994,7 @@
         subLabel: "",
         explicacao: (term && term.explicacao_didatica) || `${nome}: categoria do NIST CSF 2.0 impactada pelo incidente para orientar prevenção, detecção ou resposta.`,
         meta: term && term.exemplo_pratico ? `Exemplo: ${term.exemplo_pratico}` : "",
+        recommendedAction: getRecommendedNodeAction("nist", code, caso, ""),
       };
     }
 
@@ -933,6 +1011,7 @@
       subLabel: "",
       explicacao: (term && term.explicacao_didatica) || `${nome}: objetivo de governança e gestão do COBIT 2019 responsável pela execução e prestação de contas.`,
       meta: term && term.exemplo_pratico ? `Exemplo: ${term.exemplo_pratico}` : "",
+      recommendedAction: getRecommendedNodeAction("cobit", code, caso, ""),
     };
   }
 
@@ -959,6 +1038,14 @@
     detailHost.appendChild(el("p", { textContent: info.explicacao }));
     if (info.meta) {
       detailHost.appendChild(el("p", { className: "glossary-meta", textContent: info.meta }));
+    }
+    if (info.recommendedAction) {
+      detailHost.appendChild(
+        el("p", { className: "case-node-action" }, [
+          el("strong", { textContent: "Ação recomendada neste vetor: " }),
+          info.recommendedAction,
+        ])
+      );
     }
   }
 
@@ -3080,6 +3167,8 @@
 
     renderWarroomRegulatoryNotes();
 
+    renderWarroomStepper();
+
     document.getElementById("wr-step-indicator").textContent = `Etapa ${state.warroom.stepIndex + 1} de ${seq.length}: ${currentStep.titulo}`;
     document.getElementById("wr-prev-step").disabled = state.warroom.stepIndex === 0;
     document.getElementById("wr-next-step").disabled = state.warroom.stepIndex === seq.length - 1;
@@ -3126,6 +3215,54 @@
     if (state.activeTab === "warroom") {
       syncUrlFromState();
     }
+  }
+
+  function renderWarroomStepper() {
+    const host = document.getElementById("wr-stepper");
+    if (!host) return;
+    clearNode(host);
+
+    const steps = [
+      { id: "n1", stepIdx: 0, label: "1. Detecção" },
+      { id: "n2", stepIdx: 1, label: "2. Contenção" },
+      { id: "n3", stepIdx: 2, label: "3. Continuidade" },
+      { id: "n4", stepIdx: 3, label: "4. Comitê de Crise" },
+      { id: "dlgpd", stepIdx: 4, label: "5. Decisão LGPD" },
+    ];
+    const activeStepperIdx = Math.min(state.warroom.stepIndex, steps.length - 1);
+
+    steps.forEach((st, idx) => {
+      const isDone = idx < activeStepperIdx;
+      const isCurrent = idx === activeStepperIdx;
+      const cls = `wr-step-btn${isDone ? " is-done" : ""}${isCurrent ? " is-current" : ""}`;
+      const numBadge = el("span", { className: "wr-step-num", "aria-hidden": "true" });
+      if (isDone) {
+        const checkSvg = svgEl("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" });
+        checkSvg.appendChild(svgEl("polyline", { points: "20 6 9 17 4 12" }));
+        numBadge.appendChild(checkSvg);
+      } else {
+        numBadge.textContent = String(idx + 1);
+      }
+
+      const btnAttrs = {
+        type: "button",
+        className: cls,
+        "aria-label": `${st.label}${isDone ? " (concluída)" : isCurrent ? " (etapa atual)" : ""}`,
+      };
+      if (isCurrent) {
+        btnAttrs["aria-current"] = "step";
+      }
+
+      const btn = el("button", btnAttrs, [
+        numBadge,
+        el("span", { className: "wr-step-label", textContent: st.label }),
+      ]);
+      btn.addEventListener("click", () => {
+        state.warroom.stepIndex = st.stepIdx;
+        renderWarroom();
+      });
+      host.appendChild(btn);
+    });
   }
 
   function renderWarroomFlowchart(activeId) {
@@ -3339,6 +3476,201 @@
   }
 
   /* SEÇÃO 7: ABA 4 — DESAFIO TABLETOP (CARDS) */
+  const TT_PROGRESS_KEY = "observatorio_tabletop_progress_v1";
+  const TT_CRISIS_SECONDS = 180;
+
+  function loadTabletopProgress() {
+    try {
+      const raw = localStorage.getItem(TT_PROGRESS_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveTabletopProgress() {
+    try {
+      localStorage.setItem(TT_PROGRESS_KEY, JSON.stringify(state.tabletop.progress));
+    } catch (_) {
+      // localStorage indisponível
+    }
+  }
+
+  function recordTabletopScore(scenarioId, score) {
+    if (!scenarioId) return;
+    const prev = state.tabletop.progress[scenarioId];
+    const bestScore = prev && typeof prev.bestScore === "number" ? Math.max(prev.bestScore, score) : score;
+    state.tabletop.progress[scenarioId] = {
+      completed: true,
+      bestScore,
+      updatedAt: new Date().toISOString(),
+    };
+    saveTabletopProgress();
+    updateTabletopProgressUi();
+  }
+
+  function clearTabletopProgress() {
+    state.tabletop.progress = {};
+    try {
+      localStorage.removeItem(TT_PROGRESS_KEY);
+    } catch (_) {
+      // localStorage indisponível
+    }
+    updateTabletopProgressUi();
+  }
+
+  function updateTabletopProgressUi() {
+    const total = state.cenarios.length;
+    const completedCount = state.cenarios.filter((s) => state.tabletop.progress[s.id] && state.tabletop.progress[s.id].completed).length;
+    const counterEl = document.getElementById("tt-progress-counter");
+    if (counterEl) {
+      counterEl.textContent = `Progresso local: ${completedCount} de ${total} cenário(s) concluído(s)`;
+    }
+    const sel = document.getElementById("tt-scenario-select");
+    if (sel) {
+      const currentVal = state.tabletop.scenarioId || sel.value;
+      clearNode(sel);
+      state.cenarios.forEach((s) => {
+        const entry = state.tabletop.progress[s.id];
+        const label = entry && entry.completed
+          ? `✓ ${s.titulo} (Melhor: ${entry.bestScore}/100)`
+          : s.titulo;
+        sel.appendChild(el("option", { value: s.id, textContent: label }));
+      });
+      if (currentVal) sel.value = currentVal;
+    }
+  }
+
+  function formatTimerMMSS(sec) {
+    const clamped = Math.max(0, Math.floor(sec));
+    const mins = Math.floor(clamped / 60);
+    const secs = clamped % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function renderCrisisTimer() {
+    const display = document.getElementById("tt-timer-display");
+    const startBtn = document.getElementById("tt-timer-start");
+    const pauseBtn = document.getElementById("tt-timer-pause");
+    const { remainingSec, running } = state.tabletop.crisis;
+
+    if (display) {
+      display.textContent = formatTimerMMSS(remainingSec);
+      display.classList.remove("tt-timer-warn", "tt-timer-crit");
+      if (remainingSec <= 10) {
+        display.classList.add("tt-timer-crit");
+      } else if (remainingSec <= 30) {
+        display.classList.add("tt-timer-warn");
+      }
+    }
+    if (startBtn && pauseBtn) {
+      startBtn.classList.toggle("hidden", running);
+      pauseBtn.classList.toggle("hidden", !running);
+      startBtn.disabled = remainingSec <= 0;
+    }
+  }
+
+  function pauseCrisisTimer() {
+    if (state.tabletop.crisis.intervalId !== null) {
+      clearInterval(state.tabletop.crisis.intervalId);
+      state.tabletop.crisis.intervalId = null;
+    }
+    state.tabletop.crisis.running = false;
+    renderCrisisTimer();
+  }
+
+  function resetCrisisTimer() {
+    pauseCrisisTimer();
+    state.tabletop.crisis.remainingSec = TT_CRISIS_SECONDS;
+    state.tabletop.crisis.expiredAnnounced = false;
+    const statusEl = document.getElementById("tt-timer-status");
+    if (statusEl) statusEl.textContent = "";
+    renderCrisisTimer();
+  }
+
+  function startCrisisTimer() {
+    if (state.tabletop.crisis.running || state.tabletop.crisis.remainingSec <= 0) return;
+    state.tabletop.crisis.running = true;
+    renderCrisisTimer();
+    state.tabletop.crisis.intervalId = setInterval(() => {
+      if (state.tabletop.crisis.remainingSec > 0) {
+        state.tabletop.crisis.remainingSec -= 1;
+      }
+      if (state.tabletop.crisis.remainingSec <= 0) {
+        state.tabletop.crisis.remainingSec = 0;
+        pauseCrisisTimer();
+        if (!state.tabletop.crisis.expiredAnnounced) {
+          state.tabletop.crisis.expiredAnnounced = true;
+          const statusEl = document.getElementById("tt-timer-status");
+          if (statusEl) {
+            statusEl.textContent = "Tempo do Modo Crise esgotado (00:00). Você pode continuar e avaliar suas respostas normalmente.";
+          }
+          showToast("Tempo do Modo Crise esgotado (00:00). Você pode continuar jogando.");
+        }
+        return;
+      }
+      renderCrisisTimer();
+    }, 1000);
+  }
+
+  function buildTabletopHints(scen) {
+    if (!scen || !Array.isArray(scen.slots)) return [];
+    const s0 = scen.slots[0];
+    const s1 = scen.slots[1];
+    const s2 = scen.slots[2];
+    const s3 = scen.slots[3];
+    const branchSlots = scen.slots.slice(5);
+    const activeBranch = branchSlots.find((b) => b.card_correto_id !== null);
+    const is5B = activeBranch && activeBranch.id === "n5b";
+
+    const hint1 = `Pista 1 (Governança & Triagem): Comece validando ${s0 ? s0.titulo : "a detecção inicial"} (${(s0 && s0.referencia) || "NIST DE.AE / COBIT DSS02"}) antes de escalar para ${s3 ? s3.titulo : "o comitê de crise"} (${(s3 && s3.referencia) || "COBIT EDM03"}).`;
+    const hint2 = `Pista 2 (Contenção & Continuidade): Em ${s1 ? s1.titulo : "contenção"} (${(s1 && s1.referencia) || "RS.MI / PR.AA"}), isole ativos preservando evidências antes de avançar para ${s2 ? s2.titulo : "continuidade"} (${(s2 && s2.referencia) || "RC.RP / DSS04"}).`;
+    const hint3 = is5B
+      ? `Pista 3 (Critério LGPD — Res. 15/2024): Avalie se há dados pessoais com risco ou dano relevante aos titulares (Art. 5º); se confirmado, o desfecho exige comunicação à ANPD e aos titulares em ${state.tabletop.anpdDias} dias úteis (sem dispensar o registro por 5 anos).`
+      : "Pista 3 (Critério LGPD — Res. 15/2024): Verifique se há ausência de risco ou dano relevante aos titulares (ex.: sem dados pessoais ou com proteção eficaz); mesmo sem comunicar a ANPD, o Art. 10 exige registro interno por 5 anos.";
+    return [hint1, hint2, hint3];
+  }
+
+  function renderTabletopHints() {
+    const scen = getCurrentScenario();
+    const hints = buildTabletopHints(scen);
+    const used = Math.min(state.tabletop.hintsUsed, hints.length);
+    const btn = document.getElementById("tt-hint-btn");
+    const box = document.getElementById("tt-hints-box");
+
+    if (btn) {
+      const exhausted = used >= hints.length;
+      btn.disabled = exhausted || state.tabletop.evaluated;
+      btn.textContent = exhausted ? `Pistas esgotadas (${used}/${hints.length})` : `Pedir 1 pista GRC (${used}/${hints.length})`;
+    }
+    if (box) {
+      clearNode(box);
+      if (used === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      box.appendChild(el("strong", { textContent: `Pistas GRC liberadas (${used}/${hints.length}):` }));
+      const ul = el("ul", { className: "tt-hints-list" });
+      hints.slice(0, used).forEach((txt) => {
+        ul.appendChild(el("li", { textContent: txt }));
+      });
+      box.appendChild(ul);
+    }
+  }
+
+  function requestTabletopHint() {
+    if (state.tabletop.evaluated) return;
+    const scen = getCurrentScenario();
+    const hints = buildTabletopHints(scen);
+    if (state.tabletop.hintsUsed < hints.length) {
+      state.tabletop.hintsUsed += 1;
+      renderTabletopHints();
+    }
+  }
+
   function shuffleArray(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -3367,7 +3699,10 @@
     state.tabletop.deckOrder = shuffleArray(scen.cards.map((c) => c.id));
     state.tabletop.selectedCardId = null;
     state.tabletop.evaluated = false;
+    state.tabletop.hintsUsed = 0;
+    resetCrisisTimer();
     document.getElementById("tt-results").classList.add("hidden");
+    renderTabletopHints();
     renderTabletop();
     if (state.activeTab === "tabletop") {
       syncUrlFromState();
@@ -3620,10 +3955,22 @@
     const atrasoSimulado = Math.min(totalHoras, 12 + errosCriticos * 14);
     const pct = Math.round((atrasoSimulado / totalHoras) * 100);
 
+    const seqSlots = scen.slots.slice(0, 5);
+    const branchSlots = scen.slots.slice(5);
+    const seqCorrect = seqSlots.filter((sl) => (state.tabletop.placements[sl.id] || null) === sl.card_correto_id).length;
+    const branchCorrect = branchSlots.length > 0 && branchSlots.every((sl) => {
+      const chosen = state.tabletop.placements[sl.id] || null;
+      return sl.card_correto_id !== null ? chosen === sl.card_correto_id : chosen === null;
+    });
+    const totalScorePoints = seqSlots.length + (branchSlots.length > 0 ? 1 : 0);
+    const earnedPoints = seqCorrect + (branchCorrect ? 1 : 0);
+    const score = totalScorePoints > 0 ? Math.round((earnedPoints / totalScorePoints) * 100) : 0;
+
     return {
       acertos,
       errosCriticos,
       totalEsperado,
+      score,
       totalHoras,
       atrasoSimulado,
       pct,
@@ -3632,21 +3979,37 @@
     };
   }
 
+  function getScoreBand(score) {
+    if (score >= 80) return { label: "Resposta Auditável", cls: "band-high" };
+    if (score >= 50) return { label: "Em Evolução", cls: "band-mid" };
+    return { label: "Precisa Revisão", cls: "band-low" };
+  }
+
   function evaluateTabletop() {
     const scen = getCurrentScenario();
     if (!scen) return;
+    pauseCrisisTimer();
     state.tabletop.evaluated = true;
     state.tabletop.selectedCardId = null;
+    renderTabletopHints();
     renderTabletop();
 
     const summary = buildTabletopEvaluationSummary(scen);
+    recordTabletopScore(scen.id, summary.score);
+    const band = getScoreBand(summary.score);
+
     const results = document.getElementById("tt-results");
     clearNode(results);
     results.classList.remove("hidden");
 
     const fillColor = summary.pct >= 75 ? "#dc2626" : summary.pct >= 45 ? "#d97706" : "#16a34a";
 
-    results.appendChild(el("h3", { textContent: `Resultado da Avaliação: ${summary.acertos}/${summary.totalEsperado} corretas` }));
+    results.appendChild(
+      el("div", { className: `tt-score-banner ${band.cls}`, role: "status", "aria-live": "polite" }, [
+        el("span", { className: "tt-score-value", textContent: `Pontuação: ${summary.score}/100 — ${band.label}` }),
+        el("span", { className: "badge badge-gray", textContent: `${summary.acertos}/${summary.totalEsperado} corretas` }),
+      ])
+    );
 
     const thermo = el("div", { className: "thermometer-box" });
     thermo.appendChild(el("strong", { textContent: `Impacto simulado no Termômetro ANPD (${state.tabletop.anpdDias} dias úteis): ${summary.atrasoSimulado}h consumidas (${summary.pct}%)` }));
@@ -4375,6 +4738,34 @@
       initTabletopScenario(state.tabletop.scenarioId);
       showToast("Tabuleiro limpo e baralho reembaralhado.");
     });
+    document.getElementById("tt-hint-btn").addEventListener("click", requestTabletopHint);
+    document.getElementById("tt-timer-start").addEventListener("click", startCrisisTimer);
+    document.getElementById("tt-timer-pause").addEventListener("click", pauseCrisisTimer);
+    document.getElementById("tt-timer-reset").addEventListener("click", resetCrisisTimer);
+
+    const clearProgressBtn = document.getElementById("tt-clear-progress-btn");
+    if (clearProgressBtn) {
+      clearProgressBtn.addEventListener("click", () => {
+        if (!state.tabletop.confirmResetPending) {
+          state.tabletop.confirmResetPending = true;
+          clearProgressBtn.textContent = "Confirmar: Zerar?";
+          clearProgressBtn.setAttribute("aria-label", "Clique novamente para confirmar zerar progresso local");
+          if (state.tabletop.confirmResetTimer) clearTimeout(state.tabletop.confirmResetTimer);
+          state.tabletop.confirmResetTimer = setTimeout(() => {
+            state.tabletop.confirmResetPending = false;
+            clearProgressBtn.textContent = "Zerar progresso";
+            clearProgressBtn.removeAttribute("aria-label");
+          }, 5000);
+          return;
+        }
+        if (state.tabletop.confirmResetTimer) clearTimeout(state.tabletop.confirmResetTimer);
+        state.tabletop.confirmResetPending = false;
+        clearProgressBtn.textContent = "Zerar progresso";
+        clearProgressBtn.removeAttribute("aria-label");
+        clearTabletopProgress();
+        showToast("Progresso local zerado.");
+      });
+    }
     document.getElementById("btn-print-tabletop").addEventListener("click", () => window.print());
     document.getElementById("btn-export-tt-md").addEventListener("click", () => exportTabletopAta("md"));
     document.getElementById("btn-export-tt-json").addEventListener("click", () => exportTabletopAta("json"));
@@ -4464,11 +4855,7 @@
       fallback: () => [],
       apply(data) {
         state.cenarios = Array.isArray(data) ? data : [];
-        const ttSelect = document.getElementById("tt-scenario-select");
-        clearNode(ttSelect);
-        state.cenarios.forEach((s) => {
-          ttSelect.appendChild(el("option", { value: s.id, textContent: s.titulo }));
-        });
+        updateTabletopProgressUi();
         updateNormativeBaseLabels();
       },
       render() {
@@ -4556,6 +4943,7 @@
 
   function bootstrap() {
     syncThemeToggleUi();
+    state.tabletop.progress = loadTabletopProgress();
     bindEvents();
     populateMitreTacticSelect();
     const wrCaseSelect = document.getElementById("wr-case-select");
