@@ -83,6 +83,7 @@
   };
 
   let lastFocusedTrigger = null;
+  let activeNodesModalCase = null;
 
   const WARROOM_STEPS = [
     {
@@ -583,8 +584,21 @@
     ) || null;
   }
 
+  function prepareOverlayOpen(targetId) {
+    if (!isAnyOverlayOpen()) {
+      lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    ["term-popover", "map-modal", "case-nodes-modal"].forEach((id) => {
+      if (id !== targetId) document.getElementById(id).classList.add("hidden");
+    });
+    if (targetId !== "case-nodes-modal") {
+      activeNodesModalCase = null;
+    }
+    document.getElementById("popover-backdrop").classList.remove("hidden");
+    document.getElementById(targetId).classList.remove("hidden");
+  }
+
   function openCustomPopover(titulo, paragrafos) {
-    lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const title = document.getElementById("popover-title");
     const body = document.getElementById("popover-body");
     title.textContent = titulo;
@@ -593,8 +607,7 @@
       if (typeof p === "string") body.appendChild(el("p", { textContent: p }));
       else body.appendChild(p);
     });
-    document.getElementById("popover-backdrop").classList.remove("hidden");
-    document.getElementById("term-popover").classList.remove("hidden");
+    prepareOverlayOpen("term-popover");
     document.getElementById("popover-close").focus();
   }
 
@@ -610,14 +623,12 @@
   }
 
   function openMapModal() {
-    lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const host = document.getElementById("map-modal-host");
     clearNode(host);
     const windowStats = computeMapWindowStats();
     host.appendChild(buildWorldMapSvg(true, windowStats));
     updateModalSelectionSummary(windowStats);
-    document.getElementById("popover-backdrop").classList.remove("hidden");
-    document.getElementById("map-modal").classList.remove("hidden");
+    prepareOverlayOpen("map-modal");
     document.getElementById("map-modal-close").focus();
   }
 
@@ -640,7 +651,8 @@
   function isAnyOverlayOpen() {
     return (
       !document.getElementById("term-popover").classList.contains("hidden") ||
-      !document.getElementById("map-modal").classList.contains("hidden")
+      !document.getElementById("map-modal").classList.contains("hidden") ||
+      !document.getElementById("case-nodes-modal").classList.contains("hidden")
     );
   }
 
@@ -649,6 +661,8 @@
     if (pop && !pop.classList.contains("hidden")) return pop;
     const mapMod = document.getElementById("map-modal");
     if (mapMod && !mapMod.classList.contains("hidden")) return mapMod;
+    const nodesMod = document.getElementById("case-nodes-modal");
+    if (nodesMod && !nodesMod.classList.contains("hidden")) return nodesMod;
     return null;
   }
 
@@ -670,15 +684,493 @@
     }
   }
 
-  function closeOverlays() {
+  function closeOverlays(restoreFocus = true) {
     const wasOpen = isAnyOverlayOpen();
     document.getElementById("popover-backdrop").classList.add("hidden");
     document.getElementById("term-popover").classList.add("hidden");
     document.getElementById("map-modal").classList.add("hidden");
-    if (wasOpen && lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
+    document.getElementById("case-nodes-modal").classList.add("hidden");
+    activeNodesModalCase = null;
+    if (restoreFocus && wasOpen && lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
       lastFocusedTrigger.focus();
       lastFocusedTrigger = null;
+    } else if (!restoreFocus) {
+      lastFocusedTrigger = null;
     }
+  }
+
+  function simulateCaseInWarroom(c) {
+    if (!c) return;
+    state.warroom.caseId = c.id;
+    state.warroom.vector = c.vetor;
+    state.warroom.checkedItems = {};
+    presetWarroomTriageForContext(c.vetor, Boolean(c.lgpd_relevante));
+    state.warroom.lgpdImpact = c.lgpd_relevante ? "sim" : "nao";
+    state.warroom.stepIndex = 0;
+    syncWarroomControls();
+    renderWarroom();
+    switchTab("warroom");
+    showToast("Caso carregado na Sala de Guerra.");
+  }
+
+  const NIST_FUNC_FALLBACK = {
+    GV: "Governança e papéis",
+    ID: "Identificação de riscos",
+    PR: "Proteção e controles",
+    DE: "Detecção contínua",
+    RS: "Resposta a incidentes",
+    RC: "Recuperação operacional",
+  };
+
+  const COBIT_DOM_FALLBACK = {
+    EDM: "Avaliar, Dirigir e Monitorar",
+    APO: "Alinhar, Planejar e Organizar",
+    BAI: "Construir, Adquirir e Implementar",
+    DSS: "Entregar, Servir e Suportar",
+    MEA: "Monitorar e Avaliar",
+  };
+
+  function truncateLabel(text, maxLen) {
+    const s = String(text || "").trim();
+    if (s.length <= maxLen) return s;
+    return `${s.slice(0, Math.max(1, maxLen - 1)).trimEnd()}…`;
+  }
+
+  function normalizeTagList(arr) {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    arr.forEach((item) => {
+      if (typeof item !== "string") return;
+      const clean = item.trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(clean);
+    });
+    return out;
+  }
+
+  function wrapSvgText(text, maxChars, maxLines) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length || maxLines <= 0) return [];
+    const lines = [];
+    let current = "";
+    for (let i = 0; i < words.length; i += 1) {
+      const w = words[i];
+      const candidate = current ? `${current} ${w}` : w;
+      if (candidate.length <= maxChars) {
+        current = candidate;
+      } else {
+        if (current) {
+          lines.push(truncateLabel(current, maxChars));
+          current = w;
+        } else {
+          lines.push(truncateLabel(w, maxChars));
+          current = "";
+        }
+        if (lines.length === maxLines - 1 && current) {
+          const rest = [current, ...words.slice(i + 1)].join(" ");
+          lines.push(truncateLabel(rest, maxChars));
+          return lines;
+        }
+        if (lines.length >= maxLines) {
+          return lines.slice(0, maxLines);
+        }
+      }
+    }
+    if (current && lines.length < maxLines) {
+      lines.push(truncateLabel(current, maxChars));
+    }
+    return lines.slice(0, maxLines);
+  }
+
+  function describeCorrelationNode(kind, code, caso) {
+    if (kind === "caso") {
+      const vec = VECTOR_LABELS[caso.vetor] || caso.vetor || "Incidente";
+      const crit = CRITICIDADE_LABELS[caso.criticidade] || caso.severidade || "Não classificada";
+      const cves = (caso.cves || []).length ? caso.cves.slice(0, 2).join(", ") : (caso.fonte || caso.id);
+      return {
+        framework: "Caso Central",
+        badgeClass: "badge-blue",
+        code: cves,
+        title: caso.titulo,
+        shortLabel: vec,
+        subLabel: `Criticidade: ${crit}`,
+        explicacao: caso.resumo || "Incidente curado registrado no observatório.",
+        meta: `Região: ${caso.regiao || "Global"} • Fonte: ${caso.fonte || "Curadoria"} • Data: ${caso.data || "—"}`,
+      };
+    }
+
+    if (kind === "mitre") {
+      const term = findTerm(code);
+      const mitreNode = (state.mitreRede.nodes || []).find((n) => n.id === code);
+      const tatica = (mitreNode && mitreNode.tatica) || "";
+      const nome = (mitreNode && mitreNode.nome_pt) || (term && term.nome_pt) || tatica || "Técnica MITRE ATT&CK";
+      const metaParts = [];
+      if (term && term.onde_aparece) metaParts.push(`Onde aparece: ${term.onde_aparece}`);
+      if (term && term.exemplo_pratico) metaParts.push(`Exemplo: ${term.exemplo_pratico}`);
+      return {
+        framework: "MITRE ATT&CK",
+        badgeClass: "badge-gray",
+        code,
+        title: `${code} — ${nome}`,
+        shortLabel: tatica || nome,
+        subLabel: tatica && nome !== tatica ? nome : "",
+        explicacao: (term && term.explicacao_didatica) || `${nome}${tatica ? ` (${tatica})` : ""}: técnica adversária associada à cadeia deste incidente.`,
+        meta: metaParts.join(" • "),
+      };
+    }
+
+    if (kind === "nist") {
+      const prefix = code.slice(0, 2).toUpperCase();
+      const term = findTerm(code) || findTerm(`nist-${prefix.toLowerCase()}`);
+      const fallback = NIST_FUNC_FALLBACK[prefix] || "Controle NIST CSF 2.0";
+      const nome = (term && term.nome_pt) || fallback;
+      return {
+        framework: "NIST CSF 2.0",
+        badgeClass: "badge-blue",
+        code,
+        title: `${code} — ${nome}`,
+        shortLabel: nome,
+        subLabel: "",
+        explicacao: (term && term.explicacao_didatica) || `${nome}: categoria do NIST CSF 2.0 impactada pelo incidente para orientar prevenção, detecção ou resposta.`,
+        meta: term && term.exemplo_pratico ? `Exemplo: ${term.exemplo_pratico}` : "",
+      };
+    }
+
+    const prefix = code.slice(0, 3).toUpperCase();
+    const term = findTerm(code) || findTerm(`cobit-${prefix.toLowerCase()}`);
+    const fallback = COBIT_DOM_FALLBACK[prefix] || "Objetivo COBIT 2019";
+    const nome = (term && term.nome_pt) || fallback;
+    return {
+      framework: "COBIT 2019",
+      badgeClass: "badge-green",
+      code,
+      title: `${code} — ${nome}`,
+      shortLabel: nome,
+      subLabel: "",
+      explicacao: (term && term.explicacao_didatica) || `${nome}: objetivo de governança e gestão do COBIT 2019 responsável pela execução e prestação de contas.`,
+      meta: term && term.exemplo_pratico ? `Exemplo: ${term.exemplo_pratico}` : "",
+    };
+  }
+
+  function renderCaseNodesDetail(detailHost, info) {
+    clearNode(detailHost);
+    if (!info) {
+      detailHost.appendChild(
+        el("p", {
+          className: "muted-text",
+          textContent: "Clique em qualquer nó do diagrama para destacar suas conexões e consultar a explicação do termo no glossário.",
+        })
+      );
+      return;
+    }
+    detailHost.appendChild(
+      el("div", { className: "case-nodes-detail-head" }, [
+        el("span", { className: `badge ${info.badgeClass}`, textContent: info.framework }),
+        el("strong", { textContent: info.title }),
+      ])
+    );
+    detailHost.appendChild(el("p", { textContent: info.explicacao }));
+    if (info.meta) {
+      detailHost.appendChild(el("p", { className: "glossary-meta", textContent: info.meta }));
+    }
+  }
+
+  function openCaseNodesModal(caso) {
+    if (!caso) return;
+    activeNodesModalCase = caso;
+
+    const crit = CRITICIDADE_LABELS[caso.criticidade] || caso.severidade || "Não classificada";
+    document.getElementById("case-nodes-title").textContent = `Explodir Nós — ${truncateLabel(caso.titulo, 64)}`;
+    document.getElementById("case-nodes-subtitle").textContent = `${caso.data || "—"} • ${VECTOR_LABELS[caso.vetor] || caso.vetor} • Criticidade: ${crit}`;
+
+    const graphHost = document.getElementById("case-nodes-graph-host");
+    const detailHost = document.getElementById("case-nodes-detail");
+    clearNode(graphHost);
+
+    const mitreList = normalizeTagList(caso.mitre);
+    const nistList = normalizeTagList(caso.nist);
+    const cobitList = normalizeTagList(caso.cobit);
+
+    const colSpecs = [
+      { kind: "caso", x: 16, w: 208, header: "1. CASO", headerFill: "#1d4ed8", items: [caso.id || "caso"] },
+      { kind: "mitre", x: 256, w: 208, header: "2. MITRE ATT&CK", headerFill: "#334155", items: mitreList },
+      { kind: "nist", x: 496, w: 210, header: "3. NIST CSF 2.0", headerFill: "#075985", items: nistList },
+      { kind: "cobit", x: 738, w: 206, header: "4. COBIT 2019", headerFill: "#166534", items: cobitList },
+    ];
+
+    const maxRows = Math.max(1, mitreList.length, nistList.length, cobitList.length);
+    const nodeH = 68;
+    const casoH = 108;
+    const rowGap = 16;
+    const topY = 44;
+    const bottomPad = 20;
+    const contentH = Math.max(casoH, maxRows * nodeH + (maxRows - 1) * rowGap);
+    const svgH = topY + contentH + bottomPad;
+
+    const nodes = [];
+    const colNodes = [[], [], [], []];
+
+    colSpecs.forEach((col, colIdx) => {
+      const h = col.kind === "caso" ? casoH : nodeH;
+      const count = col.items.length;
+      if (!count) return;
+      const totalH = count * h + (count - 1) * rowGap;
+      const startY = topY + (contentH - totalH) / 2;
+      col.items.forEach((code, idx) => {
+        const y = startY + idx * (h + rowGap);
+        const info = describeCorrelationNode(col.kind, code, caso);
+        const nodeObj = {
+          id: `${col.kind}:${code}:${idx}`,
+          colIdx,
+          kind: col.kind,
+          x: col.x,
+          y,
+          w: col.w,
+          h,
+          info,
+        };
+        nodes.push(nodeObj);
+        colNodes[colIdx].push(nodeObj);
+      });
+    });
+
+    const edges = [];
+    const nonEmptyCols = colNodes.filter((arr) => arr.length > 0);
+    for (let i = 0; i < nonEmptyCols.length - 1; i += 1) {
+      nonEmptyCols[i].forEach((fromNode) => {
+        nonEmptyCols[i + 1].forEach((toNode) => {
+          edges.push({ from: fromNode, to: toNode });
+        });
+      });
+    }
+
+    const svg = svgEl("svg", {
+      viewBox: `0 0 960 ${svgH}`,
+      role: "img",
+      "aria-label": `Diagrama de correlação em 4 colunas para ${caso.titulo}`,
+    });
+
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 960, height: svgH, rx: 10, fill: "#f8fafc" }));
+
+    colSpecs.forEach((col) => {
+      svg.appendChild(svgEl("text", {
+        x: col.x + col.w / 2,
+        y: 26,
+        "text-anchor": "middle",
+        "font-size": "11.5",
+        "font-weight": "700",
+        fill: col.headerFill,
+      }, col.header));
+      if (!col.items.length) {
+        svg.appendChild(svgEl("text", {
+          x: col.x + col.w / 2,
+          y: topY + contentH / 2,
+          "text-anchor": "middle",
+          "font-size": "11",
+          fill: "#64748b",
+        }, "Sem itens"));
+      }
+    });
+
+    const edgesLayer = svgEl("g");
+    const edgeElements = edges.map((edge) => {
+      const x1 = edge.from.x + edge.from.w;
+      const y1 = edge.from.y + edge.from.h / 2;
+      const x2 = edge.to.x;
+      const y2 = edge.to.y + edge.to.h / 2;
+      const cx = (x1 + x2) / 2;
+      const path = svgEl("path", {
+        d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+        class: "case-edge-path",
+        stroke: "#cbd5e1",
+        "stroke-width": "1.8",
+        opacity: "0.85",
+      });
+      edgesLayer.appendChild(path);
+      return { edge, path };
+    });
+    svg.appendChild(edgesLayer);
+
+    const nodesLayer = svgEl("g");
+    let selectedNodeId = null;
+    const nodeElements = [];
+
+    function getNodePalette(kind) {
+      if (kind === "caso") return { fill: "#1d4ed8", stroke: "#1e40af", titleFill: "#ffffff", subFill: "#dbeafe" };
+      if (kind === "nist") return { fill: "#e0f2fe", stroke: "#7dd3fc", titleFill: "#075985", subFill: "#0369a1" };
+      if (kind === "cobit") return { fill: "#dcfce7", stroke: "#86efac", titleFill: "#166534", subFill: "#15803d" };
+      return { fill: "#f1f5f9", stroke: "#cbd5e1", titleFill: "#1e293b", subFill: "#475569" };
+    }
+
+    function applySelection() {
+      const connectedIds = new Set();
+      if (selectedNodeId) connectedIds.add(selectedNodeId);
+
+      edgeElements.forEach(({ edge, path }) => {
+        const isConnected = selectedNodeId && (edge.from.id === selectedNodeId || edge.to.id === selectedNodeId);
+        if (isConnected) {
+          connectedIds.add(edge.from.id);
+          connectedIds.add(edge.to.id);
+          path.setAttribute("stroke", "#1d4ed8");
+          path.setAttribute("stroke-width", "2.6");
+          path.setAttribute("opacity", "1");
+        } else if (selectedNodeId) {
+          path.setAttribute("stroke", "#cbd5e1");
+          path.setAttribute("stroke-width", "1.5");
+          path.setAttribute("opacity", "0.14");
+        } else {
+          path.setAttribute("stroke", "#cbd5e1");
+          path.setAttribute("stroke-width", "1.8");
+          path.setAttribute("opacity", "0.85");
+        }
+      });
+
+      nodeElements.forEach(({ node, g, rect, baseStroke }) => {
+        if (!selectedNodeId) {
+          g.setAttribute("opacity", "1");
+          rect.setAttribute("stroke", baseStroke);
+          rect.setAttribute("stroke-width", "1.5");
+        } else if (node.id === selectedNodeId) {
+          g.setAttribute("opacity", "1");
+          rect.setAttribute("stroke", node.kind === "caso" ? "#0f172a" : "#1d4ed8");
+          rect.setAttribute("stroke-width", "2.6");
+        } else if (connectedIds.has(node.id)) {
+          g.setAttribute("opacity", "1");
+          rect.setAttribute("stroke", baseStroke);
+          rect.setAttribute("stroke-width", "1.8");
+        } else {
+          g.setAttribute("opacity", "0.3");
+          rect.setAttribute("stroke", baseStroke);
+          rect.setAttribute("stroke-width", "1.5");
+        }
+      });
+
+      const activeNode = nodeElements.find((item) => item.node.id === selectedNodeId);
+      renderCaseNodesDetail(detailHost, activeNode ? activeNode.node.info : null);
+    }
+
+    nodes.forEach((n) => {
+      const pal = getNodePalette(n.kind);
+      const g = svgEl("g", {
+        class: "case-node-g",
+        "data-kind": n.kind,
+        tabindex: "0",
+        role: "button",
+        "aria-label": `${n.info.framework}: ${n.info.title}`,
+      });
+      const rect = svgEl("rect", {
+        x: n.x,
+        y: n.y,
+        width: n.w,
+        height: n.h,
+        rx: 9,
+        fill: pal.fill,
+        stroke: pal.stroke,
+        "stroke-width": "1.5",
+      });
+      g.appendChild(rect);
+      g.appendChild(svgEl("title", {}, `${n.info.title}\n${n.info.shortLabel}`));
+
+      if (n.kind === "caso") {
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 20,
+          "font-size": "10.5",
+          "font-weight": "700",
+          fill: pal.subFill,
+        }, truncateLabel(n.info.code, 26)));
+
+        const titleLines = wrapSvgText(n.info.title, 26, 2);
+        titleLines.forEach((line, li) => {
+          g.appendChild(svgEl("text", {
+            x: n.x + 12,
+            y: n.y + 40 + li * 16,
+            "font-size": "12",
+            "font-weight": "700",
+            fill: pal.titleFill,
+          }, line));
+        });
+
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 80,
+          "font-size": "10.5",
+          fill: pal.subFill,
+        }, truncateLabel(n.info.shortLabel, 28)));
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 96,
+          "font-size": "10.5",
+          "font-weight": "600",
+          fill: pal.titleFill,
+        }, truncateLabel(n.info.subLabel, 28)));
+      } else if (n.kind === "mitre" && n.info.subLabel) {
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 20,
+          "font-size": "12",
+          "font-weight": "700",
+          fill: pal.titleFill,
+        }, truncateLabel(n.info.code, 22)));
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 37,
+          "font-size": "10.5",
+          "font-weight": "600",
+          fill: pal.titleFill,
+        }, truncateLabel(n.info.shortLabel, 26)));
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 52,
+          "font-size": "9.8",
+          fill: pal.subFill,
+        }, truncateLabel(n.info.subLabel, 29)));
+      } else {
+        g.appendChild(svgEl("text", {
+          x: n.x + 12,
+          y: n.y + 21,
+          "font-size": "12",
+          "font-weight": "700",
+          fill: pal.titleFill,
+        }, truncateLabel(n.info.code, 22)));
+
+        const descLines = wrapSvgText(n.info.shortLabel, 25, 2);
+        descLines.forEach((line, li) => {
+          g.appendChild(svgEl("text", {
+            x: n.x + 12,
+            y: n.y + 39 + li * 14,
+            "font-size": "10.5",
+            fill: pal.subFill,
+          }, line));
+        });
+      }
+
+      const toggleSelect = () => {
+        selectedNodeId = selectedNodeId === n.id ? null : n.id;
+        applySelection();
+      };
+      g.addEventListener("click", toggleSelect);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSelect();
+        }
+      });
+
+      nodesLayer.appendChild(g);
+      nodeElements.push({ node: n, g, rect, baseStroke: pal.stroke });
+    });
+
+    svg.appendChild(nodesLayer);
+    graphHost.appendChild(svg);
+    renderCaseNodesDetail(detailHost, null);
+
+    prepareOverlayOpen("case-nodes-modal");
+    document.getElementById("case-nodes-close").focus();
   }
 
   function getFilteredCases() {
@@ -944,17 +1436,20 @@
 
       const simBtn = el("button", { type: "button", className: "btn btn-primary btn-sm", textContent: "Simular na Sala de Guerra" });
       simBtn.addEventListener("click", () => {
-        state.warroom.caseId = c.id;
-        state.warroom.vector = c.vetor;
-        state.warroom.checkedItems = {};
-        presetWarroomTriageForContext(c.vetor, Boolean(c.lgpd_relevante));
-        state.warroom.lgpdImpact = c.lgpd_relevante ? "sim" : "nao";
-        state.warroom.stepIndex = 0;
-        syncWarroomControls();
-        renderWarroom();
-        switchTab("warroom");
-        showToast("Caso carregado na Sala de Guerra.");
+        simulateCaseInWarroom(c);
       });
+
+      const explodeBtn = el("button", {
+        type: "button",
+        className: "btn btn-secondary btn-sm",
+        textContent: "Explodir Nós",
+        "aria-label": `Explodir nós de correlação de ${c.titulo}`,
+      });
+      explodeBtn.addEventListener("click", () => {
+        openCaseNodesModal(c);
+      });
+
+      const actionsWrap = el("div", { className: "case-actions-col" }, [simBtn, explodeBtn]);
 
       const critLabel = CRITICIDADE_LABELS[c.criticidade] || c.severidade || "Não classificada";
       tbody.appendChild(
@@ -967,7 +1462,7 @@
             el("div", { className: "muted-text", textContent: critLabel }),
           ]),
           el("td", {}, [controlsNode]),
-          el("td", {}, [simBtn]),
+          el("td", {}, [actionsWrap]),
         ])
       );
     });
@@ -3244,9 +3739,18 @@
     document.getElementById("btn-map-zoom-reset").addEventListener("click", resetMapZoom);
 
     document.getElementById("btn-expand-map").addEventListener("click", openMapModal);
-    document.getElementById("map-modal-close").addEventListener("click", closeOverlays);
-    document.getElementById("popover-close").addEventListener("click", closeOverlays);
-    document.getElementById("popover-backdrop").addEventListener("click", closeOverlays);
+    document.getElementById("map-modal-close").addEventListener("click", () => closeOverlays(true));
+    document.getElementById("case-nodes-close").addEventListener("click", () => closeOverlays(true));
+    document.getElementById("case-nodes-btn-close").addEventListener("click", () => closeOverlays(true));
+    document.getElementById("case-nodes-btn-sim").addEventListener("click", () => {
+      const targetCase = activeNodesModalCase;
+      closeOverlays(false);
+      simulateCaseInWarroom(targetCase);
+      const warroomTab = document.getElementById("tab-btn-warroom");
+      if (warroomTab) warroomTab.focus();
+    });
+    document.getElementById("popover-close").addEventListener("click", () => closeOverlays(true));
+    document.getElementById("popover-backdrop").addEventListener("click", () => closeOverlays(true));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Tab" && isAnyOverlayOpen()) {
         trapFocusInDialog(e);

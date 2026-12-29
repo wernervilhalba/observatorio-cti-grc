@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://wernervilhalba.github.io/observatorio-cti-grc/">
   <meta property="og:image" content="./og-preview.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -556,8 +556,24 @@
     <div id="map-modal-host" class="world-map-host"></div>
   </div>
 
+  <div id="case-nodes-modal" class="modal-wide modal-nodes hidden" role="dialog" aria-modal="true" aria-labelledby="case-nodes-title">
+    <div class="popover-header">
+      <div>
+        <h3 id="case-nodes-title">Grafo de Correlação por Caso</h3>
+        <p id="case-nodes-subtitle" class="muted-text"></p>
+      </div>
+      <button type="button" id="case-nodes-close" class="icon-close" aria-label="Fechar grafo de correlação">×</button>
+    </div>
+    <div id="case-nodes-graph-host" class="case-nodes-graph-host"></div>
+    <div id="case-nodes-detail" class="case-nodes-detail" aria-live="polite"></div>
+    <div class="case-nodes-footer">
+      <button type="button" id="case-nodes-btn-close" class="btn btn-secondary btn-sm">Fechar</button>
+      <button type="button" id="case-nodes-btn-sim" class="btn btn-primary btn-sm">Simular na Sala de Guerra</button>
+    </div>
+  </div>
+
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="./app.js?v=4" defer></script>
+  <script src="./app.js?v=5" defer></script>
 </body>
 </html>

@@ -1462,6 +1462,90 @@ body {
   cursor: pointer;
 }
 
+.case-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  min-width: 155px;
+}
+
+.modal-nodes {
+  width: min(1060px, calc(100vw - 32px));
+}
+
+.case-nodes-graph-host {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.case-nodes-graph-host svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+.case-node-g {
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.case-node-g:focus-visible {
+  outline: none;
+}
+
+.case-node-g:focus-visible rect {
+  stroke: var(--royal);
+  stroke-width: 2.5px;
+}
+
+.case-node-g[data-kind="caso"]:focus-visible rect {
+  stroke: #0f172a;
+  stroke-width: 2.5px;
+}
+
+.case-edge-path {
+  fill: none;
+  transition: opacity 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.case-nodes-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 76px;
+}
+
+.case-nodes-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.case-nodes-detail p {
+  margin: 4px 0;
+  font-size: 0.9rem;
+}
+
+.case-nodes-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .toast-container {
   position: fixed;
   right: 16px;
