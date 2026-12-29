@@ -275,6 +275,7 @@
       tactic: "todas",
       selectedId: null,
       metric: "complexidade",
+      vb: null,
     },
     warroom: {
       caseId: "livre",
@@ -660,7 +661,7 @@
     if (!isAnyOverlayOpen()) {
       lastFocusedTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
-    ["term-popover", "map-modal", "case-nodes-modal"].forEach((id) => {
+    ["term-popover", "map-modal", "mitre-modal", "case-nodes-modal"].forEach((id) => {
       if (id !== targetId) document.getElementById(id).classList.add("hidden");
     });
     if (targetId !== "case-nodes-modal") {
@@ -724,6 +725,7 @@
     return (
       !document.getElementById("term-popover").classList.contains("hidden") ||
       !document.getElementById("map-modal").classList.contains("hidden") ||
+      !document.getElementById("mitre-modal").classList.contains("hidden") ||
       !document.getElementById("case-nodes-modal").classList.contains("hidden")
     );
   }
@@ -733,6 +735,8 @@
     if (pop && !pop.classList.contains("hidden")) return pop;
     const mapMod = document.getElementById("map-modal");
     if (mapMod && !mapMod.classList.contains("hidden")) return mapMod;
+    const mitreMod = document.getElementById("mitre-modal");
+    if (mitreMod && !mitreMod.classList.contains("hidden")) return mitreMod;
     const nodesMod = document.getElementById("case-nodes-modal");
     if (nodesMod && !nodesMod.classList.contains("hidden")) return nodesMod;
     return null;
@@ -761,6 +765,7 @@
     document.getElementById("popover-backdrop").classList.add("hidden");
     document.getElementById("term-popover").classList.add("hidden");
     document.getElementById("map-modal").classList.add("hidden");
+    document.getElementById("mitre-modal").classList.add("hidden");
     document.getElementById("case-nodes-modal").classList.add("hidden");
     activeNodesModalCase = null;
     if (restoreFocus && wasOpen && lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
@@ -2635,6 +2640,296 @@
     });
   }
 
+  function computeMitreBaseViewBox(nodes) {
+    if (!nodes || !nodes.length) return { x: 0, y: 0, w: 920, h: 460 };
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    nodes.forEach((n) => {
+      const nx = Number(n.x) || 0;
+      const ny = Number(n.y) || 0;
+      if (nx < minX) minX = nx;
+      if (nx > maxX) maxX = nx;
+      if (ny < minY) minY = ny;
+      if (ny > maxY) maxY = ny;
+    });
+    const padX = 56;
+    const padTop = 44;
+    const padBottom = 64;
+    return {
+      x: Math.floor(minX - padX),
+      y: Math.floor(minY - padTop),
+      w: Math.ceil((maxX - minX) + padX * 2),
+      h: Math.ceil((maxY - minY) + padTop + padBottom),
+    };
+  }
+
+  function ensureMitreViewBox(nodes) {
+    const base = computeMitreBaseViewBox(nodes);
+    if (!state.mitreNet.vb) {
+      state.mitreNet.vb = { ...base };
+    }
+    return state.mitreNet.vb;
+  }
+
+  function formatMitreViewBox(vb) {
+    return `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;
+  }
+
+  function syncMitreSvgViewBoxes() {
+    if (!state.mitreNet.vb) return;
+    const vbStr = formatMitreViewBox(state.mitreNet.vb);
+    const inlineSvg = document.querySelector("#mitre-graph-host svg");
+    if (inlineSvg) inlineSvg.setAttribute("viewBox", vbStr);
+    const modalSvg = document.querySelector("#mitre-modal-host svg");
+    if (modalSvg) modalSvg.setAttribute("viewBox", vbStr);
+  }
+
+  function applyMitreZoom(scaleFactor) {
+    const nodes = state.mitreRede.nodes || [];
+    if (!nodes.length) return;
+    const base = computeMitreBaseViewBox(nodes);
+    const vb = ensureMitreViewBox(nodes);
+    const cx = vb.x + vb.w / 2;
+    const cy = vb.y + vb.h / 2;
+    const minW = base.w * 0.35;
+    const maxW = base.w * 1.35;
+    const newW = Math.max(minW, Math.min(maxW, vb.w * scaleFactor));
+    const ratio = newW / vb.w;
+    const newH = vb.h * ratio;
+    state.mitreNet.vb = {
+      x: cx - newW / 2,
+      y: cy - newH / 2,
+      w: newW,
+      h: newH,
+    };
+    syncMitreSvgViewBoxes();
+  }
+
+  function resetMitreZoom() {
+    const nodes = state.mitreRede.nodes || [];
+    state.mitreNet.vb = computeMitreBaseViewBox(nodes);
+    syncMitreSvgViewBoxes();
+  }
+
+  function populateMitreLegend(legendHost) {
+    if (!legendHost) return;
+    clearNode(legendHost);
+    Object.entries(TACTIC_COLORS).forEach(([tatica, cor]) => {
+      const dot = el("span", { className: "mitre-legend-dot" });
+      dot.style.backgroundColor = cor;
+      legendHost.appendChild(el("span", { className: "mitre-legend-item" }, [dot, tatica]));
+    });
+  }
+
+  function showMitreTooltip(tooltipEl, wrapEl, node, clientX, clientY) {
+    if (!tooltipEl || !wrapEl) return;
+    clearNode(tooltipEl);
+    tooltipEl.appendChild(el("strong", { textContent: `${node.id} — ${node.nome_pt}` }));
+    tooltipEl.appendChild(el("span", { textContent: `Tática: ${node.tatica}` }));
+    tooltipEl.appendChild(el("span", { textContent: `Complexidade: ${node.complexidade_score}/100 (${node.nivel}) • Ocorrências: ${node.ocorrencias}` }));
+    tooltipEl.classList.remove("hidden");
+    const rect = wrapEl.getBoundingClientRect();
+    let x = clientX - rect.left + 12;
+    let y = clientY - rect.top - 10;
+    const maxX = Math.max(8, rect.width - tooltipEl.offsetWidth - 8);
+    const maxY = Math.max(8, rect.height - tooltipEl.offsetHeight - 8);
+    if (x > maxX) x = Math.max(8, clientX - rect.left - tooltipEl.offsetWidth - 12);
+    if (y > maxY) y = maxY;
+    if (y < 8) y = 8;
+    tooltipEl.style.left = `${x}px`;
+    tooltipEl.style.top = `${y}px`;
+  }
+
+  function hideMitreTooltip(tooltipEl) {
+    if (tooltipEl) tooltipEl.classList.add("hidden");
+  }
+
+  function buildMitreGraphSvg(nodes, edges, filteredIds, selectedId, neighbors, isModal) {
+    const vb = ensureMitreViewBox(nodes);
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    const wrapEl = document.getElementById(isModal ? "mitre-modal-wrap" : "mitre-graph-wrap");
+    const tooltipEl = document.getElementById(isModal ? "mitre-modal-tooltip" : "mitre-hover-tooltip");
+
+    const svg = svgEl("svg", {
+      viewBox: formatMitreViewBox(vb),
+      width: "100%",
+      preserveAspectRatio: "xMidYMid meet",
+      role: "img",
+      "aria-label": "Rede de Complexidade e Coocorrência MITRE ATT&CK",
+    });
+
+    const darkNet = isDarkTheme();
+    const netTextMain = cssVar("--text-main", darkNet ? "#f1f5f9" : "#0f172a");
+    const netTextDim = darkNet ? "#cbd5e1" : netTextMain;
+    const netPrimary = cssVar("--primary", "#1d4ed8");
+    const netEdgeDefault = darkNet ? "#64748b" : "#94a3b8";
+    const netNodeStroke = darkNet ? "#0f172a" : "#ffffff";
+    const labelStroke = cssVar("--bg", darkNet ? "#0f172a" : "#f8fafc");
+
+    edges.forEach((edge) => {
+      const a = nodeMap.get(edge.source);
+      const b = nodeMap.get(edge.target);
+      if (!a || !b) return;
+      const inSearch = filteredIds.has(a.id) && filteredIds.has(b.id);
+      const isConnected = !selectedId || (edge.source === selectedId || edge.target === selectedId);
+      const opacity = !inSearch ? 0.14 : selectedId ? (isConnected ? 0.9 : 0.18) : 0.36;
+
+      svg.appendChild(svgEl("line", {
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        stroke: isConnected && selectedId ? netPrimary : netEdgeDefault,
+        "stroke-width": String(Math.max(1.2, (edge.peso || 1) * (isConnected && selectedId ? 1.15 : 0.9))),
+        "stroke-opacity": String(opacity),
+      }));
+    });
+
+    nodes.forEach((n) => {
+      const inSearch = filteredIds.has(n.id);
+      const isFocus = !selectedId || neighbors.has(n.id);
+      const isSelected = selectedId === n.id;
+      const isDimmed = !inSearch || !isFocus;
+      const opacity = !inSearch ? 0.48 : isFocus ? 1 : 0.55;
+      const radius = Math.max(15, Math.min(28, 12 + Math.round((n.ocorrencias || 10) * 0.58)));
+      const color = TACTIC_COLORS[n.tatica] || "#3b82f6";
+
+      const g = svgEl("g", {
+        class: "svg-clickable",
+        opacity: String(opacity),
+        tabindex: "0",
+        role: "button",
+        "aria-label": `${n.id} ${n.nome_pt} — Tática ${n.tatica} — Complexidade ${n.complexidade_score}`,
+      });
+      g.appendChild(svgEl("title", {}, `${n.id}: ${n.nome_pt}\nTática: ${n.tatica}\nComplexidade: ${n.complexidade_score}/100 (${n.nivel})\nOcorrências: ${n.ocorrencias}`));
+      const circle = svgEl("circle", {
+        cx: n.x,
+        cy: n.y,
+        r: radius,
+        fill: color,
+        stroke: isSelected ? netTextMain : netNodeStroke,
+        "stroke-width": isSelected ? "3.5" : "2.2",
+      });
+      g.appendChild(circle);
+
+      const label = svgEl("text", {
+        x: n.x,
+        y: n.y + radius + 17,
+        "text-anchor": "middle",
+        class: "mitre-svg-label",
+        "paint-order": "stroke",
+        stroke: labelStroke,
+        "stroke-width": "4",
+        "stroke-linejoin": "round",
+        "font-size": isSelected ? "18" : "17",
+        "font-weight": isSelected ? "700" : "600",
+        fill: isDimmed ? netTextDim : netTextMain,
+      }, n.id);
+      g.appendChild(label);
+
+      if (isSelected) {
+        const shortName = String(n.nome_pt || "").length > 26
+          ? `${String(n.nome_pt).slice(0, 24)}…`
+          : String(n.nome_pt || "");
+        g.appendChild(svgEl("text", {
+          x: n.x,
+          y: n.y + radius + 33,
+          "text-anchor": "middle",
+          class: "mitre-svg-sublabel",
+          "paint-order": "stroke",
+          stroke: labelStroke,
+          "stroke-width": "4",
+          "stroke-linejoin": "round",
+          "font-size": "13.5",
+          "font-weight": "700",
+          fill: netTextMain,
+        }, shortName));
+      }
+
+      const selectNode = () => {
+        state.mitreNet.selectedId = isSelected ? null : n.id;
+        renderMitreNetwork();
+      };
+      g.addEventListener("click", selectNode);
+      g.addEventListener("mouseenter", (e) => {
+        label.setAttribute("font-weight", "700");
+        label.setAttribute("font-size", "18");
+        showMitreTooltip(tooltipEl, wrapEl, n, e.clientX, e.clientY);
+      });
+      g.addEventListener("mousemove", (e) => {
+        showMitreTooltip(tooltipEl, wrapEl, n, e.clientX, e.clientY);
+      });
+      g.addEventListener("mouseleave", () => {
+        if (!isSelected) {
+          label.setAttribute("font-weight", "600");
+          label.setAttribute("font-size", "17");
+        }
+        hideMitreTooltip(tooltipEl);
+      });
+      g.addEventListener("focus", () => {
+        label.setAttribute("font-weight", "700");
+        label.setAttribute("font-size", "18");
+        const rect = circle.getBoundingClientRect();
+        showMitreTooltip(tooltipEl, wrapEl, n, rect.left + rect.width / 2, rect.top);
+      });
+      g.addEventListener("blur", () => {
+        if (!isSelected) {
+          label.setAttribute("font-weight", "600");
+          label.setAttribute("font-size", "17");
+        }
+        hideMitreTooltip(tooltipEl);
+      });
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectNode();
+        }
+      });
+      svg.appendChild(g);
+    });
+
+    return svg;
+  }
+
+  function updateMitreModalSummary(nodeMap) {
+    const box = document.getElementById("mitre-modal-selection");
+    if (!box) return;
+    const selId = state.mitreNet.selectedId;
+    if (!selId || !nodeMap.has(selId)) {
+      box.textContent = "Passe o mouse ou clique em uma técnica para ver detalhes, complexidade e conexões.";
+      return;
+    }
+    const sel = nodeMap.get(selId);
+    box.textContent = `Selecionada: ${sel.id} — ${sel.nome_pt} (${sel.tatica} • Complexidade ${sel.complexidade_score}/100)`;
+  }
+
+  function openMitreModal() {
+    const nodes = state.mitreRede.nodes || [];
+    const edges = state.mitreRede.edges || [];
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    const filteredIds = new Set(getFilteredMitreNodes().map((n) => n.id));
+    const selectedId = state.mitreNet.selectedId;
+    const neighbors = new Set();
+    if (selectedId) {
+      neighbors.add(selectedId);
+      edges.forEach((e) => {
+        if (e.source === selectedId) neighbors.add(e.target);
+        if (e.target === selectedId) neighbors.add(e.source);
+      });
+    }
+    const modalHost = document.getElementById("mitre-modal-host");
+    clearNode(modalHost);
+    if (nodes.length) {
+      modalHost.appendChild(buildMitreGraphSvg(nodes, edges, filteredIds, selectedId, neighbors, true));
+    }
+    populateMitreLegend(document.getElementById("mitre-modal-legend"));
+    updateMitreModalSummary(nodeMap);
+    prepareOverlayOpen("mitre-modal");
+    document.getElementById("mitre-modal-close").focus();
+  }
+
   function renderMitreNetwork() {
     const graphHost = document.getElementById("mitre-graph-host");
     const barsHost = document.getElementById("mitre-bars-host");
@@ -2675,6 +2970,7 @@
 
     // Coluna Centro: Grafo SVG
     clearNode(graphHost);
+    hideMitreTooltip(document.getElementById("mitre-hover-tooltip"));
     if (!nodes.length) {
       graphHost.appendChild(createInlineErrorBox(
         "Dados da rede MITRE indisponíveis (verifique ./data/mitre_rede.json).",
@@ -2682,90 +2978,27 @@
       ));
       return;
     }
-    const svg = svgEl("svg", { viewBox: "0 0 920 460", width: "100%", role: "img", "aria-label": "Rede de Complexidade e Coocorrência MITRE ATT&CK" });
 
     const darkNet = isDarkTheme();
-    const netTextMain = cssVar("--text-main", "#0f172a");
-    const netTextMuted = cssVar("--text-muted", "#334155");
+    const netTextMain = cssVar("--text-main", darkNet ? "#f1f5f9" : "#0f172a");
+    const netTextMuted = cssVar("--text-muted", darkNet ? "#cbd5e1" : "#334155");
     const netPrimary = cssVar("--primary", "#1d4ed8");
-    const netEdgeDefault = darkNet ? "#64748b" : "#94a3b8";
-    const netNodeStroke = darkNet ? "#0f172a" : "#ffffff";
 
-    edges.forEach((edge) => {
-      const a = nodeMap.get(edge.source);
-      const b = nodeMap.get(edge.target);
-      if (!a || !b) return;
-      const inSearch = filteredIds.has(a.id) && filteredIds.has(b.id);
-      const isConnected = !selectedId || (edge.source === selectedId || edge.target === selectedId);
-      const opacity = !inSearch ? 0.08 : selectedId ? (isConnected ? 0.88 : 0.1) : 0.35;
-
-      svg.appendChild(svgEl("line", {
-        x1: a.x,
-        y1: a.y,
-        x2: b.x,
-        y2: b.y,
-        stroke: isConnected && selectedId ? netPrimary : netEdgeDefault,
-        "stroke-width": String(Math.max(1, (edge.peso || 1) * 0.9)),
-        "stroke-opacity": String(opacity),
-      }));
-    });
-
-    nodes.forEach((n) => {
-      const inSearch = filteredIds.has(n.id);
-      const isFocus = !selectedId || neighbors.has(n.id);
-      const isSelected = selectedId === n.id;
-      const opacity = !inSearch ? 0.18 : isFocus ? 1 : 0.22;
-      const radius = Math.max(11, Math.min(24, 8 + Math.round((n.ocorrencias || 10) * 0.55)));
-      const color = TACTIC_COLORS[n.tatica] || "#3b82f6";
-
-      const g = svgEl("g", {
-        class: "svg-clickable",
-        opacity: String(opacity),
-        tabindex: "0",
-        role: "button",
-        "aria-label": `${n.id} ${n.nome_pt} — Complexidade ${n.complexidade_score}`,
-      });
-      g.appendChild(svgEl("title", {}, `${n.id}: ${n.nome_pt}\nTática: ${n.tatica}\nComplexidade: ${n.complexidade_score}/100 (${n.nivel})\nOcorrências: ${n.ocorrencias}`));
-      g.appendChild(svgEl("circle", {
-        cx: n.x,
-        cy: n.y,
-        r: radius,
-        fill: color,
-        stroke: isSelected ? netTextMain : netNodeStroke,
-        "stroke-width": isSelected ? "3.5" : "2",
-      }));
-      g.appendChild(svgEl("text", {
-        x: n.x,
-        y: n.y + radius + 12,
-        "text-anchor": "middle",
-        "font-size": "10",
-        "font-weight": "700",
-        fill: netTextMain,
-      }, n.id));
-
-      const selectNode = () => {
-        state.mitreNet.selectedId = isSelected ? null : n.id;
-        renderMitreNetwork();
-      };
-      g.addEventListener("click", selectNode);
-      g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          selectNode();
-        }
-      });
-      svg.appendChild(g);
-    });
-    graphHost.appendChild(svg);
+    graphHost.appendChild(buildMitreGraphSvg(nodes, edges, filteredIds, selectedId, neighbors, false));
 
     // Legenda de táticas
-    const legendHost = document.getElementById("mitre-tactic-legend");
-    clearNode(legendHost);
-    Object.entries(TACTIC_COLORS).forEach(([tatica, cor]) => {
-      const dot = el("span", { className: "mitre-legend-dot" });
-      dot.style.backgroundColor = cor;
-      legendHost.appendChild(el("span", { className: "mitre-legend-item" }, [dot, tatica]));
-    });
+    populateMitreLegend(document.getElementById("mitre-tactic-legend"));
+
+    // Atualiza modal se estiver aberto
+    const mitreModal = document.getElementById("mitre-modal");
+    if (mitreModal && !mitreModal.classList.contains("hidden")) {
+      const modalHost = document.getElementById("mitre-modal-host");
+      clearNode(modalHost);
+      hideMitreTooltip(document.getElementById("mitre-modal-tooltip"));
+      modalHost.appendChild(buildMitreGraphSvg(nodes, edges, filteredIds, selectedId, neighbors, true));
+      populateMitreLegend(document.getElementById("mitre-modal-legend"));
+      updateMitreModalSummary(nodeMap);
+    }
 
     // Coluna Esquerda: Detalhes da técnica
     clearNode(detailsHost);
@@ -4509,6 +4742,14 @@
 
     document.getElementById("btn-expand-map").addEventListener("click", openMapModal);
     document.getElementById("map-modal-close").addEventListener("click", () => closeOverlays(true));
+    document.getElementById("btn-mitre-zoom-in").addEventListener("click", () => applyMitreZoom(1 / 1.25));
+    document.getElementById("btn-mitre-zoom-out").addEventListener("click", () => applyMitreZoom(1.25));
+    document.getElementById("btn-mitre-zoom-reset").addEventListener("click", resetMitreZoom);
+    document.getElementById("btn-expand-mitre").addEventListener("click", openMitreModal);
+    document.getElementById("mitre-modal-close").addEventListener("click", () => closeOverlays(true));
+    document.getElementById("btn-mitre-modal-zoom-in").addEventListener("click", () => applyMitreZoom(1 / 1.25));
+    document.getElementById("btn-mitre-modal-zoom-out").addEventListener("click", () => applyMitreZoom(1.25));
+    document.getElementById("btn-mitre-modal-zoom-reset").addEventListener("click", resetMitreZoom);
     document.getElementById("case-nodes-close").addEventListener("click", () => closeOverlays(true));
     document.getElementById("case-nodes-btn-close").addEventListener("click", () => closeOverlays(true));
     document.getElementById("case-nodes-btn-sim").addEventListener("click", () => {

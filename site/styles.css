@@ -760,12 +760,12 @@ body {
 
 .mitre-net-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(230px, 0.9fr) minmax(480px, 2.2fr) minmax(230px, 0.95fr);
   gap: 16px;
   align-items: start;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1150px) {
   .mitre-net-grid {
     grid-template-columns: 1fr;
   }
@@ -775,6 +775,7 @@ body {
 .mitre-col-center,
 .mitre-col-right {
   min-width: 0;
+  overflow: visible;
 }
 
 .mitre-input {
@@ -789,6 +790,8 @@ body {
   border-radius: 8px;
   padding: 12px;
   font-size: 0.84rem;
+  overflow: visible;
+  overflow-wrap: anywhere;
 }
 
 .mitre-detail-title {
@@ -816,18 +819,95 @@ body {
   gap: 6px;
 }
 
+.mitre-graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mitre-graph-wrap {
+  position: relative;
+  min-width: 0;
+}
+
 .mitre-graph-host {
   width: 100%;
-  min-height: 320px;
-  aspect-ratio: 2 / 1;
+  min-height: 460px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .mitre-graph-host svg {
-  min-height: 290px;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 420px;
+  max-height: 620px;
+}
+
+.mitre-modal-host {
+  min-height: min(68vh, 560px);
+}
+
+.mitre-modal-host svg {
+  min-height: min(64vh, 540px);
+  max-height: 76vh;
+}
+
+.mitre-svg-label {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.mitre-svg-sublabel {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.mitre-hover-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 7px 10px;
+  border-radius: 7px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+  max-width: 260px;
+  z-index: 15;
+}
+
+.mitre-hover-tooltip strong {
+  display: block;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.mitre-hover-tooltip span {
+  display: block;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .mitre-hover-tooltip {
+  background: rgba(2, 6, 23, 0.96);
+  border-color: rgba(148, 163, 184, 0.45);
 }
 
 .mitre-legend {
@@ -835,7 +915,8 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
+  overflow: visible;
 }
 
 .mitre-legend-item {
@@ -844,8 +925,20 @@ body {
   gap: 5px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  padding: 2px 8px;
+  color: var(--text-main);
+  padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1150px) {
+  .mitre-graph-host {
+    min-height: 360px;
+  }
+
+  .mitre-graph-host svg {
+    min-height: 330px;
+  }
 }
 
 .mitre-legend-dot {
