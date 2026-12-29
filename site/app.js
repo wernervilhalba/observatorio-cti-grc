@@ -786,20 +786,41 @@
     return lines.slice(0, maxLines);
   }
 
+  function describeUnmappedNode(kind) {
+    const fwMap = {
+      mitre: "MITRE ATT&CK",
+      nist: "NIST CSF 2.0",
+      cobit: "COBIT 2019",
+    };
+    const fw = fwMap[kind] || "Framework";
+    return {
+      framework: fw,
+      badgeClass: "badge-gray",
+      code: "Não mapeado",
+      title: `${fw} — Não mapeado`,
+      shortLabel: "Sem tags registradas",
+      subLabel: "",
+      explicacao: `Nenhuma tag de ${fw} foi mapeada para este incidente na base atual.`,
+      meta: "",
+      isUnmapped: true,
+    };
+  }
+
   function describeCorrelationNode(kind, code, caso) {
     if (kind === "caso") {
       const vec = VECTOR_LABELS[caso.vetor] || caso.vetor || "Incidente";
       const crit = CRITICIDADE_LABELS[caso.criticidade] || caso.severidade || "Não classificada";
-      const cves = (caso.cves || []).length ? caso.cves.slice(0, 2).join(", ") : (caso.fonte || caso.id);
+      const cves = (caso.cves || []).length ? caso.cves.slice(0, 2).join(", ") : (caso.fonte || caso.id || "Caso");
       return {
         framework: "Caso Central",
         badgeClass: "badge-blue",
         code: cves,
-        title: caso.titulo,
+        title: caso.titulo || "Incidente sem título",
         shortLabel: vec,
         subLabel: `Criticidade: ${crit}`,
         explicacao: caso.resumo || "Incidente curado registrado no observatório.",
         meta: `Região: ${caso.regiao || "Global"} • Fonte: ${caso.fonte || "Curadoria"} • Data: ${caso.data || "—"}`,
+        isUnmapped: false,
       };
     }
 
@@ -879,18 +900,8 @@
     }
   }
 
-  function openCaseNodesModal(caso) {
-    if (!caso) return;
-    activeNodesModalCase = caso;
-
-    const crit = CRITICIDADE_LABELS[caso.criticidade] || caso.severidade || "Não classificada";
-    document.getElementById("case-nodes-title").textContent = `Explodir Nós — ${truncateLabel(caso.titulo, 64)}`;
-    document.getElementById("case-nodes-subtitle").textContent = `${caso.data || "—"} • ${VECTOR_LABELS[caso.vetor] || caso.vetor} • Criticidade: ${crit}`;
-
-    const graphHost = document.getElementById("case-nodes-graph-host");
-    const detailHost = document.getElementById("case-nodes-detail");
-    clearNode(graphHost);
-
+  function renderizarGrafoCaso(caso, detailHost) {
+    const targetDetailHost = detailHost || document.getElementById("case-nodes-detail");
     const mitreList = normalizeTagList(caso.mitre);
     const nistList = normalizeTagList(caso.nist);
     const cobitList = normalizeTagList(caso.cobit);
@@ -916,17 +927,22 @@
 
     colSpecs.forEach((col, colIdx) => {
       const h = col.kind === "caso" ? casoH : nodeH;
-      const count = col.items.length;
-      if (!count) return;
+      const entries = col.items.length
+        ? col.items.map((code) => ({ code, isUnmapped: false }))
+        : [{ code: "Não mapeado", isUnmapped: true }];
+      const count = entries.length;
       const totalH = count * h + (count - 1) * rowGap;
       const startY = topY + (contentH - totalH) / 2;
-      col.items.forEach((code, idx) => {
+      entries.forEach((entry, idx) => {
         const y = startY + idx * (h + rowGap);
-        const info = describeCorrelationNode(col.kind, code, caso);
+        const info = entry.isUnmapped
+          ? describeUnmappedNode(col.kind)
+          : describeCorrelationNode(col.kind, entry.code, caso);
         const nodeObj = {
-          id: `${col.kind}:${code}:${idx}`,
+          id: `${col.kind}:${entry.isUnmapped ? "__unmapped__" : entry.code}:${idx}`,
           colIdx,
           kind: col.kind,
+          isUnmapped: entry.isUnmapped,
           x: col.x,
           y,
           w: col.w,
@@ -939,19 +955,19 @@
     });
 
     const edges = [];
-    const nonEmptyCols = colNodes.filter((arr) => arr.length > 0);
-    for (let i = 0; i < nonEmptyCols.length - 1; i += 1) {
-      nonEmptyCols[i].forEach((fromNode) => {
-        nonEmptyCols[i + 1].forEach((toNode) => {
+    for (let i = 0; i < colNodes.length - 1; i += 1) {
+      colNodes[i].forEach((fromNode) => {
+        colNodes[i + 1].forEach((toNode) => {
           edges.push({ from: fromNode, to: toNode });
         });
       });
     }
 
+    const caseTitle = caso.titulo || "Incidente sem título";
     const svg = svgEl("svg", {
       viewBox: `0 0 960 ${svgH}`,
       role: "img",
-      "aria-label": `Diagrama de correlação em 4 colunas para ${caso.titulo}`,
+      "aria-label": `Diagrama de correlação em 4 colunas para ${caseTitle}`,
     });
 
     svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 960, height: svgH, rx: 10, fill: "#f8fafc" }));
@@ -965,15 +981,6 @@
         "font-weight": "700",
         fill: col.headerFill,
       }, col.header));
-      if (!col.items.length) {
-        svg.appendChild(svgEl("text", {
-          x: col.x + col.w / 2,
-          y: topY + contentH / 2,
-          "text-anchor": "middle",
-          "font-size": "11",
-          fill: "#64748b",
-        }, "Sem itens"));
-      }
     });
 
     const edgesLayer = svgEl("g");
@@ -983,13 +990,17 @@
       const x2 = edge.to.x;
       const y2 = edge.to.y + edge.to.h / 2;
       const cx = (x1 + x2) / 2;
-      const path = svgEl("path", {
+      const edgeAttrs = {
         d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
         class: "case-edge-path",
         stroke: "#cbd5e1",
         "stroke-width": "1.8",
-        opacity: "0.85",
-      });
+        opacity: edge.from.isUnmapped || edge.to.isUnmapped ? "0.55" : "0.85",
+      };
+      if (edge.from.isUnmapped || edge.to.isUnmapped) {
+        edgeAttrs["stroke-dasharray"] = "4 3";
+      }
+      const path = svgEl("path", edgeAttrs);
       edgesLayer.appendChild(path);
       return { edge, path };
     });
@@ -999,7 +1010,8 @@
     let selectedNodeId = null;
     const nodeElements = [];
 
-    function getNodePalette(kind) {
+    function getNodePalette(kind, isUnmapped) {
+      if (isUnmapped) return { fill: "#f8fafc", stroke: "#cbd5e1", titleFill: "#64748b", subFill: "#94a3b8" };
       if (kind === "caso") return { fill: "#1d4ed8", stroke: "#1e40af", titleFill: "#ffffff", subFill: "#dbeafe" };
       if (kind === "nist") return { fill: "#e0f2fe", stroke: "#7dd3fc", titleFill: "#075985", subFill: "#0369a1" };
       if (kind === "cobit") return { fill: "#dcfce7", stroke: "#86efac", titleFill: "#166534", subFill: "#15803d" };
@@ -1012,6 +1024,7 @@
 
       edgeElements.forEach(({ edge, path }) => {
         const isConnected = selectedNodeId && (edge.from.id === selectedNodeId || edge.to.id === selectedNodeId);
+        const baseOpacity = edge.from.isUnmapped || edge.to.isUnmapped ? "0.55" : "0.85";
         if (isConnected) {
           connectedIds.add(edge.from.id);
           connectedIds.add(edge.to.id);
@@ -1025,7 +1038,7 @@
         } else {
           path.setAttribute("stroke", "#cbd5e1");
           path.setAttribute("stroke-width", "1.8");
-          path.setAttribute("opacity", "0.85");
+          path.setAttribute("opacity", baseOpacity);
         }
       });
 
@@ -1050,18 +1063,24 @@
       });
 
       const activeNode = nodeElements.find((item) => item.node.id === selectedNodeId);
-      renderCaseNodesDetail(detailHost, activeNode ? activeNode.node.info : null);
+      if (targetDetailHost) {
+        renderCaseNodesDetail(targetDetailHost, activeNode ? activeNode.node.info : null);
+      }
     }
 
     nodes.forEach((n) => {
-      const pal = getNodePalette(n.kind);
-      const g = svgEl("g", {
+      const pal = getNodePalette(n.kind, n.isUnmapped);
+      const gAttrs = {
         class: "case-node-g",
         "data-kind": n.kind,
         tabindex: "0",
         role: "button",
         "aria-label": `${n.info.framework}: ${n.info.title}`,
-      });
+      };
+      if (n.isUnmapped) {
+        gAttrs["data-unmapped"] = "true";
+      }
+      const g = svgEl("g", gAttrs);
       const rect = svgEl("rect", {
         x: n.x,
         y: n.y,
@@ -1108,6 +1127,22 @@
           "font-weight": "600",
           fill: pal.titleFill,
         }, truncateLabel(n.info.subLabel, 28)));
+      } else if (n.isUnmapped) {
+        g.appendChild(svgEl("text", {
+          x: n.x + n.w / 2,
+          y: n.y + 30,
+          "text-anchor": "middle",
+          "font-size": "12",
+          "font-weight": "700",
+          fill: pal.titleFill,
+        }, "Não mapeado"));
+        g.appendChild(svgEl("text", {
+          x: n.x + n.w / 2,
+          y: n.y + 48,
+          "text-anchor": "middle",
+          "font-size": "10",
+          fill: pal.subFill,
+        }, n.info.shortLabel));
       } else if (n.kind === "mitre" && n.info.subLabel) {
         g.appendChild(svgEl("text", {
           x: n.x + 12,
@@ -1166,6 +1201,22 @@
     });
 
     svg.appendChild(nodesLayer);
+    return svg;
+  }
+
+  function openCaseNodesModal(caso) {
+    if (!caso) return;
+    activeNodesModalCase = caso;
+
+    const crit = CRITICIDADE_LABELS[caso.criticidade] || caso.severidade || "Não classificada";
+    document.getElementById("case-nodes-title").textContent = `Explodir Nós — ${truncateLabel(caso.titulo || "Incidente sem título", 64)}`;
+    document.getElementById("case-nodes-subtitle").textContent = `${caso.data || "—"} • ${VECTOR_LABELS[caso.vetor] || caso.vetor || "Incidente"} • Criticidade: ${crit}`;
+
+    const graphHost = document.getElementById("case-nodes-graph-host");
+    const detailHost = document.getElementById("case-nodes-detail");
+    clearNode(graphHost);
+
+    const svg = renderizarGrafoCaso(caso, detailHost);
     graphHost.appendChild(svg);
     renderCaseNodesDetail(detailHost, null);
 

@@ -1509,6 +1509,14 @@ body {
   stroke-width: 2.5px;
 }
 
+.case-node-g[data-unmapped="true"] rect {
+  stroke-dasharray: 4 3;
+}
+
+.case-node-g[data-unmapped="true"]:focus-visible rect {
+  stroke-dasharray: none;
+}
+
 .case-edge-path {
   fill: none;
   transition: opacity 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
