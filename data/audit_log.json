@@ -400,7 +400,107 @@
       "origem_curadoria": "curadoria_pr",
       "hash_anterior": "deb8bff783e514df5217abecaa51317f0f07b0474c5b1e546c453611d351bdbd",
       "hash_bloco": "7e301fe0dc7a851c17f0b60e2c95cc1978d4d989d898dd169ecced524e215192"
+    },
+    {
+      "indice": 40,
+      "timestamp": "2026-12-29T22:53:40.713540+00:00",
+      "caso_id": "cti-20261229-6a0f45db",
+      "titulo": "mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "7e301fe0dc7a851c17f0b60e2c95cc1978d4d989d898dd169ecced524e215192",
+      "hash_bloco": "97fec4483a393d398b6f95bd5084aeeaaf15184c8a64b46abb747cc24639fa08"
+    },
+    {
+      "indice": 41,
+      "timestamp": "2026-12-29T22:53:40.713559+00:00",
+      "caso_id": "cti-20261229-50d18fe6",
+      "titulo": "Hackers Breached Ansible Galaxy and Planted Code Targeting Users’ GitHub OAuth Tokens",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "97fec4483a393d398b6f95bd5084aeeaaf15184c8a64b46abb747cc24639fa08",
+      "hash_bloco": "0a97645b47c47ba30c619548cf8486681443d087f3b705ce2d9a5107bd70fb48"
+    },
+    {
+      "indice": 42,
+      "timestamp": "2026-12-29T22:53:40.713567+00:00",
+      "caso_id": "cti-20261229-3dc64cd5",
+      "titulo": "PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "0a97645b47c47ba30c619548cf8486681443d087f3b705ce2d9a5107bd70fb48",
+      "hash_bloco": "e892566c77b0096c766ee13b52b699fe4a3f5482e1849311568afc5c33fe6f73"
+    },
+    {
+      "indice": 43,
+      "timestamp": "2026-12-29T22:53:40.713572+00:00",
+      "caso_id": "cti-20261229-12a8f959",
+      "titulo": "Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "e892566c77b0096c766ee13b52b699fe4a3f5482e1849311568afc5c33fe6f73",
+      "hash_bloco": "9f88624fd321a497dfbb85bf80936ffa6e0fdf0b672cbaaaae29b29aeb51bc30"
+    },
+    {
+      "indice": 44,
+      "timestamp": "2026-12-29T22:53:40.713577+00:00",
+      "caso_id": "cti-20261229-512b6e41",
+      "titulo": "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "9f88624fd321a497dfbb85bf80936ffa6e0fdf0b672cbaaaae29b29aeb51bc30",
+      "hash_bloco": "fbef63fba32d73d4ad3f317e3333a01842f9801b1e971876413d06984eb5c117"
+    },
+    {
+      "indice": 45,
+      "timestamp": "2026-12-29T22:53:40.713583+00:00",
+      "caso_id": "cti-20261229-47e4565a",
+      "titulo": "CISA Warns of Active Attacks Exploiting SonicWall, Movable Type and Rocket Software Flaws",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "fbef63fba32d73d4ad3f317e3333a01842f9801b1e971876413d06984eb5c117",
+      "hash_bloco": "686b57b132d200f7d394b4819aabc8f3887a9f19d5d970a903bf8f75f3c5158b"
+    },
+    {
+      "indice": 46,
+      "timestamp": "2026-12-29T22:53:40.713587+00:00",
+      "caso_id": "cti-20261229-fc1a4a8b",
+      "titulo": "A Defensive Framework to Mitigate Agentic Attacks",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "686b57b132d200f7d394b4819aabc8f3887a9f19d5d970a903bf8f75f3c5158b",
+      "hash_bloco": "b6d535efc2cdaf0104427fa465bfe53e3dd1abb3dfde82c38079f14a7c04e240"
+    },
+    {
+      "indice": 47,
+      "timestamp": "2026-12-29T22:53:40.713591+00:00",
+      "caso_id": "cti-20261229-a6a1413b",
+      "titulo": "Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "b6d535efc2cdaf0104427fa465bfe53e3dd1abb3dfde82c38079f14a7c04e240",
+      "hash_bloco": "f1caaebb4bd1962cbcee58fddef27f071d7602d7ff01e6ed9ee4030e7080b500"
+    },
+    {
+      "indice": 48,
+      "timestamp": "2026-12-29T22:53:40.713595+00:00",
+      "caso_id": "cti-20261229-6414f8c6",
+      "titulo": "New \"BunkerBuster\" Linux Kernel Flaw Lets Attackers Reach Services Blocked by IPv6 Firewall Rules",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "f1caaebb4bd1962cbcee58fddef27f071d7602d7ff01e6ed9ee4030e7080b500",
+      "hash_bloco": "97d8e139d7cee881c5bbf56a312b098661e80f7f584314bf8c0a7f3e04a8a810"
+    },
+    {
+      "indice": 49,
+      "timestamp": "2026-12-29T22:53:40.713600+00:00",
+      "caso_id": "cti-20261229-7b3ffdd8",
+      "titulo": "CISA confirms SonicWall auth bypass now exploited in attacks",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "97d8e139d7cee881c5bbf56a312b098661e80f7f584314bf8c0a7f3e04a8a810",
+      "hash_bloco": "2c33492bbd840c5984660e04428ed1a2bfe7ef09a4850a02d94a32dbd9857fe2"
     }
   ],
-  "atualizado_em": "2026-12-29T14:48:44.933424+00:00"
+  "atualizado_em": "2026-12-29T22:53:40.713604+00:00"
 }
