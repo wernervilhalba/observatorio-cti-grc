@@ -1,6 +1,65 @@
 (() => {
   "use strict";
 
+  const THEME_STORAGE_KEY = "observatorio_theme";
+  const ONBOARDING_DISMISSED_KEY = "observatorio_onboarding_dismissed";
+
+  try {
+    if (localStorage.getItem(THEME_STORAGE_KEY) === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch {
+    // localStorage indisponível
+  }
+
+  function isDarkTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function cssVar(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  }
+
+  function syncThemeToggleUi() {
+    const dark = isDarkTheme();
+    const btn = document.getElementById("btn-theme-toggle");
+    const label = document.getElementById("theme-toggle-label");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    if (label) label.textContent = dark ? "Modo claro" : "Modo escuro";
+    const moon = btn.querySelector(".theme-icon-moon");
+    const sun = btn.querySelector(".theme-icon-sun");
+    if (moon) moon.classList.toggle("hidden", dark);
+    if (sun) sun.classList.toggle("hidden", !dark);
+  }
+
+  function toggleTheme() {
+    const nextDark = !isDarkTheme();
+    if (nextDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextDark ? "dark" : "light");
+    } catch {
+      // localStorage indisponível
+    }
+    syncThemeToggleUi();
+    renderPainel();
+    renderMapaOnly();
+    renderMitreNetwork();
+    if (activeNodesModalCase && !document.getElementById("case-nodes-modal").classList.contains("hidden")) {
+      const graphHost = document.getElementById("case-nodes-graph-host");
+      const detailHost = document.getElementById("case-nodes-detail");
+      if (graphHost) {
+        clearNode(graphHost);
+        graphHost.appendChild(renderizarGrafoCaso(activeNodesModalCase, detailHost));
+      }
+    }
+  }
+
   /* SEÇÃO 1: CONSTANTES, CATÁLOGOS & ESTADO GLOBAL */
   const SVG_NS = "http://www.w3.org/2000/svg";
   const GENESIS_HASH = "0".repeat(64);
@@ -834,7 +893,7 @@
       if (term && term.exemplo_pratico) metaParts.push(`Exemplo: ${term.exemplo_pratico}`);
       return {
         framework: "MITRE ATT&CK",
-        badgeClass: "badge-gray",
+        badgeClass: "fw-chip fw-mitre",
         code,
         title: `${code} — ${nome}`,
         shortLabel: tatica || nome,
@@ -851,7 +910,7 @@
       const nome = (term && term.nome_pt) || fallback;
       return {
         framework: "NIST CSF 2.0",
-        badgeClass: "badge-blue",
+        badgeClass: "fw-chip fw-nist",
         code,
         title: `${code} — ${nome}`,
         shortLabel: nome,
@@ -867,7 +926,7 @@
     const nome = (term && term.nome_pt) || fallback;
     return {
       framework: "COBIT 2019",
-      badgeClass: "badge-green",
+      badgeClass: "fw-chip fw-cobit",
       code,
       title: `${code} — ${nome}`,
       shortLabel: nome,
@@ -890,7 +949,10 @@
     }
     detailHost.appendChild(
       el("div", { className: "case-nodes-detail-head" }, [
-        el("span", { className: `badge ${info.badgeClass}`, textContent: info.framework }),
+        el("span", {
+          className: info.badgeClass.startsWith("fw-") ? info.badgeClass : `badge ${info.badgeClass}`,
+          textContent: info.framework,
+        }),
         el("strong", { textContent: info.title }),
       ])
     );
@@ -907,10 +969,10 @@
     const cobitList = normalizeTagList(caso.cobit);
 
     const colSpecs = [
-      { kind: "caso", x: 16, w: 208, header: "1. CASO", headerFill: "#1d4ed8", items: [caso.id || "caso"] },
-      { kind: "mitre", x: 256, w: 208, header: "2. MITRE ATT&CK", headerFill: "#334155", items: mitreList },
-      { kind: "nist", x: 496, w: 210, header: "3. NIST CSF 2.0", headerFill: "#075985", items: nistList },
-      { kind: "cobit", x: 738, w: 206, header: "4. COBIT 2019", headerFill: "#166534", items: cobitList },
+      { kind: "caso", x: 16, w: 208, header: "1. CASO", headerFill: cssVar("--primary", "#1d4ed8"), items: [caso.id || "caso"] },
+      { kind: "mitre", x: 256, w: 208, header: "2. MITRE ATT&CK", headerFill: cssVar("--mitre-fg", "#334155"), items: mitreList },
+      { kind: "nist", x: 496, w: 210, header: "3. NIST CSF 2.0", headerFill: cssVar("--nist-fg", "#075985"), items: nistList },
+      { kind: "cobit", x: 738, w: 206, header: "4. COBIT 2019", headerFill: cssVar("--cobit-fg", "#166534"), items: cobitList },
     ];
 
     const maxRows = Math.max(1, mitreList.length, nistList.length, cobitList.length);
@@ -970,7 +1032,7 @@
       "aria-label": `Diagrama de correlação em 4 colunas para ${caseTitle}`,
     });
 
-    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 960, height: svgH, rx: 10, fill: "#f8fafc" }));
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 960, height: svgH, rx: 10, fill: cssVar("--bg-page", "#f8fafc") }));
 
     colSpecs.forEach((col) => {
       svg.appendChild(svgEl("text", {
@@ -984,6 +1046,8 @@
     });
 
     const edgesLayer = svgEl("g");
+    const edgeColorDefault = cssVar("--border", "#cbd5e1");
+    const edgeColorActive = cssVar("--primary", "#1d4ed8");
     const edgeElements = edges.map((edge) => {
       const x1 = edge.from.x + edge.from.w;
       const y1 = edge.from.y + edge.from.h / 2;
@@ -993,7 +1057,7 @@
       const edgeAttrs = {
         d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
         class: "case-edge-path",
-        stroke: "#cbd5e1",
+        stroke: edgeColorDefault,
         "stroke-width": "1.8",
         opacity: edge.from.isUnmapped || edge.to.isUnmapped ? "0.55" : "0.85",
       };
@@ -1011,11 +1075,44 @@
     const nodeElements = [];
 
     function getNodePalette(kind, isUnmapped) {
-      if (isUnmapped) return { fill: "#f8fafc", stroke: "#cbd5e1", titleFill: "#64748b", subFill: "#94a3b8" };
-      if (kind === "caso") return { fill: "#1d4ed8", stroke: "#1e40af", titleFill: "#ffffff", subFill: "#dbeafe" };
-      if (kind === "nist") return { fill: "#e0f2fe", stroke: "#7dd3fc", titleFill: "#075985", subFill: "#0369a1" };
-      if (kind === "cobit") return { fill: "#dcfce7", stroke: "#86efac", titleFill: "#166534", subFill: "#15803d" };
-      return { fill: "#f1f5f9", stroke: "#cbd5e1", titleFill: "#1e293b", subFill: "#475569" };
+      if (isUnmapped) {
+        return {
+          fill: cssVar("--bg-page", "#f8fafc"),
+          stroke: cssVar("--border", "#cbd5e1"),
+          titleFill: cssVar("--text-muted", "#64748b"),
+          subFill: cssVar("--text-muted", "#94a3b8"),
+        };
+      }
+      if (kind === "caso") {
+        return {
+          fill: cssVar("--primary", "#1d4ed8"),
+          stroke: cssVar("--primary-hover", "#1e40af"),
+          titleFill: "#ffffff",
+          subFill: "#dbeafe",
+        };
+      }
+      if (kind === "nist") {
+        return {
+          fill: cssVar("--nist-bg", "#e0f2fe"),
+          stroke: cssVar("--nist-border", "#7dd3fc"),
+          titleFill: cssVar("--nist-fg", "#075985"),
+          subFill: cssVar("--nist-accent", "#0369a1"),
+        };
+      }
+      if (kind === "cobit") {
+        return {
+          fill: cssVar("--cobit-bg", "#dcfce7"),
+          stroke: cssVar("--cobit-border", "#86efac"),
+          titleFill: cssVar("--cobit-fg", "#166534"),
+          subFill: cssVar("--cobit-accent", "#15803d"),
+        };
+      }
+      return {
+        fill: cssVar("--mitre-bg", "#f1f5f9"),
+        stroke: cssVar("--mitre-border", "#cbd5e1"),
+        titleFill: cssVar("--mitre-fg", "#1e293b"),
+        subFill: cssVar("--mitre-accent", "#475569"),
+      };
     }
 
     function applySelection() {
@@ -1028,20 +1125,21 @@
         if (isConnected) {
           connectedIds.add(edge.from.id);
           connectedIds.add(edge.to.id);
-          path.setAttribute("stroke", "#1d4ed8");
+          path.setAttribute("stroke", edgeColorActive);
           path.setAttribute("stroke-width", "2.6");
           path.setAttribute("opacity", "1");
         } else if (selectedNodeId) {
-          path.setAttribute("stroke", "#cbd5e1");
+          path.setAttribute("stroke", edgeColorDefault);
           path.setAttribute("stroke-width", "1.5");
           path.setAttribute("opacity", "0.14");
         } else {
-          path.setAttribute("stroke", "#cbd5e1");
+          path.setAttribute("stroke", edgeColorDefault);
           path.setAttribute("stroke-width", "1.8");
           path.setAttribute("opacity", baseOpacity);
         }
       });
 
+      const caseSelStroke = cssVar("--text-main", "#0f172a");
       nodeElements.forEach(({ node, g, rect, baseStroke }) => {
         if (!selectedNodeId) {
           g.setAttribute("opacity", "1");
@@ -1049,7 +1147,7 @@
           rect.setAttribute("stroke-width", "1.5");
         } else if (node.id === selectedNodeId) {
           g.setAttribute("opacity", "1");
-          rect.setAttribute("stroke", node.kind === "caso" ? "#0f172a" : "#1d4ed8");
+          rect.setAttribute("stroke", node.kind === "caso" ? caseSelStroke : edgeColorActive);
           rect.setAttribute("stroke-width", "2.6");
         } else if (connectedIds.has(node.id)) {
           g.setAttribute("opacity", "1");
@@ -1313,7 +1411,97 @@
     });
   }
 
-  function renderActiveFilters() {
+  function getFeaturedIncident() {
+    const list = state.casos || [];
+    if (!list.length) return null;
+    const sorted = list.slice().sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+    return sorted.find((c) => {
+      const k = normalizeCriticidade(c.criticidade || c.severidade);
+      return k === "critica" || k === "alta";
+    }) || sorted[0];
+  }
+
+  function renderFeaturedIncident() {
+    const host = document.getElementById("featured-incident-card");
+    if (!host) return;
+    clearNode(host);
+    if (state.loadStatus.casos.loading || state.loadStatus.casos.error) {
+      host.classList.add("hidden");
+      return;
+    }
+    const featured = getFeaturedIncident();
+    if (!featured) {
+      host.classList.add("hidden");
+      return;
+    }
+    host.classList.remove("hidden");
+
+    const critKey = normalizeCriticidade(featured.criticidade || featured.severidade);
+    const critLabel = CRITICIDADE_LABELS[critKey] || "Não classificada";
+    const metaRow = el("div", { className: "featured-incident-meta" }, [
+      el("span", { className: "badge badge-gray", textContent: "Incidente em Foco" }),
+      el("span", { className: `crit-chip crit-${critKey}`, textContent: critLabel }),
+      el("span", { className: "muted-text", textContent: `${formatDateBR(featured.data)} • ${featured.regiao || "Global"} • ${VECTOR_LABELS[featured.vetor] || featured.vetor}` }),
+    ]);
+
+    const titleEl = el("h3", { className: "featured-incident-title" });
+    const safeUrl = validateHttpsUrl(featured.url);
+    if (safeUrl) {
+      titleEl.appendChild(el("a", { href: safeUrl, target: "_blank", rel: "noopener noreferrer", textContent: featured.titulo }));
+    } else {
+      titleEl.textContent = featured.titulo;
+    }
+
+    const summaryEl = el("p", { className: "muted-text case-summary-clamp", textContent: featured.resumo || "" });
+
+    const chipsWrap = el("div", { className: "controls-pillar-group" });
+    (featured.mitre || []).slice(0, 2).forEach((m) => chipsWrap.appendChild(el("span", { className: "fw-chip fw-mitre", textContent: m })));
+    (featured.nist || []).slice(0, 2).forEach((n) => chipsWrap.appendChild(el("span", { className: "fw-chip fw-nist", textContent: n })));
+    (featured.cobit || []).slice(0, 2).forEach((cb) => chipsWrap.appendChild(el("span", { className: "fw-chip fw-cobit", textContent: cb })));
+
+    const explodeBtn = el("button", {
+      type: "button",
+      className: "btn btn-secondary btn-sm",
+      textContent: "Explodir Nós",
+    });
+    explodeBtn.addEventListener("click", () => openCaseNodesModal(featured));
+
+    const simBtn = el("button", {
+      type: "button",
+      className: "btn btn-primary btn-sm",
+      textContent: "Simular na Sala de Guerra",
+    });
+    simBtn.addEventListener("click", () => simulateCaseInWarroom(featured));
+
+    const footerRow = el("div", { className: "featured-incident-footer" }, [
+      chipsWrap,
+      el("div", { className: "action-row" }, [explodeBtn, simBtn]),
+    ]);
+
+    host.appendChild(metaRow);
+    host.appendChild(titleEl);
+    host.appendChild(summaryEl);
+    host.appendChild(footerRow);
+  }
+
+  function clearAllPainelFilters() {
+    state.filters.search = "";
+    state.filters.region = "todos";
+    state.filters.vector = "todos";
+    state.filters.country = null;
+    state.filters.nist = null;
+    state.filters.mitre = null;
+    state.filters.cobit = null;
+    const searchEl = document.getElementById("case-search");
+    const regEl = document.getElementById("case-region");
+    const vecEl = document.getElementById("case-vector");
+    if (searchEl) searchEl.value = "";
+    if (regEl) regEl.value = "todos";
+    if (vecEl) vecEl.value = "todos";
+    renderPainel();
+  }
+
+  function renderActiveFilters(filteredCount) {
     const host = document.getElementById("active-filters");
     clearNode(host);
     const chips = [];
@@ -1323,8 +1511,15 @@
     if (state.filters.cobit) chips.push({ key: "cobit", label: `COBIT: ${state.filters.cobit}` });
     if (state.filters.region !== "todos") chips.push({ key: "region", label: `Região: ${state.filters.region}` });
     if (state.filters.vector !== "todos") chips.push({ key: "vector", label: `Vetor: ${VECTOR_LABELS[state.filters.vector] || state.filters.vector}` });
+    if (state.filters.search.trim()) chips.push({ key: "search", label: `Busca: "${state.filters.search.trim()}"` });
 
     host.classList.toggle("hidden", chips.length === 0);
+    if (chips.length === 0) return;
+
+    const left = el("div", { className: "active-filters-left" }, [
+      el("span", { className: "active-filters-count", textContent: `${filteredCount} incidente(s) encontrado(s)` }),
+    ]);
+
     chips.forEach((ch) => {
       const btn = el("button", { type: "button", className: "filter-chip", textContent: `${ch.label} ×`, "aria-label": `Remover filtro ${ch.label}` });
       btn.addEventListener("click", () => {
@@ -1334,16 +1529,31 @@
         } else if (ch.key === "vector") {
           state.filters.vector = "todos";
           document.getElementById("case-vector").value = "todos";
+        } else if (ch.key === "search") {
+          state.filters.search = "";
+          document.getElementById("case-search").value = "";
         } else {
           state.filters[ch.key] = null;
         }
         renderPainel();
       });
-      host.appendChild(btn);
+      left.appendChild(btn);
     });
+
+    const clearBtn = el("button", { type: "button", className: "btn btn-secondary btn-sm", textContent: "Limpar filtros" });
+    clearBtn.addEventListener("click", clearAllPainelFilters);
+
+    const jumpBtn = el("button", { type: "button", className: "btn btn-primary btn-sm", textContent: "Ver incidentes ↓" });
+    jumpBtn.addEventListener("click", () => {
+      const target = document.getElementById("incidentes-curados");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    host.appendChild(left);
+    host.appendChild(el("div", { className: "active-filters-actions" }, [clearBtn, jumpBtn]));
   }
 
-  function renderBarChart(hostId, items, activeKey, onSelect) {
+  function renderBarChart(hostId, items, activeKey, onSelect, pillarAccentVar) {
     const host = document.getElementById(hostId);
     clearNode(host);
     const maxVal = Math.max(1, ...items.map((i) => i.count));
@@ -1351,22 +1561,29 @@
     const height = items.length * rowH + 10;
     const svg = svgEl("svg", { viewBox: `0 0 340 ${height}`, role: "img", "aria-label": hostId });
 
+    const textMain = cssVar("--text-main", "#0f172a");
+    const textMuted = cssVar("--text-muted", "#334155");
+    const baseFill = cssVar(pillarAccentVar || "--primary", "#3b82f6");
+    const selectedFill = cssVar("--primary", "#1d4ed8");
+
     items.forEach((item, idx) => {
       const y = idx * rowH + 4;
       const barW = Math.max(6, Math.round((item.count / maxVal) * 210));
       const isSelected = activeKey === item.key;
-      const g = svgEl("g", { class: "svg-clickable", tabindex: "0", role: "button", "aria-label": `Filtrar por ${item.label}: ${item.count}` });
+      const g = svgEl("g", { class: "svg-clickable", tabindex: "0", role: "button", "aria-pressed": isSelected ? "true" : "false", "aria-label": `Filtrar por ${item.label}: ${item.count}` });
       g.appendChild(svgEl("title", {}, `${item.label}: ${item.count} incidente(s)`));
-      g.appendChild(svgEl("text", { x: 4, y: y + 16, "font-size": "12", "font-weight": "700", fill: "#0f172a" }, item.label));
+      g.appendChild(svgEl("text", { x: 4, y: y + 16, "font-size": "12", "font-weight": "700", fill: isSelected ? selectedFill : textMain }, item.label));
       g.appendChild(svgEl("rect", {
         x: 78,
         y: y + 2,
         width: barW,
         height: 18,
         rx: 4,
-        fill: isSelected ? "#1e40af" : "#3b82f6",
+        fill: isSelected ? selectedFill : baseFill,
+        stroke: isSelected ? textMain : "none",
+        "stroke-width": isSelected ? "1.5" : "0",
       }));
-      g.appendChild(svgEl("text", { x: 84 + barW, y: y + 16, "font-size": "12", "font-weight": "600", fill: "#334155" }, String(item.count)));
+      g.appendChild(svgEl("text", { x: 84 + barW, y: y + 16, "font-size": "12", "font-weight": "600", fill: textMuted }, String(item.count)));
       const toggle = () => onSelect(isSelected ? null : item.key);
       g.addEventListener("click", toggle);
       g.addEventListener("keydown", (e) => {
@@ -1396,6 +1613,11 @@
     const rows = Math.ceil(MITRE_TACTICS.length / cols);
     const svg = svgEl("svg", { viewBox: `0 0 ${cols * cellW + 8} ${rows * cellH + 8}`, role: "img", "aria-label": "Heatmap MITRE ATT&CK" });
 
+    const dark = isDarkTheme();
+    const selFill = cssVar("--primary", "#1d4ed8");
+    const selStroke = cssVar("--text-main", "#0f172a");
+    const borderStroke = cssVar("--border", "#cbd5e1");
+
     MITRE_TACTICS.forEach((tactic, idx) => {
       const col = idx % cols;
       const row = Math.floor(idx / cols);
@@ -1404,12 +1626,31 @@
       const count = counts.get(tactic) || 0;
       const isSelected = state.filters.mitre === tactic;
       const intensity = count / maxVal;
-      const fill = isSelected ? "#1d4ed8" : count === 0 ? "#f1f5f9" : intensity > 0.6 ? "#93c5fd" : "#dbeafe";
-      const textFill = isSelected ? "#ffffff" : "#0f172a";
+      const fill = isSelected
+        ? selFill
+        : count === 0
+          ? (dark ? "#1e293b" : "#f1f5f9")
+          : intensity > 0.6
+            ? (dark ? "#0369a1" : "#93c5fd")
+            : (dark ? "#1e3a5f" : "#dbeafe");
+      const textFill = isSelected
+        ? "#ffffff"
+        : count === 0
+          ? cssVar("--text-muted", "#475569")
+          : (dark ? "#f1f5f9" : "#0f172a");
 
-      const g = svgEl("g", { class: "svg-clickable", tabindex: "0", role: "button", "aria-label": `Tática ${tactic}: ${count}` });
+      const g = svgEl("g", { class: "svg-clickable", tabindex: "0", role: "button", "aria-pressed": isSelected ? "true" : "false", "aria-label": `Tática ${tactic}: ${count}` });
       g.appendChild(svgEl("title", {}, `${tactic}: ${count} ocorrência(s)`));
-      g.appendChild(svgEl("rect", { x, y, width: cellW - 6, height: cellH - 6, rx: 6, fill, stroke: isSelected ? "#1e3a8a" : "#cbd5e1" }));
+      g.appendChild(svgEl("rect", {
+        x,
+        y,
+        width: cellW - 6,
+        height: cellH - 6,
+        rx: 6,
+        fill,
+        stroke: isSelected ? selStroke : borderStroke,
+        "stroke-width": isSelected ? "2" : "1",
+      }));
 
       const words = tactic.split(" ");
       const textNode = svgEl("text", { x: x + 7, y: y + 15, "font-size": "9.5", "font-weight": "700", fill: textFill });
@@ -1480,10 +1721,44 @@
         titleNode.appendChild(el("strong", { textContent: c.titulo }));
       }
 
-      const controlsNode = el("div");
-      (c.mitre || []).forEach((m) => controlsNode.appendChild(el("span", { className: "badge badge-gray", textContent: m })));
-      (c.nist || []).slice(0, 3).forEach((n) => controlsNode.appendChild(el("span", { className: "badge badge-blue", textContent: n })));
-      (c.cobit || []).slice(0, 2).forEach((cb) => controlsNode.appendChild(el("span", { className: "badge badge-green", textContent: cb })));
+      const resumoText = c.resumo || "";
+      const summaryEl = el("div", { className: "muted-text case-summary-clamp", textContent: resumoText });
+      const infoChildren = [titleNode, summaryEl];
+      if (resumoText.length > 120) {
+        const expandBtn = el("button", {
+          type: "button",
+          className: "btn-expand-summary",
+          "aria-expanded": "false",
+          textContent: "Ver mais",
+        });
+        expandBtn.addEventListener("click", () => {
+          const isExp = summaryEl.classList.toggle("expanded");
+          expandBtn.setAttribute("aria-expanded", isExp ? "true" : "false");
+          expandBtn.textContent = isExp ? "Ver menos" : "Ver mais";
+        });
+        infoChildren.push(expandBtn);
+      }
+      infoChildren.push(el("div", {}, badges));
+
+      const controlsNode = el("div", { className: "controls-pillar-stack" });
+      const mitreTags = c.mitre || [];
+      const nistTags = (c.nist || []).slice(0, 3);
+      const cobitTags = (c.cobit || []).slice(0, 2);
+      if (mitreTags.length) {
+        const g = el("div", { className: "controls-pillar-group" });
+        mitreTags.forEach((m) => g.appendChild(el("span", { className: "fw-chip fw-mitre", textContent: m })));
+        controlsNode.appendChild(g);
+      }
+      if (nistTags.length) {
+        const g = el("div", { className: "controls-pillar-group" });
+        nistTags.forEach((n) => g.appendChild(el("span", { className: "fw-chip fw-nist", textContent: n })));
+        controlsNode.appendChild(g);
+      }
+      if (cobitTags.length) {
+        const g = el("div", { className: "controls-pillar-group" });
+        cobitTags.forEach((cb) => g.appendChild(el("span", { className: "fw-chip fw-cobit", textContent: cb })));
+        controlsNode.appendChild(g);
+      }
 
       const simBtn = el("button", { type: "button", className: "btn btn-primary btn-sm", textContent: "Simular na Sala de Guerra" });
       simBtn.addEventListener("click", () => {
@@ -1502,15 +1777,16 @@
 
       const actionsWrap = el("div", { className: "case-actions-col" }, [simBtn, explodeBtn]);
 
-      const critLabel = CRITICIDADE_LABELS[c.criticidade] || c.severidade || "Não classificada";
+      const critKey = normalizeCriticidade(c.criticidade || c.severidade);
+      const critLabel = CRITICIDADE_LABELS[critKey] || c.severidade || "Não classificada";
       tbody.appendChild(
         el("tr", {}, [
-          el("td", { textContent: c.data }),
-          el("td", {}, [titleNode, el("div", { className: "muted-text", textContent: c.resumo }), el("div", {}, badges)]),
+          el("td", { textContent: formatDateBR(c.data) }),
+          el("td", {}, infoChildren),
           el("td", {}, [
             el("div", { textContent: c.regiao }),
             el("span", { className: "badge badge-blue", textContent: VECTOR_LABELS[c.vetor] || c.vetor }),
-            el("div", { className: "muted-text", textContent: critLabel }),
+            el("div", {}, [el("span", { className: `crit-chip crit-${critKey}`, textContent: critLabel })]),
           ]),
           el("td", {}, [controlsNode]),
           el("td", {}, [actionsWrap]),
@@ -1522,7 +1798,8 @@
   function renderPainel() {
     const filtered = getFilteredCases();
     renderKpis(filtered);
-    renderActiveFilters();
+    renderActiveFilters(filtered.length);
+    renderFeaturedIncident();
 
     const nistFuncs = ["GV", "ID", "PR", "DE", "RS", "RC"].map((fn) => ({
       key: fn,
@@ -1532,7 +1809,7 @@
     renderBarChart("chart-nist", nistFuncs, state.filters.nist, (val) => {
       state.filters.nist = val;
       renderPainel();
-    });
+    }, "--nist-accent");
 
     renderMitreHeatmap(filtered);
 
@@ -1544,7 +1821,7 @@
     renderBarChart("chart-cobit", cobitDoms, state.filters.cobit, (val) => {
       state.filters.cobit = val;
       renderPainel();
-    });
+    }, "--cobit-accent");
 
     renderCasesTable(filtered);
     if (state.activeTab === "painel") {
@@ -1876,18 +2153,21 @@
       "aria-label": "Mapa Mundi de Ataques por País",
     });
 
-    // Fundo oceânico estilo atlas claro (#f0f7ff)
+    const dark = isDarkTheme();
+    // Fundo oceânico estilo atlas
     svg.appendChild(svgEl("rect", {
       x: base.x,
       y: base.y,
       width: base.w,
       height: base.h,
-      fill: "#f0f7ff",
+      fill: cssVar("--bg-ocean", "#f0f7ff"),
       rx: 8,
     }));
 
-    // Graticule sutil (#dbe7f5) + linha do Equador discreta
+    // Graticule sutil + linha do Equador discreta
     const graticule = svgEl("g", { "pointer-events": "none", "aria-hidden": "true" });
+    const gratStroke = dark ? "#283956" : "#dbe7f5";
+    const eqStroke = dark ? "#3b5278" : "#bfd3ea";
     for (let i = 1; i < 12; i += 1) {
       const gx = base.x + (base.w / 12) * i;
       graticule.appendChild(svgEl("line", {
@@ -1895,7 +2175,7 @@
         y1: base.y,
         x2: gx.toFixed(1),
         y2: base.y + base.h,
-        stroke: "#dbe7f5",
+        stroke: gratStroke,
         "stroke-width": "0.55",
         "vector-effect": "non-scaling-stroke",
       }));
@@ -1907,7 +2187,7 @@
         y1: gy.toFixed(1),
         x2: base.x + base.w,
         y2: gy.toFixed(1),
-        stroke: "#dbe7f5",
+        stroke: gratStroke,
         "stroke-width": "0.55",
         "vector-effect": "non-scaling-stroke",
       }));
@@ -1918,7 +2198,7 @@
       y1: eqY.toFixed(1),
       x2: base.x + base.w,
       y2: eqY.toFixed(1),
-      stroke: "#bfd3ea",
+      stroke: eqStroke,
       "stroke-width": "0.9",
       "stroke-dasharray": "4 3",
       "vector-effect": "non-scaling-stroke",
@@ -1928,18 +2208,32 @@
     const countriesGroup = svgEl("g");
     const selectedOverlayGroup = svgEl("g", { "pointer-events": "none", "aria-hidden": "true" });
     const colorMode = state.mapa.colorMode;
+    const emptyCountryFill = dark ? "#283548" : "#e5e7eb";
+    const countryStroke = dark ? "#0f172a" : "#ffffff";
+    const primaryStroke = cssVar("--primary", "#1d4ed8");
+    const critMapFills = {
+      critica: cssVar("--sev-crit-bg", "#fca5a5"),
+      alta: cssVar("--sev-high-bg", "#fdba74"),
+      media: cssVar("--sev-med-bg", "#fde68a"),
+      baixa: cssVar("--sev-low-bg", "#bbf7d0"),
+      nao_classificada: cssVar("--sev-unk-bg", "#cbd5e1"),
+    };
 
     getMapaPaisesList().forEach((meta) => {
       const iso = meta.iso2;
       const stats = windowStats.byCountry.get(iso);
       const total = stats ? stats.total : 0;
 
-      let fill = "#e5e7eb";
+      let fill = emptyCountryFill;
       if (total > 0) {
         if (colorMode === "criticidade") {
-          fill = CRITICIDADE_MAP_FILL[stats.maiorCriticidade] || "#cbd5e1";
+          fill = critMapFills[stats.maiorCriticidade] || critMapFills.nao_classificada;
         } else {
-          fill = total >= 3 ? "#1d4ed8" : total === 2 ? "#7dd3fc" : "#bbf7d0";
+          fill = total >= 3
+            ? primaryStroke
+            : total === 2
+              ? (dark ? "#0284c7" : "#7dd3fc")
+              : (dark ? "#15803d" : "#bbf7d0");
         }
       }
 
@@ -1950,7 +2244,7 @@
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", dStr);
         path.setAttribute("fill", fill);
-        path.setAttribute("stroke", isSelected ? "#1d4ed8" : "#ffffff");
+        path.setAttribute("stroke", isSelected ? primaryStroke : countryStroke);
         path.setAttribute("stroke-width", isSelected ? "1.6" : "0.45");
         path.setAttribute("vector-effect", "non-scaling-stroke");
         path.setAttribute("class", "svg-clickable");
@@ -2112,6 +2406,48 @@
       ]));
     });
     card.appendChild(breakdown);
+
+    if (stats && Array.isArray(stats.itens) && stats.itens.length > 0) {
+      const recentItems = stats.itens
+        .slice()
+        .sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")))
+        .slice(0, 3);
+      const listEl = el("div", { className: "country-incidents-list" });
+      recentItems.forEach((inc) => {
+        const fullCase = (state.casos || []).find((c) => c.id === inc.id);
+        const itemChildren = [
+          el("div", { className: "country-incident-head" }, [
+            el("span", { className: "muted-text", textContent: formatDateBR(inc.data) }),
+            el("span", {
+              className: `crit-chip crit-${inc.criticidade}`,
+              textContent: CRITICIDADE_LABELS[inc.criticidade] || "Não classificada",
+            }),
+          ]),
+          el("div", { className: "country-incident-name", textContent: truncateLabel(inc.titulo || inc.id, 86) }),
+        ];
+        if (fullCase) {
+          const btn = el("button", {
+            type: "button",
+            className: "btn btn-secondary btn-sm",
+            textContent: "Explodir Nós",
+            "aria-label": `Explodir nós de ${fullCase.titulo}`,
+          });
+          btn.addEventListener("click", () => openCaseNodesModal(fullCase));
+          itemChildren.push(btn);
+        } else {
+          itemChildren.push(el("span", {
+            className: "muted-text",
+            textContent: "Registro resumido do mapa (sem detalhamento em casos.json).",
+          }));
+        }
+        listEl.appendChild(el("div", { className: "country-incident-item" }, itemChildren));
+      });
+      card.appendChild(el("div", { className: "country-incidents-section" }, [
+        el("h4", { className: "country-incidents-title", textContent: "Incidentes recentes no período (até 3)" }),
+        listEl,
+      ]));
+    }
+
     card.appendChild(el("div", { className: "muted-text", textContent: "Atalho: pressione Esc para limpar a seleção." }));
   }
 
@@ -2261,6 +2597,13 @@
     }
     const svg = svgEl("svg", { viewBox: "0 0 920 460", width: "100%", role: "img", "aria-label": "Rede de Complexidade e Coocorrência MITRE ATT&CK" });
 
+    const darkNet = isDarkTheme();
+    const netTextMain = cssVar("--text-main", "#0f172a");
+    const netTextMuted = cssVar("--text-muted", "#334155");
+    const netPrimary = cssVar("--primary", "#1d4ed8");
+    const netEdgeDefault = darkNet ? "#64748b" : "#94a3b8";
+    const netNodeStroke = darkNet ? "#0f172a" : "#ffffff";
+
     edges.forEach((edge) => {
       const a = nodeMap.get(edge.source);
       const b = nodeMap.get(edge.target);
@@ -2274,7 +2617,7 @@
         y1: a.y,
         x2: b.x,
         y2: b.y,
-        stroke: isConnected && selectedId ? "#1d4ed8" : "#94a3b8",
+        stroke: isConnected && selectedId ? netPrimary : netEdgeDefault,
         "stroke-width": String(Math.max(1, (edge.peso || 1) * 0.9)),
         "stroke-opacity": String(opacity),
       }));
@@ -2301,7 +2644,7 @@
         cy: n.y,
         r: radius,
         fill: color,
-        stroke: isSelected ? "#0f172a" : "#ffffff",
+        stroke: isSelected ? netTextMain : netNodeStroke,
         "stroke-width": isSelected ? "3.5" : "2",
       }));
       g.appendChild(svgEl("text", {
@@ -2310,7 +2653,7 @@
         "text-anchor": "middle",
         "font-size": "10",
         "font-weight": "700",
-        fill: "#0f172a",
+        fill: netTextMain,
       }, n.id));
 
       const selectNode = () => {
@@ -2394,16 +2737,16 @@
       const isSel = selectedId === n.id;
       const g = svgEl("g", { class: "svg-clickable", tabindex: "0", role: "button", "aria-label": `${n.id}: ${val}` });
       g.appendChild(svgEl("title", {}, `${n.id} — ${n.nome_pt}: ${val}`));
-      g.appendChild(svgEl("text", { x: 4, y: y + 15, "font-size": "10.5", "font-weight": "700", fill: "#0f172a" }, n.id));
+      g.appendChild(svgEl("text", { x: 4, y: y + 15, "font-size": "10.5", "font-weight": "700", fill: netTextMain }, n.id));
       g.appendChild(svgEl("rect", {
         x: 62,
         y: y + 2,
         width: w,
         height: 16,
         rx: 4,
-        fill: isSel ? "#1e40af" : (TACTIC_COLORS[n.tatica] || "#3b82f6"),
+        fill: isSel ? netPrimary : (TACTIC_COLORS[n.tatica] || "#3b82f6"),
       }));
-      g.appendChild(svgEl("text", { x: 68 + w, y: y + 14, "font-size": "10.5", "font-weight": "700", fill: "#334155" }, String(val)));
+      g.appendChild(svgEl("text", { x: 68 + w, y: y + 14, "font-size": "10.5", "font-weight": "700", fill: netTextMuted }, String(val)));
 
       const toggle = () => {
         state.mitreNet.selectedId = isSel ? null : n.id;
@@ -2467,11 +2810,21 @@
     clearNode(grid);
 
     list.forEach((t) => {
+      const fwKey = String(t.framework || "").toLowerCase();
+      const fwClass = fwKey === "mitre"
+        ? "fw-tag fw-mitre"
+        : fwKey === "nist"
+          ? "fw-tag fw-nist"
+          : fwKey === "cobit"
+            ? "fw-tag fw-cobit"
+            : fwKey === "lgpd"
+              ? "fw-tag fw-lgpd"
+              : "fw-tag";
       grid.appendChild(
         el("article", { className: "glossary-item" }, [
           el("div", { className: "glossary-top" }, [
             el("span", { className: "glossary-sigla", textContent: t.sigla }),
-            el("span", { className: "fw-tag", textContent: t.framework }),
+            el("span", { className: fwClass, textContent: t.framework }),
           ]),
           el("div", { className: "glossary-names", textContent: `${t.nome_pt} (${t.nome_en})` }),
           el("p", { className: "glossary-desc", textContent: t.explicacao_didatica }),
@@ -3844,8 +4197,73 @@
       renderMitreNetwork();
     });
 
+    const themeBtn = document.getElementById("btn-theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", toggleTheme);
+    }
+
+    const qsStrip = document.getElementById("quick-start-strip");
+    if (qsStrip) {
+      try {
+        if (localStorage.getItem(ONBOARDING_DISMISSED_KEY) === "1") {
+          qsStrip.classList.add("hidden");
+        }
+      } catch {
+        // localStorage indisponível
+      }
+      const qsRecent = document.getElementById("qs-btn-recent");
+      const qsLgpd = document.getElementById("qs-btn-lgpd");
+      const qsTabletop = document.getElementById("qs-btn-tabletop");
+      const qsDismiss = document.getElementById("qs-btn-dismiss");
+      if (qsRecent) {
+        qsRecent.addEventListener("click", () => {
+          const target = document.getElementById("incidentes-curados");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          const searchInput = document.getElementById("case-search");
+          if (searchInput) searchInput.focus({ preventScroll: true });
+        });
+      }
+      if (qsLgpd) {
+        qsLgpd.addEventListener("click", () => {
+          const featured = getFeaturedIncident();
+          if (featured) {
+            simulateCaseInWarroom(featured);
+          } else {
+            switchTab("warroom");
+          }
+        });
+      }
+      if (qsTabletop) {
+        qsTabletop.addEventListener("click", () => switchTab("tabletop"));
+      }
+      if (qsDismiss) {
+        qsDismiss.addEventListener("click", () => {
+          qsStrip.classList.add("hidden");
+          try {
+            localStorage.setItem(ONBOARDING_DISMISSED_KEY, "1");
+          } catch {
+            // localStorage indisponível
+          }
+        });
+      }
+    }
+
+    const guiaDetails = document.getElementById("guia-didatico");
+    if (guiaDetails) {
+      const guiaSummary = guiaDetails.querySelector("summary");
+      const syncGuiaAria = () => {
+        if (guiaSummary) guiaSummary.setAttribute("aria-expanded", guiaDetails.open ? "true" : "false");
+      };
+      syncGuiaAria();
+      guiaDetails.addEventListener("toggle", syncGuiaAria);
+    }
+
     document.getElementById("glossary-search").addEventListener("input", (e) => {
       state.glossarySearch = e.target.value;
+      const guia = document.getElementById("guia-didatico");
+      if (guia && !guia.open && e.target.value.trim()) {
+        guia.open = true;
+      }
       renderGlossary();
     });
 
@@ -4137,6 +4555,7 @@
   }
 
   function bootstrap() {
+    syncThemeToggleUi();
     bindEvents();
     populateMitreTacticSelect();
     const wrCaseSelect = document.getElementById("wr-case-select");
