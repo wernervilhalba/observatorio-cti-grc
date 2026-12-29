@@ -2240,7 +2240,8 @@ a {
   .didactic-box,
   .guided-triage-box,
   .triage-check-item,
-  .tt-distractors-box {
+  .tt-distractors-box,
+  .tt-score-banner {
     background: #ffffff !important;
     color: #000000 !important;
     box-shadow: none !important;
@@ -2257,6 +2258,7 @@ a {
   .didactic-box,
   .guided-triage-box,
   .tt-distractors-box,
+  .tt-score-banner,
   .glossary-item,
   .flowchart-host,
   .data-table tr {

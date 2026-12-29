@@ -4115,6 +4115,8 @@
         avaliado_na_tela: state.tabletop.evaluated,
       },
       desempenho: {
+        nota_0_100: summary.score,
+        faixa_qualitativa: getScoreBand(summary.score).label,
         acertos: summary.acertos,
         total_esperado: summary.totalEsperado,
         divergencias: summary.errosCriticos,
@@ -4159,7 +4161,7 @@
       `- **Cenário:** ${ata.cenario ? ata.cenario.titulo : "N/A"} (\`${scenSlug}\`)`,
       `- **Ramo LGPD esperado:** ${ata.cenario ? ata.cenario.ramo_lgpd_esperado : "N/A"}`,
       `- **Status da sessão:** ${ata.configuracao && ata.configuracao.avaliado_na_tela ? "Avaliada" : "Rascunho / Em montagem"}`,
-      `- **Pontuação:** ${ata.desempenho ? `${ata.desempenho.acertos}/${ata.desempenho.total_esperado} corretas` : "N/A"}`,
+      `- **Pontuação:** ${ata.desempenho ? `${ata.desempenho.nota_0_100}/100 (${ata.desempenho.faixa_qualitativa}) — ${ata.desempenho.acertos}/${ata.desempenho.total_esperado} corretas` : "N/A"}`,
       `- **Termômetro ANPD (${ata.configuracao ? ata.configuracao.prazo_anpd_dias_uteis : 3} dias úteis):** ${ata.desempenho ? `${ata.desempenho.horas_simuladas_consumidas}h / ${ata.desempenho.horas_totais_prazo}h (${ata.desempenho.percentual_termometro}%)` : "N/A"}`,
       "",
       "## Avaliação Etapa por Etapa",
@@ -4730,6 +4732,7 @@
     document.getElementById("tt-scenario-select").addEventListener("change", (e) => initTabletopScenario(e.target.value));
     document.getElementById("tt-anpd-porte").addEventListener("change", (e) => {
       state.tabletop.anpdDias = Number(e.target.value);
+      renderTabletopHints();
       if (state.tabletop.evaluated) evaluateTabletop();
       syncUrlFromState();
     });
