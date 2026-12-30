@@ -650,7 +650,37 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "8c2215897d36768e760d4fee76140b34b7f374cb2c468fa4a37f4e3a8b23c14f",
       "hash_bloco": "713d8a88218af0f12664885467bde5b6fa905b4b8c6e77dec85a210981debf78"
+    },
+    {
+      "indice": 65,
+      "timestamp": "2026-12-30T05:45:25.065635+00:00",
+      "caso_id": "cti-20261229-83b400ae",
+      "titulo": "Ransomware 2027 Dataleaks reivindica ataque contra gpdgroup.com (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "713d8a88218af0f12664885467bde5b6fa905b4b8c6e77dec85a210981debf78",
+      "hash_bloco": "0c1a4258bc849c0655ea11d3430d8a73665b3faffe83aa438e9cd1bb5d12e9a7"
+    },
+    {
+      "indice": 66,
+      "timestamp": "2026-12-30T05:45:25.065654+00:00",
+      "caso_id": "cti-20261229-77dd481b",
+      "titulo": "Ransomware 2027 Dataleaks reivindica ataque contra mccabes.com (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "0c1a4258bc849c0655ea11d3430d8a73665b3faffe83aa438e9cd1bb5d12e9a7",
+      "hash_bloco": "a51a83a14f251ba141df8481553060e6dbc667d86f9e51c28f6ff15aa0c62743"
+    },
+    {
+      "indice": 67,
+      "timestamp": "2026-12-30T05:45:25.065659+00:00",
+      "caso_id": "cti-20261230-7f36d5ab",
+      "titulo": "Ransomware Sub-Rosa reivindica ataque contra S___ L__ (País não identificado)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "a51a83a14f251ba141df8481553060e6dbc667d86f9e51c28f6ff15aa0c62743",
+      "hash_bloco": "e39ffc045266e95afac3cca46babd90a3bfe8629a2962ca5aa84105d9c74ec37"
     }
   ],
-  "atualizado_em": "2026-12-29T23:19:12.335460+00:00"
+  "atualizado_em": "2026-12-30T05:45:25.065664+00:00"
 }

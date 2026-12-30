@@ -1,5 +1,128 @@
 [
   {
+    "id": "cti-20261230-7f36d5ab",
+    "data": "2026-12-30",
+    "titulo": "Ransomware Sub-Rosa reivindica ataque contra S___ L__ (País não identificado)",
+    "resumo": "[AI generated] N/A I don't have reliable, verifiable information about a specific company referred to only as \"S___ L__\" since this appears to be a redacted or placeholder name. To provide an accurate factual description covering its business activities, industry, and country of operation, I would need the actual, complete company name. Please provide the full name of the company you'd like me to research.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Sub-Rosa"
+  },
+  {
+    "id": "cti-20261229-77dd481b",
+    "data": "2026-12-29",
+    "titulo": "Ransomware 2027 Dataleaks reivindica ataque contra mccabes.com (US)",
+    "resumo": "More info soon It seems like leadership decided not to continue discussions after holidays... Status: Published",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://duskvault.li/leak/mccabes/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "2027 Dataleaks"
+  },
+  {
+    "id": "cti-20261229-83b400ae",
+    "data": "2026-12-29",
+    "titulo": "Ransomware 2027 Dataleaks reivindica ataque contra gpdgroup.com (US)",
+    "resumo": "1392 files. Disclosure would expose client project information, receivables, contractual arrangements, vendor relationships and employee access information. That could damage client confidence and attract scrutiny from clients, contractors, employees and competitors. Status: Published",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://duskvault.li/leak/gpdgroupcom/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "2027 Dataleaks"
+  },
+  {
     "id": "cti-20261229-f158eb37",
     "data": "2026-12-29",
     "titulo": "CVE-2026-161211: Validator Nu.Validator - Validator Nu.Validator Improper Control of Generation of Code Vulnerability",
