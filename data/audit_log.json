@@ -750,7 +750,97 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "b4538144eae8a49c9b7fcb1d9b39860e4af67fbf7938705aaeb0a73609cdeb59",
       "hash_bloco": "34854f0ac89e22907f2ec8d4e556f0954b5ce148288a79a7c157485772326eed"
+    },
+    {
+      "indice": 75,
+      "timestamp": "2026-12-30T23:23:39.714186+00:00",
+      "caso_id": "cti-20261229-e4d9ece3",
+      "titulo": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+      "fonte": "CISA Advisories",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "34854f0ac89e22907f2ec8d4e556f0954b5ce148288a79a7c157485772326eed",
+      "hash_bloco": "5b8c24e2a2ab53a5ed4aec3ec618bbff41f495b5c2a61c041e1162205c62617f"
+    },
+    {
+      "indice": 76,
+      "timestamp": "2026-12-30T23:23:39.714205+00:00",
+      "caso_id": "cti-20261229-ef4c841b",
+      "titulo": "Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "5b8c24e2a2ab53a5ed4aec3ec618bbff41f495b5c2a61c041e1162205c62617f",
+      "hash_bloco": "4bd4f7120cb75992949de5c2e4cb8a7fc4ff5538ed16f67f7618a2b2c0d96d84"
+    },
+    {
+      "indice": 77,
+      "timestamp": "2026-12-30T23:23:39.714210+00:00",
+      "caso_id": "cti-20261230-e8998bf5",
+      "titulo": "Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "4bd4f7120cb75992949de5c2e4cb8a7fc4ff5538ed16f67f7618a2b2c0d96d84",
+      "hash_bloco": "bbc43ad88a91bcb44c4755bddabc01c00613e66dcadf3f59f0a2576fe81c50df"
+    },
+    {
+      "indice": 78,
+      "timestamp": "2026-12-30T23:23:39.714213+00:00",
+      "caso_id": "cti-20261230-6bc6fbb6",
+      "titulo": "CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "bbc43ad88a91bcb44c4755bddabc01c00613e66dcadf3f59f0a2576fe81c50df",
+      "hash_bloco": "a32cc98e2fc4bce72f51edf0cf1b3b272eae249519dc88ef37a8ad10ebbebfb1"
+    },
+    {
+      "indice": 79,
+      "timestamp": "2026-12-30T23:23:39.714216+00:00",
+      "caso_id": "cti-20261230-d41b4d3e",
+      "titulo": "Thousands of iPhones Infected With Malware That Reads C2 Addresses Hidden in Brand Logos",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "a32cc98e2fc4bce72f51edf0cf1b3b272eae249519dc88ef37a8ad10ebbebfb1",
+      "hash_bloco": "db32e30dbb93c4121d9cba772bd7594909af90221d20ec7309a5141d286435ca"
+    },
+    {
+      "indice": 80,
+      "timestamp": "2026-12-30T23:23:39.714218+00:00",
+      "caso_id": "cti-20261230-cb501b50",
+      "titulo": "New macOS RPG Stealer Poses as Chrome Update to Steal Passwords and Hijack Browser Sessions",
+      "fonte": "The Hacker News",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "db32e30dbb93c4121d9cba772bd7594909af90221d20ec7309a5141d286435ca",
+      "hash_bloco": "86f7ea279f9d3f4888d3a64916b862c50d9e5add2a3229fa8b1aaa61978e065c"
+    },
+    {
+      "indice": 81,
+      "timestamp": "2026-12-30T23:23:39.714221+00:00",
+      "caso_id": "cti-20261229-b37185c6",
+      "titulo": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "86f7ea279f9d3f4888d3a64916b862c50d9e5add2a3229fa8b1aaa61978e065c",
+      "hash_bloco": "85fbb5518c8261d3904403b4b1e8d7ec114b163be1dafb7d653738120dd5f020"
+    },
+    {
+      "indice": 82,
+      "timestamp": "2026-12-30T23:23:39.714224+00:00",
+      "caso_id": "cti-20261229-878f21d6",
+      "titulo": "PaperCut patches seven flaws exploited in zero-day attacks",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "85fbb5518c8261d3904403b4b1e8d7ec114b163be1dafb7d653738120dd5f020",
+      "hash_bloco": "0d0b5fa88afa60ea3d6836b5b9b8acd1a01124aa4768877179ab2430f5919826"
+    },
+    {
+      "indice": 83,
+      "timestamp": "2026-12-30T23:23:39.714227+00:00",
+      "caso_id": "cti-20261230-0d7d3122",
+      "titulo": "Webinar: Why protecting passwords is no longer enough",
+      "fonte": "BleepingComputer",
+      "origem_curadoria": "curadoria_pr",
+      "hash_anterior": "0d0b5fa88afa60ea3d6836b5b9b8acd1a01124aa4768877179ab2430f5919826",
+      "hash_bloco": "0aa4494ebe418a78bf5f9a350c7c3c035a67466ae7d00137ecc929e1c76bb3da"
     }
   ],
-  "atualizado_em": "2026-12-30T13:55:57.817445+00:00"
+  "atualizado_em": "2026-12-30T23:23:39.714230+00:00"
 }
