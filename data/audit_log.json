@@ -840,7 +840,107 @@
       "origem_curadoria": "curadoria_pr",
       "hash_anterior": "0d0b5fa88afa60ea3d6836b5b9b8acd1a01124aa4768877179ab2430f5919826",
       "hash_bloco": "0aa4494ebe418a78bf5f9a350c7c3c035a67466ae7d00137ecc929e1c76bb3da"
+    },
+    {
+      "indice": 84,
+      "timestamp": "2026-12-30T23:26:56.831325+00:00",
+      "caso_id": "cti-20261230-5a70f401",
+      "titulo": "Ransomware CuckLeaks reivindica ataque contra Sotheby's (GB)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "0aa4494ebe418a78bf5f9a350c7c3c035a67466ae7d00137ecc929e1c76bb3da",
+      "hash_bloco": "2a5f3e5e9bf58208960428a49b5c8da1b8af6cbc1e439a943524695d6da8649d"
+    },
+    {
+      "indice": 85,
+      "timestamp": "2026-12-30T23:26:56.831345+00:00",
+      "caso_id": "cti-20261230-f2edbe6b",
+      "titulo": "Ransomware CuckLeaks reivindica ataque contra Openly (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "2a5f3e5e9bf58208960428a49b5c8da1b8af6cbc1e439a943524695d6da8649d",
+      "hash_bloco": "b615f49f5323b52218ca3d52339c1373bb5fda185f5905e1a63f3431fcb4d6c0"
+    },
+    {
+      "indice": 86,
+      "timestamp": "2026-12-30T23:26:56.831350+00:00",
+      "caso_id": "cti-20261230-b9bd2770",
+      "titulo": "CVE-2026-160619: PaperCut MF - PaperCut MF Deserialization of Untrusted Data Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "b615f49f5323b52218ca3d52339c1373bb5fda185f5905e1a63f3431fcb4d6c0",
+      "hash_bloco": "4e6d30e24305213bc07b2929ba3b99daacadd10a20c064d2c7d56edb596f4d07"
+    },
+    {
+      "indice": 87,
+      "timestamp": "2026-12-30T23:26:56.831353+00:00",
+      "caso_id": "cti-20261230-f9f568be",
+      "titulo": "CVE-2026-160618: PaperCut NG/MF - PaperCut MF External Control of File Name or Path Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "4e6d30e24305213bc07b2929ba3b99daacadd10a20c064d2c7d56edb596f4d07",
+      "hash_bloco": "01c3f75259f4a1c8508e9a50a1b994b91a537787544a43fe312c254eaad45863"
+    },
+    {
+      "indice": 88,
+      "timestamp": "2026-12-30T23:26:56.831355+00:00",
+      "caso_id": "cti-20261230-c297baa9",
+      "titulo": "CVE-2026-160616: PaperCut PaperCut NG/MF - PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "01c3f75259f4a1c8508e9a50a1b994b91a537787544a43fe312c254eaad45863",
+      "hash_bloco": "1f06e486157ddc351ca757912e15e8c0ff5f7cbf93857eb397f5205bd95c4d57"
+    },
+    {
+      "indice": 89,
+      "timestamp": "2026-12-30T23:26:56.831361+00:00",
+      "caso_id": "cti-20261230-f7dac345",
+      "titulo": "CVE-2026-94182: PaperCut PaperCut NG/MF - PaperCut NG/MF Weak Authentication Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "1f06e486157ddc351ca757912e15e8c0ff5f7cbf93857eb397f5205bd95c4d57",
+      "hash_bloco": "97b5fd5a592c20b0674d125498de52a4a58072b4dad8ae74997c0375535ce241"
+    },
+    {
+      "indice": 90,
+      "timestamp": "2026-12-30T23:26:56.831363+00:00",
+      "caso_id": "cti-20261230-438f5866",
+      "titulo": "CVE-2026-107101: Trellix Trellix HX Console - Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "97b5fd5a592c20b0674d125498de52a4a58072b4dad8ae74997c0375535ce241",
+      "hash_bloco": "4f6c74fbd5b1af6e7853f9530bfae2995bd41358193996d7680bf9685f38b96f"
+    },
+    {
+      "indice": 91,
+      "timestamp": "2026-12-30T23:26:56.831367+00:00",
+      "caso_id": "cti-20261230-e2a4d983",
+      "titulo": "CVE-2026-13403: Trellix Trellix HX Console - Trellix HX Console Server-Side Request Forgery Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "4f6c74fbd5b1af6e7853f9530bfae2995bd41358193996d7680bf9685f38b96f",
+      "hash_bloco": "720d752eeb04ee0900bd42fa09cd6f8470cd8c9cc9ee1a582759f329c9979c6a"
+    },
+    {
+      "indice": 92,
+      "timestamp": "2026-12-30T23:26:56.831369+00:00",
+      "caso_id": "cti-20261230-97536a49",
+      "titulo": "CVE-2026-149566: Broadcom VMware vCenter - Broadcom VMware vCenter OS Command Injection Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "720d752eeb04ee0900bd42fa09cd6f8470cd8c9cc9ee1a582759f329c9979c6a",
+      "hash_bloco": "3f8d73842817c79564482da6ecc347ffece0028bd12631f2a3648164723c79f9"
+    },
+    {
+      "indice": 93,
+      "timestamp": "2026-12-30T23:26:56.831372+00:00",
+      "caso_id": "cti-20261230-b21a0d5d",
+      "titulo": "CVE-2026-107105: Trellix Trellix HX Console - Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "3f8d73842817c79564482da6ecc347ffece0028bd12631f2a3648164723c79f9",
+      "hash_bloco": "9406201d850c2c6d8099ddacc9139c9643090461e2af6bd298f7068fa521cce4"
     }
   ],
-  "atualizado_em": "2026-12-30T23:23:39.714230+00:00"
+  "atualizado_em": "2026-12-30T23:26:56.831375+00:00"
 }

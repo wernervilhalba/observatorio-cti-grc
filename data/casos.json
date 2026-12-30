@@ -1,5 +1,415 @@
 [
   {
+    "id": "cti-20261230-b21a0d5d",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-107105: Trellix Trellix HX Console - Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+    "resumo": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107105",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-107105"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-97536a49",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-149566: Broadcom VMware vCenter - Broadcom VMware vCenter OS Command Injection Vulnerability",
+    "resumo": "Broadcom VMware vCenter contains an OS command injection vulnerability in the sendmail workflow that allows an authenticated attacker with administrative privileges and network access to execute arbitrary commands on vCenter.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149566",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-149566"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-e2a4d983",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-13403: Trellix Trellix HX Console - Trellix HX Console Server-Side Request Forgery Vulnerability",
+    "resumo": "Trellix HX Console contains a server-side request forgery vulnerability in an unauthenticated PDF generation endpoint. An unauthenticated remote attacker can supply an arbitrary code query parameter that causes server-side requests and permits arbitrary command execution. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-107105.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-13403",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-13403"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-438f5866",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-107101: Trellix Trellix HX Console - Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
+    "resumo": "Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protected information. This vulnerability can be chained with CVE-2026-107105 and CVE-2026-13403.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107101",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-107101"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-f7dac345",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-94182: PaperCut PaperCut NG/MF - PaperCut NG/MF Weak Authentication Vulnerability",
+    "resumo": "PaperCut NG/MF contains a weak authentication vulnerability in its Release Station XML-RPC functionality that can allow an unauthenticated remote attacker to obtain a valid authentication token and access protected application functionality.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-94182",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-94182"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-c297baa9",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-160616: PaperCut PaperCut NG/MF - PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
+    "resumo": "PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160616",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-160616"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-f9f568be",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-160618: PaperCut NG/MF - PaperCut MF External Control of File Name or Path Vulnerability",
+    "resumo": "PaperCut MF contains an external control of file name or path vulnerability that can allow a privileged attacker to write attacker-controlled content to locations writable by the Application Server account.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160618",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-160618"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-b9bd2770",
+    "data": "2026-12-30",
+    "titulo": "CVE-2026-160619: PaperCut MF - PaperCut MF Deserialization of Untrusted Data Vulnerability",
+    "resumo": "PaperCut MF contains a deserialization of untrusted data vulnerability that can allow an attacker able to place a crafted file in a sensitive location to execute arbitrary code with Application Server privileges.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160619",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-160619"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-f2edbe6b",
+    "data": "2026-12-30",
+    "titulo": "Ransomware CuckLeaks reivindica ataque contra Openly (US)",
+    "resumo": "Openly is a Boston-based home insurance company founded in 2017 that offers homeowners policies through independent insurance agents. It is privately held and partners with unaffiliated insurers that underwrite its policies.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "CuckLeaks"
+  },
+  {
+    "id": "cti-20261230-5a70f401",
+    "data": "2026-12-30",
+    "titulo": "Ransomware CuckLeaks reivindica ataque contra Sotheby's (GB)",
+    "resumo": "Sotheby's is a British multinational corporation and one of the world's oldest and largest brokers of fine and decorative art, jewellery, and collectibles Sotheby's ignored us. No reply, no negotiation, nothing but silence and stalling. They had a deadline and every chance to pay it. Had they done so, this database would have been deleted and never seen. They gambled. They lost. It is public now — free, complete, permanent. Look at the names in here: princes, royalty, billionaires, people you have actually read about. Have fun. We are already emailing every one of these customers to tell them…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "GB",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "CuckLeaks"
+  },
+  {
     "id": "cti-20261230-0d7d3122",
     "data": "2026-12-30",
     "titulo": "Webinar: Why protecting passwords is no longer enough",

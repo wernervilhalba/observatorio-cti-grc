@@ -1,17 +1,18 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2026-12-30T13:56:31.655542+00:00",
-  "nao_identificado": 53,
+  "atualizado_em": "2026-12-30T23:26:56.705248+00:00",
+  "nao_identificado": 61,
   "paises": [
     {
       "pais_iso": "US",
-      "total": 15,
+      "total": 16,
       "vetores": {
-        "ransomware": 13,
+        "ransomware": 14,
         "vuln": 1,
         "supply": 1
       },
       "grupos": [
+        "CuckLeaks",
         "NullSet",
         "2027 Dataleaks",
         "Booba Project",
@@ -30,6 +31,17 @@
       "grupos": [
         "Kodot",
         "LockBit-NG"
+      ]
+    },
+    {
+      "pais_iso": "GB",
+      "total": 2,
+      "vetores": {
+        "ransomware": 1,
+        "vazamento": 1
+      },
+      "grupos": [
+        "CuckLeaks"
       ]
     },
     {
@@ -105,14 +117,6 @@
       ]
     },
     {
-      "pais_iso": "GB",
-      "total": 1,
-      "vetores": {
-        "vazamento": 1
-      },
-      "grupos": []
-    },
-    {
       "pais_iso": "IN",
       "total": 1,
       "vetores": {
@@ -122,6 +126,20 @@
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20261230-f2edbe6b",
+      "iso2": "US",
+      "data": "2026-12-30",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20261230-5a70f401",
+      "iso2": "GB",
+      "data": "2026-12-30",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
     {
       "id": "cti-20261230-64b017fc",
       "iso2": "AU",
