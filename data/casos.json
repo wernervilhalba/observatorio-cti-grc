@@ -1,5 +1,365 @@
 [
   {
+    "id": "cti-20261230-0d7d3122",
+    "data": "2026-12-30",
+    "titulo": "Webinar: Why protecting passwords is no longer enough",
+    "resumo": "Attackers don't always need to steal passwords to compromise corporate accounts. Join BleepingComputer and Nord Security for a live webinar exploring browser-based attacks and the security blind spots they expose. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/webinar-why-protecting-passwords-is-no-longer-enough/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261229-878f21d6",
+    "data": "2026-12-29",
+    "titulo": "PaperCut patches seven flaws exploited in zero-day attacks",
+    "resumo": "PaperCut has released emergency security updates for its NG and MF print management software, addressing seven flaws, some of them exploited in attacks against internet-exposed servers. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261229-b37185c6",
+    "data": "2026-12-29",
+    "titulo": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+    "resumo": "A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance's open-source AI agent project, is being exploited in attacks to execute commands without authentication. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-81735"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-cb501b50",
+    "data": "2026-12-30",
+    "titulo": "New macOS RPG Stealer Poses as Chrome Update to Steal Passwords and Hijack Browser Sessions",
+    "resumo": "Cybersecurity researchers have disclosed a new macOS information stealer named RPG Stealer that masquerades as a Google Chrome updater and can harvest a wide range of data from compromised Macs. According to Jamf Threat Labs, the malware can steal browser passwords, cryptocurrency wallet data, and credentials for artificial intelligence (AI) coding tools, including Claude Code, Codex, and",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2026/12/new-macos-rpg-stealer-poses-as-chrome.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "phishing",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261230-d41b4d3e",
+    "data": "2026-12-30",
+    "titulo": "Thousands of iPhones Infected With Malware That Reads C2 Addresses Hidden in Brand Logos",
+    "resumo": "An active campaign has been observed using stolen images of well-known logos to conceal the command-and-control (C2) servers of a data stealer that has infected thousands of iPhones across more than 90 countries and territories in late December 2026. The stealer, dubbed P7, is equipped to steal passwords, cryptocurrency wallet data, and WeChat messages, and transmit them to those servers,",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2026/12/thousands-of-iphones-infected-with.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261230-6bc6fbb6",
+    "data": "2026-12-30",
+    "titulo": "CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach",
+    "resumo": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday placed four vulnerabilities affecting Teclib GLPI, pluginsGLPI, CAREL boss supervisors, and Nu.Validator to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. Details of the flaws are below - CVE-2020-15175 (CVSS score: 7.4) - A files or directories accessible to external",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2026/12/cisa-flags-4-actively-exploited-flaws.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2020-15175"
+    ],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261230-e8998bf5",
+    "data": "2026-12-30",
+    "titulo": "Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials",
+    "resumo": "An intruder gained access to some of the Apache Software Foundation's internal systems, backups, and the credentials stored there, the foundation said in a security notice posted last week. The way in was a public demo of Apache Syncope, the foundation's own identity management software, and the intrusion was identified on December 8. The demo gave visitors administrator credentials for",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "phishing",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261229-ef4c841b",
+    "data": "2026-12-29",
+    "titulo": "Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack",
+    "resumo": "Google on Tuesday disclosed that an unknown attacker exploited a flaw involving an employee credential to breach a testing environment and steal copies of Gemini 4 Hydrogen and Carbon code. The cyber intrusion, which took place on December 24 and 25, 2026, targeted a standalone cloud testing environment hosting Gemini models. \"The attacker exploited a vulnerability involving an employee",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "phishing",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261229-e4d9ece3",
+    "data": "2026-12-29",
+    "titulo": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+    "resumo": "CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2020-15175 Teclib GLPI Files or Directories Accessible to External Parties Vulnerability CVE-2026-52728 pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability CVE-2026-149358 CAREL boss Supervisors Use of Weak Credentials Vulnerability CVE-2026-161211 Validator Nu.Validator Improper Control of Generation of Code Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significan…",
+    "fonte": "CISA Advisories",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "phishing",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2020-15175",
+      "CVE-2026-149358",
+      "CVE-2026-161211",
+      "CVE-2026-52728"
+    ],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
+    "lgpd_relevante": true
+  },
+  {
     "id": "cti-20261230-64b017fc",
     "data": "2026-12-30",
     "titulo": "Ransomware NullSet reivindica ataque contra Origin Cranes Group Pty Ltd (AU)",
