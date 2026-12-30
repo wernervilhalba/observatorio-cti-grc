@@ -680,7 +680,77 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "a51a83a14f251ba141df8481553060e6dbc667d86f9e51c28f6ff15aa0c62743",
       "hash_bloco": "e39ffc045266e95afac3cca46babd90a3bfe8629a2962ca5aa84105d9c74ec37"
+    },
+    {
+      "indice": 68,
+      "timestamp": "2026-12-30T13:55:57.817399+00:00",
+      "caso_id": "cti-20261230-4c67b367",
+      "titulo": "Ransomware Exodus reivindica ataque contra Softok2 (MX)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "e39ffc045266e95afac3cca46babd90a3bfe8629a2962ca5aa84105d9c74ec37",
+      "hash_bloco": "22a990db01eeaf4bca8d70c587b44639ec95ed727d3efdb1c636bd4aea5173ce"
+    },
+    {
+      "indice": 69,
+      "timestamp": "2026-12-30T13:55:57.817416+00:00",
+      "caso_id": "cti-20261230-657ebf16",
+      "titulo": "Ransomware Nothing reivindica ataque contra MIBA College (MM)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "22a990db01eeaf4bca8d70c587b44639ec95ed727d3efdb1c636bd4aea5173ce",
+      "hash_bloco": "9ebc0ef5d58bae5f4a3a73ef4ae0231b795094bfad6016fc4f8422dce05c0577"
+    },
+    {
+      "indice": 70,
+      "timestamp": "2026-12-30T13:55:57.817423+00:00",
+      "caso_id": "cti-20261230-740a395a",
+      "titulo": "Ransomware Kodot reivindica ataque contra mpwt.gov.kh (KH)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "9ebc0ef5d58bae5f4a3a73ef4ae0231b795094bfad6016fc4f8422dce05c0577",
+      "hash_bloco": "6522c2250495a32caeebf99ecb8c085ebc4ba088b6aabadaf02aa5566b63ffd4"
+    },
+    {
+      "indice": 71,
+      "timestamp": "2026-12-30T13:55:57.817427+00:00",
+      "caso_id": "cti-20261230-ffb58bcc",
+      "titulo": "Ransomware Kodot reivindica ataque contra interior.gov.kh (KH)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "6522c2250495a32caeebf99ecb8c085ebc4ba088b6aabadaf02aa5566b63ffd4",
+      "hash_bloco": "da060f568d72fca47b49425924bef85a8f3bb6b626180ea0f70eb2970893d053"
+    },
+    {
+      "indice": 72,
+      "timestamp": "2026-12-30T13:55:57.817435+00:00",
+      "caso_id": "cti-20261230-8e3e2376",
+      "titulo": "Ransomware Kodot reivindica ataque contra moveciti.com (BR)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "da060f568d72fca47b49425924bef85a8f3bb6b626180ea0f70eb2970893d053",
+      "hash_bloco": "ddf4d158b14913e1c64a7e08798f5afb867eb4b93e192400f55fd1fb03666be8"
+    },
+    {
+      "indice": 73,
+      "timestamp": "2026-12-30T13:55:57.817438+00:00",
+      "caso_id": "cti-20261230-3399666f",
+      "titulo": "Ransomware NullSet reivindica ataque contra N.A.B Accounting and Tax Services (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "ddf4d158b14913e1c64a7e08798f5afb867eb4b93e192400f55fd1fb03666be8",
+      "hash_bloco": "b4538144eae8a49c9b7fcb1d9b39860e4af67fbf7938705aaeb0a73609cdeb59"
+    },
+    {
+      "indice": 74,
+      "timestamp": "2026-12-30T13:55:57.817442+00:00",
+      "caso_id": "cti-20261230-64b017fc",
+      "titulo": "Ransomware NullSet reivindica ataque contra Origin Cranes Group Pty Ltd (AU)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "b4538144eae8a49c9b7fcb1d9b39860e4af67fbf7938705aaeb0a73609cdeb59",
+      "hash_bloco": "34854f0ac89e22907f2ec8d4e556f0954b5ce148288a79a7c157485772326eed"
     }
   ],
-  "atualizado_em": "2026-12-30T05:45:25.065664+00:00"
+  "atualizado_em": "2026-12-30T13:55:57.817445+00:00"
 }

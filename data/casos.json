@@ -1,5 +1,292 @@
 [
   {
+    "id": "cti-20261230-64b017fc",
+    "data": "2026-12-30",
+    "titulo": "Ransomware NullSet reivindica ataque contra Origin Cranes Group Pty Ltd (AU)",
+    "resumo": "Origin Cranes Group Pty Ltd — crane hire / lifting — Australia Published. A 145 GB archive spanning multiple years: client returns and BAS lodgements, TFN and ABN records, PAYG summaries and payroll, superannuation, and the operational material — lift plans, SWMS, site documentation, contracts and rate cards, plant register, operator inductions. The estate was encrypted on 23 December. The firm has been contacted and has not settled. The operational data is the part that travels. Lift plans and SWMS name the sites and the contractors, and prequalification with those clients is audited against…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "AU",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "NullSet"
+  },
+  {
+    "id": "cti-20261230-3399666f",
+    "data": "2026-12-30",
+    "titulo": "Ransomware NullSet reivindica ataque contra N.A.B Accounting and Tax Services (US)",
+    "resumo": "N.A.B Accounting and Tax Services LLC — cpa / tax prep — Texas, USA Published. Approximately 412,000 Social Security numbers. Client tax returns across multiple years, W-2 and 1099 batches, payroll records, bank account and routing data, and the firm's own tax software credentials. The estate was encrypted on 7 November. The owner was contacted, declined, and wiped a workstation. The ciphertext on the NAS and the offsite copy were not touched by that. Texas Bus. & Com. Code §521.053 requires notice to the Attorney General and to every affected resident. At this population that is a six-figure…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "NullSet"
+  },
+  {
+    "id": "cti-20261230-8e3e2376",
+    "data": "2026-12-30",
+    "titulo": "Ransomware Kodot reivindica ataque contra moveciti.com (BR)",
+    "resumo": "Moveciti.com is a digital urban mobility and transportation technology platform designed to make everyday travel more convenient, accessible, and efficient. It provides transportation-related services through mobile applications, including public bus route information, schedules, real-time bus tracking, nearby bus stop locations, and private ride-hailing services. The platform also offers a dedicated driver application that allows transportation partners to receive ride requests, manage trips, and monitor earnings. By combining GPS technology, digital mapping, and mobile applications, Movecit…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Brasil",
+    "pais_iso": "BR",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Kodot"
+  },
+  {
+    "id": "cti-20261230-ffb58bcc",
+    "data": "2026-12-30",
+    "titulo": "Ransomware Kodot reivindica ataque contra interior.gov.kh (KH)",
+    "resumo": "Cambodia’s Ministry of Interior, providing public access to government information, official announcements, administrative services, and updates on national security, local governance, and public administration. It serves as an online platform connecting citizens with the Ministry and its public services. This data contains the full personnel records of 10,280 Cambodia's Ministry of Interior civil servants and national police officers. For each officer it holds their name, national ID, date of birth, gender, blood type, phone number, home address, marital status, rank, position, organizationa…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "KH",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Kodot"
+  },
+  {
+    "id": "cti-20261230-740a395a",
+    "data": "2026-12-30",
+    "titulo": "Ransomware Kodot reivindica ataque contra mpwt.gov.kh (KH)",
+    "resumo": "Cambodia’s Ministry of Public Works and Transport. It provides information, news, and online services related to vehicle registration, driving licenses, transportation, road infrastructure, and public works. There are about 2.4 million people in here, with their names in both Khmer and English, their gender, full home addresses down to the village, and phone numbers. Each person is tied to their vehicle details too, so you get plate numbers, VIN and frame numbers, chassis and engine numbers, the brand, model, year, weight, engine specs, and registration dates. Alongside that is the transactio…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "KH",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Kodot"
+  },
+  {
+    "id": "cti-20261230-657ebf16",
+    "data": "2026-12-30",
+    "titulo": "Ransomware Nothing reivindica ataque contra MIBA College (MM)",
+    "resumo": "NOTHING operation compromising MIBA College (MIBA) student accounts, exposing personal information, academic records, and financial data. - 693 user records — full PII: name, email, phone, NRC, DOB, father name, address - 312 student records • 690 enrollments (courses, intakes, registration numbers) - 213 registration form dumps — incl. NRC front/back & payment proof filenames - 337 profile photos • 758 grade rows • 31 courses • 159 subjects - Main database credentials leaked in logs (MySQL)",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "MM",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Nothing"
+  },
+  {
+    "id": "cti-20261230-4c67b367",
+    "data": "2026-12-30",
+    "titulo": "Ransomware Exodus reivindica ataque contra Softok2 (MX)",
+    "resumo": "se ah logrado acceder a los servidores de la empresa desarolladora \"softok\",no tienen datos de valor asi que decidimos modificar la mayoria de subdominios que manejan: bookstand.softok2.com bvm2-stage.softok2.mx decohr.softok2.com domino.softok2.com enfoca2.softok2.com larafresh.softok2.com softocloud.softok2.com vgi-stage.softok2.com vgi.softok2.com woodward.softok2.com Feliz año nuevo softok!!",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "LATAM",
+    "pais_iso": "MX",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Exodus"
+  },
+  {
     "id": "cti-20261230-7f36d5ab",
     "data": "2026-12-30",
     "titulo": "Ransomware Sub-Rosa reivindica ataque contra S___ L__ (País não identificado)",
