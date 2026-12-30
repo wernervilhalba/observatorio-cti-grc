@@ -1,5 +1,5 @@
 {
-  "ultima_execucao": "2026-12-30T13:55:57.695485+00:00",
+  "ultima_execucao": "2026-12-30T13:56:31.655436+00:00",
   "feeds": [
     {
       "fonte": "CISA KEV",
@@ -20,21 +20,21 @@
       "tipo": "quarentena_rss",
       "status": "ok",
       "itens": 12,
-      "atualizado_em": "2026-12-29T14:54:05.099983+00:00"
+      "atualizado_em": "2026-12-30T13:56:29.992807+00:00"
     },
     {
       "fonte": "The Hacker News",
       "tipo": "quarentena_rss",
       "status": "ok",
       "itens": 12,
-      "atualizado_em": "2026-12-29T14:54:05.099983+00:00"
+      "atualizado_em": "2026-12-30T13:56:29.992807+00:00"
     },
     {
       "fonte": "CISA Advisories",
       "tipo": "quarentena_rss",
       "status": "ok",
       "itens": 12,
-      "atualizado_em": "2026-12-29T14:54:05.099983+00:00"
+      "atualizado_em": "2026-12-30T13:56:29.992807+00:00"
     }
   ]
 }
