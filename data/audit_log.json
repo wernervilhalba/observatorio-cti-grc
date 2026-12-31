@@ -950,7 +950,27 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "9406201d850c2c6d8099ddacc9139c9643090461e2af6bd298f7068fa521cce4",
       "hash_bloco": "e65d97323d167d5598a11644a30a811ad07650ef73eeddcdb351ed4ffa54041f"
+    },
+    {
+      "indice": 95,
+      "timestamp": "2026-12-31T23:20:24.778100+00:00",
+      "caso_id": "cti-20261231-d98638c0",
+      "titulo": "Ransomware Kodot reivindica ataque contra medsimple.com (BR)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "e65d97323d167d5598a11644a30a811ad07650ef73eeddcdb351ed4ffa54041f",
+      "hash_bloco": "abaab53740f72fbad7396c88d0d378b7afce4beebf7ab6cb991253a129251afc"
+    },
+    {
+      "indice": 96,
+      "timestamp": "2026-12-31T23:20:24.778113+00:00",
+      "caso_id": "cti-20261231-40500aad",
+      "titulo": "CVE-2026-160777: Halo Service Solutions HaloPSA - Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "fonte": "CISA KEV",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "abaab53740f72fbad7396c88d0d378b7afce4beebf7ab6cb991253a129251afc",
+      "hash_bloco": "f108c50a610e8696cb2253603774ed92059ee0d52572abfe1c1f04db373d550c"
     }
   ],
-  "atualizado_em": "2026-12-31T14:10:54.065670+00:00"
+  "atualizado_em": "2026-12-31T23:20:24.778118+00:00"
 }

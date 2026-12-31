@@ -1,5 +1,87 @@
 [
   {
+    "id": "cti-20261231-40500aad",
+    "data": "2026-12-31",
+    "titulo": "CVE-2026-160777: Halo Service Solutions HaloPSA - Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+    "resumo": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute attacker-controlled SQL operations as the HaloPSA database login. This can be used to create an Administrator API application, reset administrator passwords, and delete tickets.",
+    "fonte": "CISA KEV",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160777",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-160777"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261231-d98638c0",
+    "data": "2026-12-31",
+    "titulo": "Ransomware Kodot reivindica ataque contra medsimple.com (BR)",
+    "resumo": "MedSimple.com is a Brazilian medical education platform that provides study resources for medical students, including question banks, flashcards, recorded lectures, and exam preparation materials. It focuses on helping students learn medical subjects and prepare for residency exams. This database contains: - User personal information (PII): ~47.8k user profiles including full names, email addresses, ~33.4k phone numbers, profile photo URLs, social media handles, college/graduation details, and ~26.5k event lead registrations (names, emails, referrer emails, IP addresses), plus a separate list…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Brasil",
+    "pais_iso": "BR",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "Kodot"
+  },
+  {
     "id": "cti-20261231-7efd110a",
     "data": "2026-12-31",
     "titulo": "Ransomware Spirals reivindica ataque contra WorkWell (País não identificado)",

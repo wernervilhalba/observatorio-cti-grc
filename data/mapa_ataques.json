@@ -1,7 +1,7 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2026-12-31T14:10:53.601522+00:00",
-  "nao_identificado": 62,
+  "atualizado_em": "2026-12-31T23:20:24.620189+00:00",
+  "nao_identificado": 63,
   "paises": [
     {
       "pais_iso": "US",
@@ -23,9 +23,9 @@
     },
     {
       "pais_iso": "BR",
-      "total": 3,
+      "total": 4,
       "vetores": {
-        "ransomware": 2,
+        "ransomware": 3,
         "vazamento": 1
       },
       "grupos": [
@@ -126,6 +126,13 @@
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20261231-d98638c0",
+      "iso2": "BR",
+      "data": "2026-12-31",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
     {
       "id": "cti-20261230-f2edbe6b",
       "iso2": "US",
