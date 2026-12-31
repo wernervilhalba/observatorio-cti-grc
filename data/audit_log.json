@@ -940,7 +940,17 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "3f8d73842817c79564482da6ecc347ffece0028bd12631f2a3648164723c79f9",
       "hash_bloco": "9406201d850c2c6d8099ddacc9139c9643090461e2af6bd298f7068fa521cce4"
+    },
+    {
+      "indice": 94,
+      "timestamp": "2026-12-31T14:10:54.065655+00:00",
+      "caso_id": "cti-20261231-7efd110a",
+      "titulo": "Ransomware Spirals reivindica ataque contra WorkWell (País não identificado)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "9406201d850c2c6d8099ddacc9139c9643090461e2af6bd298f7068fa521cce4",
+      "hash_bloco": "e65d97323d167d5598a11644a30a811ad07650ef73eeddcdb351ed4ffa54041f"
     }
   ],
-  "atualizado_em": "2026-12-31T05:47:29.939323+00:00"
+  "atualizado_em": "2026-12-31T14:10:54.065670+00:00"
 }
