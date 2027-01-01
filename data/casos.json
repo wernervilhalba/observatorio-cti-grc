@@ -1,5 +1,87 @@
 [
   {
+    "id": "cti-20270101-4a122308",
+    "data": "2027-01-01",
+    "titulo": "Ransomware osiris reivindica ataque contra Carrington Colleges Group (US)",
+    "resumo": "Status: Countdown (publication 2027-01-08T04:00:26+00:00) | Country: United States | Revenue: $95,800,000 | Employees: 10001+",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "osiris"
+  },
+  {
+    "id": "cti-20270101-8e9079c6",
+    "data": "2027-01-01",
+    "titulo": "Ransomware osiris reivindica ataque contra Yingli Green Energy Spain, S.L.U (ES)",
+    "resumo": "Status: Countdown (publication 2027-01-08T02:15:03+00:00) | Country: Spain | Revenue: $30,000,000 | Employees: 11-50",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "ES",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "osiris"
+  },
+  {
     "id": "cti-20261231-40500aad",
     "data": "2026-12-31",
     "titulo": "CVE-2026-160777: Halo Service Solutions HaloPSA - Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",

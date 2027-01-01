@@ -970,7 +970,27 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "abaab53740f72fbad7396c88d0d378b7afce4beebf7ab6cb991253a129251afc",
       "hash_bloco": "f108c50a610e8696cb2253603774ed92059ee0d52572abfe1c1f04db373d550c"
+    },
+    {
+      "indice": 97,
+      "timestamp": "2027-01-01T06:08:39.135325+00:00",
+      "caso_id": "cti-20270101-8e9079c6",
+      "titulo": "Ransomware osiris reivindica ataque contra Yingli Green Energy Spain, S.L.U (ES)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "f108c50a610e8696cb2253603774ed92059ee0d52572abfe1c1f04db373d550c",
+      "hash_bloco": "9cff5ecc40e51babb5f70d057928485eda2a6e939710d504407e2fdced65df4c"
+    },
+    {
+      "indice": 98,
+      "timestamp": "2027-01-01T06:08:39.135345+00:00",
+      "caso_id": "cti-20270101-4a122308",
+      "titulo": "Ransomware osiris reivindica ataque contra Carrington Colleges Group (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "9cff5ecc40e51babb5f70d057928485eda2a6e939710d504407e2fdced65df4c",
+      "hash_bloco": "a6fcec37a0afa270b6a7ea08440a516d85c4171407d781ed158b4f7e9d7d0d53"
     }
   ],
-  "atualizado_em": "2026-12-31T23:20:24.778118+00:00"
+  "atualizado_em": "2027-01-01T06:08:39.135351+00:00"
 }
