@@ -1,5 +1,527 @@
 [
   {
+    "id": "cti-20261231-290a1f5d",
+    "data": "2026-12-31",
+    "titulo": "Vail Resorts data breach exposed personal info of 8.9 million guests",
+    "resumo": "Nearly 9 million email addresses from Vail Resorts' systems have been leaked after the Inception extortion gang published stolen data. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/vail-resorts-data-breach-exposed-personal-info-of-89-million-guests/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261231-8b82c158",
+    "data": "2026-12-31",
+    "titulo": "Zoho confirms data breach after hackers compromise employee accounts",
+    "resumo": "Zoho has disclosed a data breach after hackers compromised the work accounts of two employees through a social engineering attack. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/zoho-confirms-data-breach-after-hackers-compromise-employee-accounts/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261230-a664fb50",
+    "data": "2026-12-30",
+    "titulo": "Princess Cruises phishing emails use real customer booking data",
+    "resumo": "Princess Cruises customers are being targeted in a phishing campaign that uses legitimate reservation information and company emails to trick recipients into sharing their credit card information. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/princess-cruises-phishing-emails-use-real-customer-booking-data/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "phishing",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261230-a924c392",
+    "data": "2026-12-30",
+    "titulo": "Fake IT support hackers moved 44 GB of data to the cloud in 80 minutes",
+    "resumo": "An attacker using variants of the SynkLoader malware in fake IT support campaigns exfiltrated more than 43GB of data from a single organization in about 80 minutes. [...]",
+    "fonte": "BleepingComputer",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.bleepingcomputer.com/news/security/fake-it-support-hackers-moved-44-gb-of-data-to-the-cloud-in-80-minutes/",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20270102-61db2a90",
+    "data": "2027-01-02",
+    "titulo": "Hackers Breach AlmaLinux Bug Tracker via Suspected Zero-Day in MantisBT Software",
+    "resumo": "AlmaLinux has reset the passwords of every account that has ever signed in to its public bug tracker, after attackers compromised the site by exploiting a flaw in MantisBT, the software the tracker runs on, the community-run enterprise Linux distribution said yesterday. Those users must set a new password before they can sign in to their central AlmaLinux account again. None of the tracker's",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2027/01/hackers-breach-almalinux-bug-tracker.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20270102-9483def0",
+    "data": "2027-01-02",
+    "titulo": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
+    "resumo": "The first known exploit chain targeting iOS 27 has emerged and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI. The exploit code has been codenamed d0wnp0ur, a reference to an exploit chain called sl0pra1n on which it's based. Specifically, it leverages a working exploit for CVE-2026-132519 that was",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-132519"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20270101-e2fff225",
+    "data": "2027-01-01",
+    "titulo": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
+    "resumo": "Foxit has disclosed that it has been the target of a coordinated cyber attack aimed at its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications. \"Attackers exploited a cross-tenant authorization vulnerability in Foxit Admin Console and accessed certain customer integration settings and credentials,\" the company said in an advisory.",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "phishing",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1566",
+      "T1078",
+      "T1110"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Credential Access",
+      "Persistence"
+    ],
+    "nist": [
+      "PR.AA",
+      "DE.CM",
+      "RS.MA",
+      "RS.CO"
+    ],
+    "cobit": [
+      "DSS02",
+      "DSS05",
+      "APO13",
+      "MEA02"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20270101-d5ae0216",
+    "data": "2027-01-01",
+    "titulo": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens",
+    "resumo": "Business process automation platform Zapier has disclosed a security incident involving customer records and configuration data. The company said an unauthorized third-party used a Zapier team member's account to gain access to Looker, its analytics tool, and abused its existing permissions to query customer records and Zap configuration data between March 30 and July 27, 2026. It did not",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20270101-ba9334a3",
+    "data": "2027-01-01",
+    "titulo": "CISA Orders Federal Agencies to Patch HaloPSA by January 3 Amid Active Exploitation",
+    "resumo": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has confirmed that threat actors are actively exploiting a newly patched security flaw in the HaloPSA platform. The agency, on Thursday, added CVE-2026-160777 (CVSS v4 score: 9.3), referred to as Halo2Shell, to its Known Exploited Vulnerabilities (KEV) catalog, requiring federal agencies to apply the fixes by January 3, 2027. \"",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-160777"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20270101-194a17a1",
+    "data": "2027-01-01",
+    "titulo": "ThreatsDay: FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories",
+    "resumo": "Some of the software showing up in this week's crime reports is stuff you'd happily pay for. Remote support tools, for one. The people using them to break into networks have little reason to build their own. Even an upgrade meant to make digital wallets safer has ended up costing users millions. AI is making things messier in both directions. Researchers are finding bugs faster, criminals are",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261231-1fb34696",
+    "data": "2026-12-31",
+    "titulo": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks",
+    "resumo": "ZeroTier has disclosed details of a breach that involved unauthorized access to its systems by leveraging a suspected zero-day vulnerability in its Legacy Central platform. According to the virtual networking solutions provider, the incident occurred between December 18 and 22, 2026, and targeted its internal network, databases and limited billing data, and potentially code repositories. In",
+    "fonte": "The Hacker News",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vazamento",
+    "criticidade": "media",
+    "severidade": "Média",
+    "cves": [],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Collection",
+      "Exfiltration",
+      "Credential Access"
+    ],
+    "nist": [
+      "PR.DS",
+      "DE.AE",
+      "RS.CO",
+      "GV.RM"
+    ],
+    "cobit": [
+      "APO14",
+      "DSS05",
+      "MEA03",
+      "EDM03"
+    ],
+    "lgpd_relevante": true
+  },
+  {
+    "id": "cti-20261231-892af7f6",
+    "data": "2026-12-31",
+    "titulo": "CISA Adds One Known Exploited Vulnerability to Catalog",
+    "resumo": "CISA has added one new vulnerability to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-160777 Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability This type of vulnerability is a frequent attack vector for malicious cyber actors and poses significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforc…",
+    "fonte": "CISA Advisories",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-160777"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
+    "id": "cti-20261230-e41ba259",
+    "data": "2026-12-30",
+    "titulo": "CISA Adds Eight Known Exploited Vulnerabilities to Catalog",
+    "resumo": "CISA has added eight new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-13403 Trellix HX Console Server-Side Request Forgery Vulnerability CVE-2026-94182 PaperCut NG/MF Weak Authentication Vulnerability CVE-2026-107101 Trellix HX Console Authentication Bypass by Spoofing Vulnerability CVE-2026-107105 Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability CVE-2026-149566 Broadcom VMware vCenter OS Command Injection Vulnerability CVE-2026-160616 PaperCut NG/MF Insufficient Granularity o…",
+    "fonte": "CISA Advisories",
+    "fonte_tipo": "rss_aberto",
+    "origem_curadoria": "curadoria_pr",
+    "url": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog",
+    "regiao": "Global",
+    "pais_iso": null,
+    "vetor": "vuln",
+    "criticidade": "alta",
+    "severidade": "Alta",
+    "cves": [
+      "CVE-2026-107101",
+      "CVE-2026-107105",
+      "CVE-2026-13403",
+      "CVE-2026-149566",
+      "CVE-2026-160616",
+      "CVE-2026-94182"
+    ],
+    "mitre": [
+      "T1190",
+      "T1068",
+      "T1059"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Execution",
+      "Privilege Escalation"
+    ],
+    "nist": [
+      "ID.RA",
+      "PR.PS",
+      "DE.CM",
+      "RS.MI"
+    ],
+    "cobit": [
+      "BAI06",
+      "BAI10",
+      "DSS05",
+      "APO12"
+    ],
+    "lgpd_relevante": false
+  },
+  {
     "id": "cti-20270102-000f7af2",
     "data": "2027-01-02",
     "titulo": "Ransomware payoutsking reivindica ataque contra U****t (US)",
