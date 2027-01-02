@@ -990,7 +990,37 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "9cff5ecc40e51babb5f70d057928485eda2a6e939710d504407e2fdced65df4c",
       "hash_bloco": "a6fcec37a0afa270b6a7ea08440a516d85c4171407d781ed158b4f7e9d7d0d53"
+    },
+    {
+      "indice": 99,
+      "timestamp": "2027-01-02T05:37:59.265733+00:00",
+      "caso_id": "cti-20270101-0541ed6b",
+      "titulo": "Ransomware h4x0r LAaB reivindica ataque contra Sanlorenzoyacht.com (Appdealer customer records + Staff) (IT)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "a6fcec37a0afa270b6a7ea08440a516d85c4171407d781ed158b4f7e9d7d0d53",
+      "hash_bloco": "e6da9f4b7a9447c7531c500b0b7b731cca0389e69be9ba2510ba77083328c98f"
+    },
+    {
+      "indice": 100,
+      "timestamp": "2027-01-02T05:37:59.265747+00:00",
+      "caso_id": "cti-20270101-2ba21b57",
+      "titulo": "Ransomware h4x0r LAaB reivindica ataque contra Y.CO (moodboard PII + gated inventory exposure) (MC)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "e6da9f4b7a9447c7531c500b0b7b731cca0389e69be9ba2510ba77083328c98f",
+      "hash_bloco": "3016010c2b6c519cdfcaa464b10aa6dc94f9506cb65e88c7a0fa6c4bc622bf8a"
+    },
+    {
+      "indice": 101,
+      "timestamp": "2027-01-02T05:37:59.265751+00:00",
+      "caso_id": "cti-20270102-a21745db",
+      "titulo": "Ransomware CuckLeaks reivindica ataque contra GreenFi (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "3016010c2b6c519cdfcaa464b10aa6dc94f9506cb65e88c7a0fa6c4bc622bf8a",
+      "hash_bloco": "fc971c634f2dab8149096aa0c00171f97a937128141c2854d9fe36d18282b1e6"
     }
   ],
-  "atualizado_em": "2027-01-01T19:39:46.462182+00:00"
+  "atualizado_em": "2027-01-02T05:37:59.265754+00:00"
 }

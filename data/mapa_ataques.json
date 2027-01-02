@@ -1,19 +1,19 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2027-01-01T06:08:38.963132+00:00",
+  "atualizado_em": "2027-01-02T05:37:59.164479+00:00",
   "nao_identificado": 63,
   "paises": [
     {
       "pais_iso": "US",
-      "total": 17,
+      "total": 18,
       "vetores": {
-        "ransomware": 15,
+        "ransomware": 16,
         "vuln": 1,
         "supply": 1
       },
       "grupos": [
-        "osiris",
         "CuckLeaks",
+        "osiris",
         "NullSet",
         "2027 Dataleaks",
         "Booba Project",
@@ -88,6 +88,26 @@
       ]
     },
     {
+      "pais_iso": "MC",
+      "total": 1,
+      "vetores": {
+        "ransomware": 1
+      },
+      "grupos": [
+        "h4x0r LAaB"
+      ]
+    },
+    {
+      "pais_iso": "IT",
+      "total": 1,
+      "vetores": {
+        "ransomware": 1
+      },
+      "grupos": [
+        "h4x0r LAaB"
+      ]
+    },
+    {
       "pais_iso": "MM",
       "total": 1,
       "vetores": {
@@ -127,6 +147,27 @@
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20270102-a21745db",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270101-2ba21b57",
+      "iso2": "MC",
+      "data": "2027-01-01",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270101-0541ed6b",
+      "iso2": "IT",
+      "data": "2027-01-01",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
     {
       "id": "cti-20270101-4a122308",
       "iso2": "US",

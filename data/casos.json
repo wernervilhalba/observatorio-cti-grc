@@ -1,5 +1,128 @@
 [
   {
+    "id": "cti-20270102-a21745db",
+    "data": "2027-01-02",
+    "titulo": "Ransomware CuckLeaks reivindica ataque contra GreenFi (US)",
+    "resumo": "GreenFi is a climate-focused financial technology company offering checking, savings, and debit card services through Coastal Community Bank, an FDIC-member bank. Its features include cash back, optional purchase round-ups for tree planting, and savings interest; rates and terms can change.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "CuckLeaks"
+  },
+  {
+    "id": "cti-20270101-2ba21b57",
+    "data": "2027-01-01",
+    "titulo": "Ransomware h4x0r LAaB reivindica ataque contra Y.CO (moodboard PII + gated inventory exposure) (MC)",
+    "resumo": "Status: Exposed | Data Incident Registry Data Incident Registry Overview of the documented incident. All figures are the result of verified technical assessments. Y.CO 2026 Luxury Yachting — Monaco (Monaco) Affected individuals ~452 * Records exposed 4,207 Data categories 4 Geographic scope MC · UK · US · NZ Data period 2025–2026 IDOR Missing RLS Supabase Algolia API key Moodboard PII Business data Summary Personal data held in the company's customer moodboard feature was accessed without authorisation, affecting approximately 452 individuals. The categories of personal data involved are onli…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "MC",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "h4x0r LAaB"
+  },
+  {
+    "id": "cti-20270101-0541ed6b",
+    "data": "2027-01-01",
+    "titulo": "Ransomware h4x0r LAaB reivindica ataque contra Sanlorenzoyacht.com (Appdealer customer records + Staff) (IT)",
+    "resumo": "Status: Exposed | Data Incident Registry Data Incident Registry Overview of the documented incident. All figures are the result of verified technical assessments. Sanlorenzo S.p.A. 2026 Luxury Yachting — Ameglia (Italy) Affected individuals ~5,216 * Records exposed 6,017 Data categories 7 Geographic scope IT · DE · FR · 40+ countries Data period 2020–2025 Personal data Access credentials Customer CRM Appointments Staff accounts Cross-border processing Summary During a verified security assessment, personal data processed in the group's customer relationship and personnel management systems wa…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "IT",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "h4x0r LAaB"
+  },
+  {
     "id": "cti-20270101-4a122308",
     "data": "2027-01-01",
     "titulo": "Ransomware osiris reivindica ataque contra Carrington Colleges Group (US)",
