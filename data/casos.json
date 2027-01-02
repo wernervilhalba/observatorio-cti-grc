@@ -1,5 +1,292 @@
 [
   {
+    "id": "cti-20270102-000f7af2",
+    "data": "2027-01-02",
+    "titulo": "Ransomware payoutsking reivindica ataque contra U****t (US)",
+    "resumo": "Incidente de ransomware atribuído ao grupo payoutsking.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "payoutsking"
+  },
+  {
+    "id": "cti-20270102-46e8e223",
+    "data": "2027-01-02",
+    "titulo": "Ransomware payoutsking reivindica ataque contra I****p (GB)",
+    "resumo": "Incidente de ransomware atribuído ao grupo payoutsking.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "GB",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "payoutsking"
+  },
+  {
+    "id": "cti-20270102-ac127c8e",
+    "data": "2027-01-02",
+    "titulo": "Ransomware payoutsking reivindica ataque contra C****y (US)",
+    "resumo": "Incidente de ransomware atribuído ao grupo payoutsking.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "payoutsking"
+  },
+  {
+    "id": "cti-20270102-727ad155",
+    "data": "2027-01-02",
+    "titulo": "Ransomware payoutsking reivindica ataque contra P****n (US)",
+    "resumo": "Incidente de ransomware atribuído ao grupo payoutsking.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "payoutsking"
+  },
+  {
+    "id": "cti-20270102-9d987fea",
+    "data": "2027-01-02",
+    "titulo": "Ransomware payoutsking reivindica ataque contra B****. (US)",
+    "resumo": "Incidente de ransomware atribuído ao grupo payoutsking.",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "payoutsking"
+  },
+  {
+    "id": "cti-20270102-9afe85cc",
+    "data": "2027-01-02",
+    "titulo": "Ransomware thegentlemen reivindica ataque contra Movement Mortgage (US)",
+    "resumo": "movement.com Revenue $1.8 Billion. We have taken critical 242215 files/324GB DATA! Movement Mortgage, LLC of Indian Land, SC, founded in 2008 by Casey Crawford, who remains CEO, is a top-10 US retail mortgage lender (NMLS 39179) with more than 3,500 employees and 775-plus locations; Steve Smith is president and CFO. In 2025 it funded $20.4bn for 59,914 families, about $19.9bn and 57,781 loans on HMDA data, and carries a servicing portfolio of some $61-67bn. Scotsman Guide ranks it 10th overall and 7th in retail, J.D. Power placed it 5th for customer satisfaction, and it is the top lender in W…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "thegentlemen"
+  },
+  {
+    "id": "cti-20270102-5e71c3e4",
+    "data": "2027-01-02",
+    "titulo": "Ransomware h4x0r LAaB reivindica ataque contra MarineMax.com & Boatyard.com | PII exposure (US)",
+    "resumo": "Status: Exposed | Data Incident Registry Data Incident Registry Overview of the documented incident. All figures are the result of verified technical assessments. MarineMax · Boatyard 2026 Marine retail & marine SaaS — Oldsmar / Fort Lauderdale, FL (USA) Affected individuals ~360 * Records exposed 543 Data categories 6 Geographic scope US · CA · +7 Data period N/D Unauthenticated API B2B contact data Third-party vendor 443 unpublished locations Field-level authz gap Marine industry Summary During a security verification of the marine service platform shared by MarineMax and its software vendo…",
+    "fonte": "Ransomware.live",
+    "fonte_tipo": "estruturada",
+    "origem_curadoria": "auto_estruturado",
+    "url": "https://www.ransomware.live/",
+    "regiao": "Global",
+    "pais_iso": "US",
+    "vetor": "ransomware",
+    "criticidade": "critica",
+    "severidade": "Crítica",
+    "cves": [],
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1078"
+    ],
+    "mitre_taticas": [
+      "Initial Access",
+      "Impact",
+      "Defense Evasion"
+    ],
+    "nist": [
+      "PR.AA",
+      "PR.DS",
+      "DE.CM",
+      "RS.MI",
+      "RC.RP"
+    ],
+    "cobit": [
+      "DSS04",
+      "DSS05",
+      "APO12",
+      "APO13"
+    ],
+    "lgpd_relevante": true,
+    "grupo_ransomware": "h4x0r LAaB"
+  },
+  {
     "id": "cti-20270102-a21745db",
     "data": "2027-01-02",
     "titulo": "Ransomware CuckLeaks reivindica ataque contra GreenFi (US)",

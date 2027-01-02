@@ -1,23 +1,25 @@
 {
   "janela_dias": 30,
-  "atualizado_em": "2027-01-02T05:37:59.164479+00:00",
+  "atualizado_em": "2027-01-02T13:21:33.909323+00:00",
   "nao_identificado": 63,
   "paises": [
     {
       "pais_iso": "US",
-      "total": 18,
+      "total": 24,
       "vetores": {
-        "ransomware": 16,
+        "ransomware": 22,
         "vuln": 1,
         "supply": 1
       },
       "grupos": [
+        "payoutsking",
+        "thegentlemen",
+        "h4x0r LAaB",
         "CuckLeaks",
         "osiris",
         "NullSet",
         "2027 Dataleaks",
         "Booba Project",
-        "thegentlemen",
         "Atlas"
       ]
     },
@@ -34,6 +36,18 @@
       ]
     },
     {
+      "pais_iso": "GB",
+      "total": 3,
+      "vetores": {
+        "ransomware": 2,
+        "vazamento": 1
+      },
+      "grupos": [
+        "payoutsking",
+        "CuckLeaks"
+      ]
+    },
+    {
       "pais_iso": "ES",
       "total": 3,
       "vetores": {
@@ -42,17 +56,6 @@
       "grupos": [
         "osiris",
         "thegentlemen"
-      ]
-    },
-    {
-      "pais_iso": "GB",
-      "total": 2,
-      "vetores": {
-        "ransomware": 1,
-        "vazamento": 1
-      },
-      "grupos": [
-        "CuckLeaks"
       ]
     },
     {
@@ -147,6 +150,55 @@
     }
   ],
   "ataques": [
+    {
+      "id": "cti-20270102-000f7af2",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270102-46e8e223",
+      "iso2": "GB",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270102-ac127c8e",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270102-727ad155",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270102-9d987fea",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270102-9afe85cc",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
+    {
+      "id": "cti-20270102-5e71c3e4",
+      "iso2": "US",
+      "data": "2027-01-02",
+      "criticidade": "critica",
+      "vetor": "ransomware"
+    },
     {
       "id": "cti-20270102-a21745db",
       "iso2": "US",

@@ -1,19 +1,19 @@
 {
-  "ultima_execucao": "2027-01-02T05:37:59.170526+00:00",
+  "ultima_execucao": "2027-01-02T13:21:33.929172+00:00",
   "feeds": [
     {
       "fonte": "CISA KEV",
       "tipo": "auto_estruturado",
       "status": "ok",
       "itens": 15,
-      "atualizado_em": "2027-01-02T05:37:58.206767+00:00"
+      "atualizado_em": "2027-01-02T13:21:32.797711+00:00"
     },
     {
       "fonte": "Ransomware.live",
       "tipo": "auto_estruturado",
       "status": "ok",
       "itens": 20,
-      "atualizado_em": "2027-01-02T05:37:58.473440+00:00"
+      "atualizado_em": "2027-01-02T13:21:32.895676+00:00"
     },
     {
       "fonte": "BleepingComputer",

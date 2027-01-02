@@ -1020,7 +1020,77 @@
       "origem_curadoria": "auto_estruturado",
       "hash_anterior": "3016010c2b6c519cdfcaa464b10aa6dc94f9506cb65e88c7a0fa6c4bc622bf8a",
       "hash_bloco": "fc971c634f2dab8149096aa0c00171f97a937128141c2854d9fe36d18282b1e6"
+    },
+    {
+      "indice": 102,
+      "timestamp": "2027-01-02T13:21:34.040038+00:00",
+      "caso_id": "cti-20270102-5e71c3e4",
+      "titulo": "Ransomware h4x0r LAaB reivindica ataque contra MarineMax.com & Boatyard.com | PII exposure (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "fc971c634f2dab8149096aa0c00171f97a937128141c2854d9fe36d18282b1e6",
+      "hash_bloco": "b970665bdbec4e4914a34d89a87989211e7ed043dba087a653437e92c97961b0"
+    },
+    {
+      "indice": 103,
+      "timestamp": "2027-01-02T13:21:34.040056+00:00",
+      "caso_id": "cti-20270102-9afe85cc",
+      "titulo": "Ransomware thegentlemen reivindica ataque contra Movement Mortgage (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "b970665bdbec4e4914a34d89a87989211e7ed043dba087a653437e92c97961b0",
+      "hash_bloco": "b66ac9c10bdf02e12dd7ded8189b100063c0148244e8c5a62059b9fc8cfcb5c3"
+    },
+    {
+      "indice": 104,
+      "timestamp": "2027-01-02T13:21:34.040061+00:00",
+      "caso_id": "cti-20270102-9d987fea",
+      "titulo": "Ransomware payoutsking reivindica ataque contra B****. (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "b66ac9c10bdf02e12dd7ded8189b100063c0148244e8c5a62059b9fc8cfcb5c3",
+      "hash_bloco": "1f7799e2857291f8c3165fd58c404ab2cabada38a40c7e8606d8ab3ab9fdef9d"
+    },
+    {
+      "indice": 105,
+      "timestamp": "2027-01-02T13:21:34.040065+00:00",
+      "caso_id": "cti-20270102-727ad155",
+      "titulo": "Ransomware payoutsking reivindica ataque contra P****n (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "1f7799e2857291f8c3165fd58c404ab2cabada38a40c7e8606d8ab3ab9fdef9d",
+      "hash_bloco": "71a8f08f2bb29937097bc833dc3b2e7a9c5d4c25c5743294e10f5464dfd76716"
+    },
+    {
+      "indice": 106,
+      "timestamp": "2027-01-02T13:21:34.040070+00:00",
+      "caso_id": "cti-20270102-ac127c8e",
+      "titulo": "Ransomware payoutsking reivindica ataque contra C****y (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "71a8f08f2bb29937097bc833dc3b2e7a9c5d4c25c5743294e10f5464dfd76716",
+      "hash_bloco": "2e35146709ccc17a135c1c007f9cc9a260d08162ee6b7d459dbb7736fbed68b5"
+    },
+    {
+      "indice": 107,
+      "timestamp": "2027-01-02T13:21:34.040075+00:00",
+      "caso_id": "cti-20270102-46e8e223",
+      "titulo": "Ransomware payoutsking reivindica ataque contra I****p (GB)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "2e35146709ccc17a135c1c007f9cc9a260d08162ee6b7d459dbb7736fbed68b5",
+      "hash_bloco": "9f49a6731b691148c18dc8c52db06fe5561fc8c98103fd60814af6bbf312e711"
+    },
+    {
+      "indice": 108,
+      "timestamp": "2027-01-02T13:21:34.040078+00:00",
+      "caso_id": "cti-20270102-000f7af2",
+      "titulo": "Ransomware payoutsking reivindica ataque contra U****t (US)",
+      "fonte": "Ransomware.live",
+      "origem_curadoria": "auto_estruturado",
+      "hash_anterior": "9f49a6731b691148c18dc8c52db06fe5561fc8c98103fd60814af6bbf312e711",
+      "hash_bloco": "cba0aac980cefd4cf096fa7a704e2b26d75382b1028c2dc3c962358e536f088d"
     }
   ],
-  "atualizado_em": "2027-01-02T05:37:59.265754+00:00"
+  "atualizado_em": "2027-01-02T13:21:34.040082+00:00"
 }
